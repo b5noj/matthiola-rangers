@@ -2451,11 +2451,10 @@ function renderAdminTab(){
   } else if(adminSubTab === 'fixtureImport') {
     html += `<div class="admin-form" style="margin-bottom:14px;">
       <div class="admin-label-sm">Import opponent names from FA Full-Time</div>
-      <div class="hint">Copy the FA fixture table (including its header) and paste it below. This imports only the opponent name against each match date. Kick-off times and venues are deliberately ignored because they are not confirmed yet. Review before saving; existing fixture dates are skipped unless overwrite is selected.</div>
+      <div class="hint">Paste the copied FA Full-Time fixture table (including its header), then select Preview import. Check the dates and opponent names in the preview, tick the fixtures you want, and select Save selected. The import updates opponent names only — existing kick-off times, venues, match types, time slots and other fixture details are preserved. If a date already has an opponent name, the imported name will replace it.</div>
       <textarea id="faFixturePaste" rows="7" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:8px;font:12px/1.45 monospace;" placeholder="Paste copied FA fixture rows here…"></textarea>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
         <button type="button" class="btn btn-ghost" id="faFixturePreviewBtn">Preview import</button>
-        <label style="font-size:12px;display:flex;gap:6px;align-items:center;"><input type="checkbox" id="faFixtureOverwrite"> Overwrite existing opponent names</label>
       </div>
       <div id="faFixturePreview" style="margin-top:10px;"></div>
     </div>`;
@@ -2718,11 +2717,9 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
       return parts.length===3 ? `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}` : dateKey;
     };
     const normaliseOpponent = value => String(value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
-    const existingHasOpponent = f => !!(fixtures[f.dateKey] && fixtures[f.dateKey].opponent);
     const renderPreview = () => {
-      const overwrite=!!document.getElementById('faFixtureOverwrite')?.checked;
       const rows=window.__faFixtureImportPreview||[];
-      target.innerHTML = `<div class="hint">${rows.length} fixture row(s) recognised. Tick means the imported opponent matches the current database value for that date. Select rows to save them individually or together.</div>
+      target.innerHTML = `<div class="hint">${rows.length} fixture row(s) recognised. Compare the imported opponent with the current database value. Select the fixtures to update; existing opponent names will be replaced, while other fixture details stay unchanged.</div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;">
           <label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:600;"><input type="checkbox" id="faFixtureSelectAll"> Select all</label>
           <button type="button" class="btn btn-amber" id="faFixtureSaveSelectedBtn">Save selected</button>
@@ -2733,7 +2730,6 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
           <tbody>${rows.map((f,i)=>{
             const current=fixtures[f.dateKey]?.opponent||'';
             const matched=!!current && normaliseOpponent(current)===normaliseOpponent(f.opponent);
-            const skip=existingHasOpponent(f)&&!overwrite;
             return `<tr><td><input type="checkbox" class="fa-fixture-row-check" data-fa-index="${i}" aria-label="Select fixture ${escapeAttr(formatImportDate(f.dateKey))}"></td><td>${escapeHtml(formatImportDate(f.dateKey))}</td><td>${escapeHtml(f.opponent)}</td><td class="fa-fixture-db-status" style="text-align:center;font-weight:700;color:${matched?'#16803c':'#b42318'}">${matched?'✓ Match':'✗ No match'}</td></tr>`;
           }).join('')}</tbody></table></div>
         <div id="faFixtureSaveStatus" class="hint" style="margin-top:8px;"></div>`;
@@ -2744,10 +2740,9 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
       selectAll.addEventListener('change',()=>{checks.forEach(c=>c.checked=selectAll.checked);selectAll.indeterminate=false;});
       const saveRows=async indexes=>{
         const status=target.querySelector('#faFixtureSaveStatus');
-        const overwriteNow=!!document.getElementById('faFixtureOverwrite')?.checked;
         const chosen=indexes.map(i=>rows[i]).filter(Boolean);
-        const toSave=chosen.filter(f=>overwriteNow||!existingHasOpponent(f));
-        if(!toSave.length){status.textContent='Nothing saved: selected fixtures already have opponent names. Enable overwrite to replace them.';return;}
+        const toSave=chosen;
+        if(!toSave.length){status.textContent='No fixtures selected. Tick the fixtures you want to save.';return;}
         target.querySelectorAll('button').forEach(b=>b.disabled=true);
         let saved=0;
         try{
@@ -2771,7 +2766,6 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
       target.querySelector('#faFixtureSaveSelectedBtn').addEventListener('click',()=>saveRows(checks.filter(c=>c.checked).map(c=>Number(c.dataset.faIndex))));
     };
     renderPreview();
-    document.getElementById('faFixtureOverwrite')?.addEventListener('change',renderPreview);
   });
   panel.querySelectorAll('[data-removeextra]').forEach(el => {
     el.addEventListener('click', async () => {
