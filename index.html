@@ -186,6 +186,13 @@
   .fixture-readonly{ font-size:12.5px; color:var(--ink-soft); font-weight:600; margin-bottom:10px; }
   .w3w-link{ color:var(--brand); text-decoration:underline; font-weight:700; }
   .fixture-edit{ margin-bottom:10px; padding:10px; background:var(--ok-soft); border-radius:8px; }
+  .venue-autocomplete{position:relative;width:100%;min-width:0;}
+  .venue-suggestions{position:absolute;z-index:30;top:calc(100% - 6px);left:0;right:0;max-height:190px;overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:0 0 8px 8px;box-shadow:0 5px 14px rgba(41,21,8,.14);}
+  .venue-suggestions[hidden]{display:none;}
+  .venue-suggestion{display:block;width:100%;padding:9px 11px;text-align:left;background:#fff;border:0;border-bottom:1px solid rgba(122,90,72,.12);font:600 12px 'Inter',sans-serif;color:var(--ink);cursor:pointer;}
+  .venue-suggestion:last-child{border-bottom:0;}
+  .venue-suggestion small{display:block;margin-top:3px;color:var(--ink-soft);font-size:10.5px;font-weight:500;}
+
   /* Unified Admin entry-control appearance */
   :root{ --admin-control-bg:#f1eee9; }
   .fx-input,
@@ -397,7 +404,7 @@
   .admin-child-picker{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
   .admin-label-sm{ font-size:11px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px; }
 
-  .weekly-comms-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
+\n  .fa-fixture-preview-table th,.fa-fixture-preview-table td{padding:8px 7px;border:1px solid rgba(122,90,72,.22);vertical-align:middle;}\n  .fa-fixture-preview-table th{font-size:11px;text-align:left;background:rgba(234,217,200,.22);font-weight:700;}\n  .fa-fixture-preview-table th:first-child,.fa-fixture-preview-table td:first-child{text-align:center;padding:6px 2px;}\n  .fa-fixture-preview-table td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums;}\n  .fa-fixture-preview-table td:nth-child(4){white-space:nowrap;}\n  .fa-fixture-preview-table .btn{font-size:11px;padding:6px 8px;}\n  .fa-fixture-preview-table .btn:disabled{opacity:.45;cursor:not-allowed;}\n  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}\n  .weekly-comms-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
   .weekly-comms-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
   .weekly-comms-preview{width:100%;min-height:360px;padding:12px;border:1.5px solid var(--border);border-radius:8px;background:#fafaf7;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;white-space:pre-wrap;resize:vertical;}
   .weekly-comms-note{font-size:12px;color:var(--ink-soft);line-height:1.5;margin:6px 0 0;}
@@ -1614,7 +1621,7 @@ function renderFixtureLine(dateKey){
       return `<div class="fixture-edit">
         <input class="fx-input" data-field="opponent" placeholder="Opponent" value="${escapeAttr(f.opponent||'')}"/>
         <input class="fx-input" data-field="koTime" placeholder="KO time e.g. 10:00am" value="${escapeAttr(f.koTime||'')}"/>
-        <input class="fx-input" data-field="location" placeholder="Location" value="${escapeAttr(f.location||'')}"/>
+        <div class="venue-autocomplete"><input class="fx-input" data-field="location" data-venue-autocomplete="location" autocomplete="off" placeholder="Location" value="${escapeAttr(f.location||'')}"/><div class="venue-suggestions" data-venue-suggestions="location" hidden></div></div>
         <select class="fx-input" data-field="matchType">
           <option value="" ${!f.matchType?'selected':''}>Match type…</option>
           <option value="League" ${f.matchType==='League'?'selected':''}>League</option>
@@ -1622,7 +1629,7 @@ function renderFixtureLine(dateKey){
           <option value="Tournament" ${f.matchType==='Tournament'?'selected':''}>Tournament</option>
           <option value="Friendly" ${f.matchType==='Friendly'?'selected':''}>Friendly</option>
         </select>
-        <input class="fx-input" data-field="what3words" placeholder="what3words e.g. filled.count.soap" value="${escapeAttr(f.what3words||'')}"/>
+        <div class="venue-autocomplete"><input class="fx-input" data-field="what3words" data-venue-autocomplete="what3words" autocomplete="off" placeholder="what3words e.g. filled.count.soap" value="${escapeAttr(f.what3words||'')}"/><div class="venue-suggestions" data-venue-suggestions="what3words" hidden></div></div>
         <input class="fx-input" data-field="slots" placeholder="Time slots, comma separated" value="${escapeAttr(slotsValue)}"/>
         <div class="fx-hint">Time slots for this match only. Leave a slot's wording exactly as-is to keep players' existing answers for it. Set to "${escapeHtml(defaultLabel)}" to go back to the standard slots.</div>
         <div class="fx-actions">
@@ -1644,8 +1651,8 @@ function renderFixtureLine(dateKey){
     if(isAdmin && editingTrainingInfo === dateKey){
       return `<div class="fixture-edit">
         <input class="fx-input" data-field="time" placeholder="Time e.g. 6:00pm" value="${escapeAttr(t.time||'')}"/>
-        <input class="fx-input" data-field="location" placeholder="Location" value="${escapeAttr(t.location||'')}"/>
-        <input class="fx-input" data-field="what3words" placeholder="What3Words e.g. filled.count.soap" value="${escapeAttr(t.what3words||'')}"/>
+        <div class="venue-autocomplete"><input class="fx-input" data-field="location" data-venue-autocomplete="location" autocomplete="off" placeholder="Location" value="${escapeAttr(t.location||'')}"/><div class="venue-suggestions" data-venue-suggestions="location" hidden></div></div>
+        <div class="venue-autocomplete"><input class="fx-input" data-field="what3words" data-venue-autocomplete="what3words" autocomplete="off" placeholder="What3Words e.g. filled.count.soap" value="${escapeAttr(t.what3words||'')}"/><div class="venue-suggestions" data-venue-suggestions="what3words" hidden></div></div>
         <div class="fx-actions">
           <button class="btn btn-amber fx-save-training" data-datekey="${dateKey}">Save</button>
           <button class="btn btn-ghost fx-cancel">Cancel</button>
@@ -1660,7 +1667,61 @@ function renderFixtureLine(dateKey){
   }
 }
 
+function getSavedVenueSuggestions(){
+  const byKey=new Map();
+  const add=(item)=>{
+    const location=String(item?.location||'').trim();
+    const what3words=String(item?.what3words||'').trim().replace(/^\/+/, '');
+    if(!location&&!what3words)return;
+    const key=(location+'|'+what3words).toLowerCase();
+    if(!byKey.has(key))byKey.set(key,{location,what3words});
+  };
+  Object.values(fixtures||{}).forEach(add);
+  Object.values(trainingInfo||{}).forEach(add);
+  return [...byKey.values()].sort((a,b)=>(a.location||a.what3words).localeCompare(b.location||b.what3words));
+}
+function wireVenueAutocomplete(container){
+  const suggestions=getSavedVenueSuggestions();
+  const locationInput=container.querySelector('[data-field="location"]');
+  const wordsInput=container.querySelector('[data-field="what3words"]');
+  if(!locationInput||!wordsInput)return;
+  container.querySelectorAll('[data-venue-autocomplete]').forEach(input=>{
+    const kind=input.dataset.venueAutocomplete;
+    const list=container.querySelector('[data-venue-suggestions="'+kind+'"]');
+    if(!list)return;
+    const hide=()=>{list.hidden=true;list.innerHTML='';};
+    const show=()=>{
+      const query=input.value.trim().toLowerCase();
+      if(!query){hide();return;}
+      const matches=suggestions.filter(item=>{
+        const primary=kind==='location'?item.location:item.what3words;
+        const secondary=kind==='location'?item.what3words:item.location;
+        return (primary||'').toLowerCase().includes(query)||(secondary||'').toLowerCase().includes(query);
+      }).slice(0,7);
+      if(!matches.length){hide();return;}
+      list.innerHTML=matches.map((item,index)=>'<button type="button" class="venue-suggestion" data-venue-pick="'+index+'">'+
+        escapeHtml(item.location||'Location not recorded')+
+        (item.what3words?'<small>what3words: '+escapeHtml(item.what3words)+'</small>':'<small>No what3words saved</small>')+
+        '</button>').join('');
+      list.hidden=false;
+      list.querySelectorAll('[data-venue-pick]').forEach(button=>button.addEventListener('click',()=>{
+        const item=matches[Number(button.dataset.venuePick)];
+        if(!item)return;
+        locationInput.value=item.location;
+        wordsInput.value=item.what3words;
+        hide();
+        locationInput.dispatchEvent(new Event('change',{bubbles:true}));
+        wordsInput.dispatchEvent(new Event('change',{bubbles:true}));
+      }));
+    };
+    input.addEventListener('input',show);
+    input.addEventListener('focus',show);
+    input.addEventListener('blur',()=>setTimeout(hide,180));
+  });
+}
+
 function wireFixtureEditing(panel){
+  panel.querySelectorAll('.fixture-edit').forEach(wireVenueAutocomplete);
   panel.querySelectorAll('[data-editfixture]').forEach(el => {
     el.addEventListener('click', () => { editingFixture = el.dataset.editfixture; editingTrainingInfo = null; render(); });
   });
@@ -1836,6 +1897,8 @@ function renderSummaryTab(){
   const cfg = SHEETS[activeSheet];
   const todayKey=isoDate(new Date());
   const dates = getDatesForSheet(activeSheet,true).filter(d=>squadDateView==='history'?isoDate(d)<todayKey:isoDate(d)>=todayKey);
+  // Past sessions should read newest-first; current and future remain chronological.
+  if(squadDateView==='history') dates.sort((a,b)=>isoDate(b).localeCompare(isoDate(a)));
   const squadSize = roster.length;
 
   let html = `<div class="section-label">Squad availability — ${cfg.label}</div>`;
@@ -2140,6 +2203,7 @@ function renderWeeklyCommsTab(){
       <div class="admin-subtab ${adminSubTab==='settings'?'active':''}" data-subtab="settings">Team Settings</div>
       <div class="admin-subtab ${adminSubTab==='parents'?'active':''}" data-subtab="parents">Parents &amp; Admins</div>
       <div class="admin-subtab ${adminSubTab==='extra'?'active':''}" data-subtab="extra">Extra Fixtures</div>
+      <div class="admin-subtab ${adminSubTab==='fixtureImport'?'active':''}" data-subtab="fixtureImport">Fixture Import</div>
     <div class="admin-subtab ${adminSubTab==='weekly'?'active':''}" data-subtab="weekly">Weekly Comms</div>
      <div class="admin-subtab ${adminSubTab==='bulkTraining'?'active':''}" data-subtab="bulkTraining">Bulk Training</div>
      <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
@@ -2206,6 +2270,7 @@ function renderBulkTrainingTab(){
       <div class="admin-subtab ${adminSubTab==='settings'?'active':''}" data-subtab="settings">Team Settings</div>
       <div class="admin-subtab ${adminSubTab==='parents'?'active':''}" data-subtab="parents">Parents &amp; Admins</div>
       <div class="admin-subtab ${adminSubTab==='extra'?'active':''}" data-subtab="extra">Extra Fixtures</div>
+      <div class="admin-subtab ${adminSubTab==='fixtureImport'?'active':''}" data-subtab="fixtureImport">Fixture Import</div>
       <div class="admin-subtab ${adminSubTab==='weekly'?'active':''}" data-subtab="weekly">Weekly Comms</div>
       <div class="admin-subtab ${adminSubTab==='bulkTraining'?'active':''}" data-subtab="bulkTraining">Bulk Training</div>
      <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
@@ -2296,6 +2361,7 @@ function renderAdminTab(){
       <div class="admin-subtab ${adminSubTab==='settings'?'active':''}" data-subtab="settings">Team Settings</div>
     <div class="admin-subtab ${adminSubTab==='parents'?'active':''}" data-subtab="parents">Parents &amp; Admins</div>
     <div class="admin-subtab ${adminSubTab==='extra'?'active':''}" data-subtab="extra">Extra Fixtures</div>
+      <div class="admin-subtab ${adminSubTab==='fixtureImport'?'active':''}" data-subtab="fixtureImport">Fixture Import</div>
     <div class="admin-subtab ${adminSubTab==='weekly'?'active':''}" data-subtab="weekly">Weekly Comms</div>
      <div class="admin-subtab ${adminSubTab==='bulkTraining'?'active':''}" data-subtab="bulkTraining">Bulk Training</div>
      <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
@@ -2445,7 +2511,18 @@ function renderAdminTab(){
         ${adminFormOriginalEmail ? `<button class="btn btn-ghost" id="cancelParentEditBtn">Cancel</button>` : ''}
       </div>
     </div>`;
+  } else if(adminSubTab === 'fixtureImport') {
+    html += `<div class="admin-form" style="margin-bottom:14px;">
+      <div class="admin-label-sm">Import opponent names from FA Full-Time</div>
+      <div class="hint">Paste the copied FA Full-Time fixture table (including its header), then select Preview import. Check the dates and opponent names in the preview, tick the fixtures you want, and select Save selected. The import updates opponent names only — existing kick-off times, venues, match types, time slots and other fixture details are preserved. If a date already has an opponent name, the imported name will replace it.</div>
+      <textarea id="faFixturePaste" rows="7" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:8px;font:12px/1.45 monospace;" placeholder="Paste copied FA fixture rows here…"></textarea>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+        <button type="button" class="btn btn-ghost" id="faFixturePreviewBtn">Preview import</button>
+      </div>
+      <div id="faFixturePreview" style="margin-top:10px;"></div>
+    </div>`;
   } else if(adminSubTab === 'extra') {
+
     html += `<div class="hint">Add a one-off fixture or session that falls outside the usual Saturday/Thursday slot — it'll appear alongside the regular dates, marked "Extra". Specify the time slot(s) that apply — if you only give one, there's no "mark out all" button since there's nothing to group.</div>`;
     html += `<div class="admin-list">`;
     const extraNow = new Date();
@@ -2690,6 +2767,69 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
     resetExtraForm();
     render();
   });
+  // FA Full-Time pasted-table importer: intentionally imports opponent names only.
+  const faPreviewBtn = document.getElementById('faFixturePreviewBtn');
+  if(faPreviewBtn) faPreviewBtn.addEventListener('click', () => {
+    const raw = document.getElementById('faFixturePaste')?.value || '';
+    const parsed = parseFAFixtureTable(raw);
+    const target = document.getElementById('faFixturePreview');
+    if(!parsed.length){ target.innerHTML = '<div class="hint">No fixture rows recognised. Paste the copied table with its header row.</div>'; return; }
+    window.__faFixtureImportPreview = parsed;
+    const formatImportDate = dateKey => {
+      const parts=String(dateKey||'').split('-');
+      return parts.length===3 ? `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}` : dateKey;
+    };
+    const normaliseOpponent = value => String(value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
+    const renderPreview = () => {
+      const rows=window.__faFixtureImportPreview||[];
+      target.innerHTML = `<div class="hint">${rows.length} fixture row(s) recognised. Compare the imported opponent with the current database value. Select the fixtures to update; existing opponent names will be replaced, while other fixture details stay unchanged.</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;">
+          <label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:600;"><input type="checkbox" id="faFixtureSelectAll"> Select all</label>
+          <button type="button" class="btn btn-amber" id="faFixtureSaveSelectedBtn">Save selected</button>
+        </div>
+        <div style="overflow-x:auto;"><table class="fa-fixture-preview-table" style="width:100%;font-size:12px;border-collapse:collapse;table-layout:fixed;">
+          <colgroup><col style="width:34px"><col style="width:76px"><col><col style="width:100px"></colgroup>
+          <thead><tr><th scope="col"><span class="sr-only">Select</span></th><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Database</th></tr></thead>
+          <tbody>${rows.map((f,i)=>{
+            const current=fixtures[f.dateKey]?.opponent||'';
+            const matched=!!current && normaliseOpponent(current)===normaliseOpponent(f.opponent);
+            return `<tr><td><input type="checkbox" class="fa-fixture-row-check" data-fa-index="${i}" aria-label="Select fixture ${escapeAttr(formatImportDate(f.dateKey))}"></td><td>${escapeHtml(formatImportDate(f.dateKey))}</td><td>${escapeHtml(f.opponent)}</td><td class="fa-fixture-db-status" style="text-align:center;font-weight:700;color:${matched?'#16803c':'#b42318'}">${matched?'✓ Match':'✗ No match'}</td></tr>`;
+          }).join('')}</tbody></table></div>
+        <div id="faFixtureSaveStatus" class="hint" style="margin-top:8px;"></div>`;
+      const checks=[...target.querySelectorAll('.fa-fixture-row-check')];
+      const selectAll=target.querySelector('#faFixtureSelectAll');
+      const updateSelectAll=()=>{selectAll.checked=checks.length>0&&checks.every(c=>c.checked);selectAll.indeterminate=checks.some(c=>c.checked)&&!selectAll.checked;};
+      checks.forEach(c=>c.addEventListener('change',updateSelectAll));
+      selectAll.addEventListener('change',()=>{checks.forEach(c=>c.checked=selectAll.checked);selectAll.indeterminate=false;});
+      const saveRows=async indexes=>{
+        const status=target.querySelector('#faFixtureSaveStatus');
+        const chosen=indexes.map(i=>rows[i]).filter(Boolean);
+        const toSave=chosen;
+        if(!toSave.length){status.textContent='No fixtures selected. Tick the fixtures you want to save.';return;}
+        target.querySelectorAll('button').forEach(b=>b.disabled=true);
+        let saved=0;
+        try{
+          for(const f of toSave){
+            const existing=fixtures[f.dateKey]||{};
+            const data={...existing,opponent:f.opponent,season:existing.season||getSeasonForDate(f.dateKey)};
+            await saveFixture(f.dateKey,data);
+            fixtures[f.dateKey]=data;
+            saved++;
+          }
+          status.textContent=`Saved ${saved} fixture opponent name(s). Other fixture details were left unchanged.`;
+          renderPreview();
+          const freshStatus=target.querySelector('#faFixtureSaveStatus');
+          if(freshStatus) freshStatus.textContent=`Saved ${saved} fixture opponent name(s). Other fixture details were left unchanged.`;
+        }catch(e){
+          console.error('Fixture import save failed',e);
+          status.textContent='Save failed. Please check your connection and try again.';
+          target.querySelectorAll('button').forEach(b=>b.disabled=false);
+        }
+      };
+      target.querySelector('#faFixtureSaveSelectedBtn').addEventListener('click',()=>saveRows(checks.filter(c=>c.checked).map(c=>Number(c.dataset.faIndex))));
+    };
+    renderPreview();
+  });
   panel.querySelectorAll('[data-removeextra]').forEach(el => {
     el.addEventListener('click', async () => {
       const [type, dateKey] = el.dataset.removeextra.split('__');
@@ -2890,7 +3030,7 @@ function renderTrainingRegisterTab(){
   const present=states.filter(x=>x.status===true).length, absent=states.filter(x=>x.status===false).length;
   const opts=dates.map(k=>'<option value="'+k+'" '+(k===attendanceDate?'selected':'')+'>'+new Date(k+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(trainingAttendance[k]?.completed?' ✓':'')+'</option>').join('');
   const people=states.map(x=>'<div class="admin-list-row"><b>'+escapeHtml(x.name)+'</b><div style="display:flex;gap:6px;"><button class="btn '+(x.status===true?'btn-amber':'btn-ghost')+'" data-att-player="'+escapeAttr(x.name)+'" data-att-value="1">Present</button><button class="btn '+(x.status===false?'btn-amber':'btn-ghost')+'" data-att-player="'+escapeAttr(x.name)+'" data-att-value="0">Absent</button></div></div>').join('');
-  panel.innerHTML='<div class="section-label">Admin</div><div class="admin-subtabs"><div class="admin-subtab" data-reg-subtab="squad">Squad</div><div class="admin-subtab" data-reg-subtab="settings">Team Settings</div><div class="admin-subtab" data-reg-subtab="parents">Parents &amp; Admins</div><div class="admin-subtab" data-reg-subtab="extra">Extra Fixtures</div><div class="admin-subtab" data-reg-subtab="weekly">Weekly Comms</div><div class="admin-subtab" data-reg-subtab="bulkTraining">Bulk Training</div><div class="admin-subtab active" data-reg-subtab="attendance">Training Register</div></div><div class="hint">New registers start with everyone marked present on screen only. Change absent players, then save. Nothing is written to the database until you press Save.</div><div class="admin-form"><div class="admin-label-sm">Training session</div><select id="attendanceDateSelect" class="fx-input" style="width:100%;box-sizing:border-box;">'+opts+'</select></div>'+
+  panel.innerHTML='<div class="section-label">Admin</div><div class="admin-subtabs"><div class="admin-subtab" data-reg-subtab="squad">Squad</div><div class="admin-subtab" data-reg-subtab="settings">Team Settings</div><div class="admin-subtab" data-reg-subtab="parents">Parents &amp; Admins</div><div class="admin-subtab" data-reg-subtab="extra">Extra Fixtures</div><div class="admin-subtab" data-reg-subtab="fixtureImport">Fixture Import</div><div class="admin-subtab" data-reg-subtab="weekly">Weekly Comms</div><div class="admin-subtab" data-reg-subtab="bulkTraining">Bulk Training</div><div class="admin-subtab active" data-reg-subtab="attendance">Training Register</div></div><div class="hint">New registers start with everyone marked present on screen only. Change absent players, then save. Nothing is written to the database until you press Save.</div><div class="admin-form"><div class="admin-label-sm">Training session</div><select id="attendanceDateSelect" class="fx-input" style="width:100%;box-sizing:border-box;">'+opts+'</select></div>'+
     (attendanceDate?'<div class="admin-form"><b>'+new Date(attendanceDate+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</b><div class="fx-hint">'+present+' present · '+absent+' absent · '+(states.length-present-absent)+' unmarked</div><div style="display:flex;gap:8px;margin:12px 0;"><button class="btn btn-ghost" id="attAllPresent">Mark all present</button><button class="btn btn-ghost" id="attClear">Mark all absent</button></div><div class="admin-list">'+people+'</div><button class="btn btn-amber" id="attSave" style="width:100%;margin-top:14px;" '+(states.some(x=>x.status===null)?'disabled':'')+'>Save training register</button>'+(old.completed?'<div class="fx-hint">Saved register — you can amend it and save again.</div>':'')+'</div>':'<div class="empty-state">No past training dates found for this season.</div>');
   panel.querySelectorAll('[data-reg-subtab]').forEach(el=>el.addEventListener('click',()=>{adminSubTab=el.dataset.regSubtab;render();}));
   document.getElementById('attendanceDateSelect')?.addEventListener('change',e=>{attendanceDate=e.target.value;attendanceDraft={};renderTrainingRegisterTab();});
@@ -3189,6 +3329,28 @@ getRedirectResult(auth).catch((e) => {
   showLoginError(getFriendlyErrorMessage(e, 'signin'));
 });
 setInterval(()=>{if(currentUser&&activeTab==='mark'&&!showAdminSection)renderMarkTab();},30000);
+// Parse the tab-separated fixture table copied from FA Full-Time.
+// Only date and opponent are used; time and venue are intentionally ignored.
+function parseFAFixtureTable(raw){
+  const lines=String(raw||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const rows=[];
+  for(const line of lines){
+    const cells=line.split('\t').map(c=>c.trim());
+    if(cells.length<5 || /^type$/i.test(cells[0]) || !/^\d{2}\/\d{2}\/\d{2,4}\s+\d{2}:\d{2}$/.test(cells[1]||'')) continue;
+    const match=cells[1].match(/^(\d{2})\/(\d{2})\/(\d{2,4})\s+\d{2}:\d{2}$/);
+    if(!match) continue;
+    const dd=match[1], mm=match[2], yy=match[3];
+    const year=yy.length===2?(Number(yy)>=70?'19'+yy:'20'+yy):yy;
+    const dateKey=`${year}-${mm}-${dd}`;
+    const teamCells=cells.slice(2).filter(c=>c && !/^v?s?$/i.test(c));
+    const matthiolaIndex=teamCells.findIndex(c=>/matthiola/i.test(c));
+    if(matthiolaIndex<0) continue;
+    const opponent=teamCells[matthiolaIndex===0?1:0]||'';
+    if(!opponent) continue;
+    rows.push({dateKey,opponent,isHome:matthiolaIndex===0});
+  }
+  return rows;
+}
 </script>
 </body>
 </html>
