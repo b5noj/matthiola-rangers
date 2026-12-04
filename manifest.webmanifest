@@ -1,0 +1,17 @@
+{
+  "name": "Matthiola Rangers",
+  "short_name": "Matthiola",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3A1707",
+  "theme_color": "#E2631B",
+  "icons": [
+    {
+      "src": "./icons/matthiola-app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
