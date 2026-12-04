@@ -2728,13 +2728,13 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
           <button type="button" class="btn btn-amber" id="faFixtureSaveSelectedBtn">Save selected</button>
         </div>
         <div style="overflow-x:auto;"><table class="fa-fixture-preview-table" style="width:100%;font-size:12px;border-collapse:collapse;table-layout:fixed;">
-          <colgroup><col style="width:34px"><col style="width:76px"><col><col style="width:100px"><col style="width:78px"></colgroup>
-          <thead><tr><th scope="col"><span class="sr-only">Select</span></th><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Database</th><th scope="col">Save</th></tr></thead>
+          <colgroup><col style="width:34px"><col style="width:76px"><col><col style="width:100px"></colgroup>
+          <thead><tr><th scope="col"><span class="sr-only">Select</span></th><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Database</th></tr></thead>
           <tbody>${rows.map((f,i)=>{
             const current=fixtures[f.dateKey]?.opponent||'';
             const matched=!!current && normaliseOpponent(current)===normaliseOpponent(f.opponent);
             const skip=existingHasOpponent(f)&&!overwrite;
-            return `<tr><td><input type="checkbox" class="fa-fixture-row-check" data-fa-index="${i}" aria-label="Select fixture ${escapeAttr(formatImportDate(f.dateKey))}"></td><td>${escapeHtml(formatImportDate(f.dateKey))}</td><td>${escapeHtml(f.opponent)}</td><td class="fa-fixture-db-status" style="text-align:center;font-weight:700;color:${matched?'#16803c':'#b42318'}">${matched?'✓ Match':'✗ No match'}</td><td><button type="button" class="btn btn-ghost fa-fixture-save-one" data-fa-index="${i}" ${skip?'disabled title="Already has an opponent; enable overwrite to save"':''}>Save</button></td></tr>`;
+            return `<tr><td><input type="checkbox" class="fa-fixture-row-check" data-fa-index="${i}" aria-label="Select fixture ${escapeAttr(formatImportDate(f.dateKey))}"></td><td>${escapeHtml(formatImportDate(f.dateKey))}</td><td>${escapeHtml(f.opponent)}</td><td class="fa-fixture-db-status" style="text-align:center;font-weight:700;color:${matched?'#16803c':'#b42318'}">${matched?'✓ Match':'✗ No match'}</td></tr>`;
           }).join('')}</tbody></table></div>
         <div id="faFixtureSaveStatus" class="hint" style="margin-top:8px;"></div>`;
       const checks=[...target.querySelectorAll('.fa-fixture-row-check')];
@@ -2768,7 +2768,6 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
           target.querySelectorAll('button').forEach(b=>b.disabled=false);
         }
       };
-      target.querySelectorAll('.fa-fixture-save-one').forEach(b=>b.addEventListener('click',()=>saveRows([Number(b.dataset.faIndex)])));
       target.querySelector('#faFixtureSaveSelectedBtn').addEventListener('click',()=>saveRows(checks.filter(c=>c.checked).map(c=>Number(c.dataset.faIndex))));
     };
     renderPreview();
