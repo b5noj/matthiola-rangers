@@ -2140,6 +2140,7 @@ function renderWeeklyCommsTab(){
       <div class="admin-subtab ${adminSubTab==='settings'?'active':''}" data-subtab="settings">Team Settings</div>
       <div class="admin-subtab ${adminSubTab==='parents'?'active':''}" data-subtab="parents">Parents &amp; Admins</div>
       <div class="admin-subtab ${adminSubTab==='extra'?'active':''}" data-subtab="extra">Extra Fixtures</div>
+      <div class="admin-subtab ${adminSubTab==='fixtureImport'?'active':''}" data-subtab="fixtureImport">Fixture Import</div>
     <div class="admin-subtab ${adminSubTab==='weekly'?'active':''}" data-subtab="weekly">Weekly Comms</div>
      <div class="admin-subtab ${adminSubTab==='bulkTraining'?'active':''}" data-subtab="bulkTraining">Bulk Training</div>
      <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
@@ -2206,6 +2207,7 @@ function renderBulkTrainingTab(){
       <div class="admin-subtab ${adminSubTab==='settings'?'active':''}" data-subtab="settings">Team Settings</div>
       <div class="admin-subtab ${adminSubTab==='parents'?'active':''}" data-subtab="parents">Parents &amp; Admins</div>
       <div class="admin-subtab ${adminSubTab==='extra'?'active':''}" data-subtab="extra">Extra Fixtures</div>
+      <div class="admin-subtab ${adminSubTab==='fixtureImport'?'active':''}" data-subtab="fixtureImport">Fixture Import</div>
       <div class="admin-subtab ${adminSubTab==='weekly'?'active':''}" data-subtab="weekly">Weekly Comms</div>
       <div class="admin-subtab ${adminSubTab==='bulkTraining'?'active':''}" data-subtab="bulkTraining">Bulk Training</div>
      <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
@@ -2296,6 +2298,7 @@ function renderAdminTab(){
       <div class="admin-subtab ${adminSubTab==='settings'?'active':''}" data-subtab="settings">Team Settings</div>
     <div class="admin-subtab ${adminSubTab==='parents'?'active':''}" data-subtab="parents">Parents &amp; Admins</div>
     <div class="admin-subtab ${adminSubTab==='extra'?'active':''}" data-subtab="extra">Extra Fixtures</div>
+      <div class="admin-subtab ${adminSubTab==='fixtureImport'?'active':''}" data-subtab="fixtureImport">Fixture Import</div>
     <div class="admin-subtab ${adminSubTab==='weekly'?'active':''}" data-subtab="weekly">Weekly Comms</div>
      <div class="admin-subtab ${adminSubTab==='bulkTraining'?'active':''}" data-subtab="bulkTraining">Bulk Training</div>
      <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
@@ -2445,7 +2448,7 @@ function renderAdminTab(){
         ${adminFormOriginalEmail ? `<button class="btn btn-ghost" id="cancelParentEditBtn">Cancel</button>` : ''}
       </div>
     </div>`;
-  } else if(adminSubTab === 'extra') {
+  } else if(adminSubTab === 'fixtureImport') {
     html += `<div class="admin-form" style="margin-bottom:14px;">
       <div class="admin-label-sm">Import opponent names from FA Full-Time</div>
       <div class="hint">Copy the FA fixture table (including its header) and paste it below. This imports only the opponent name against each match date. Kick-off times and venues are deliberately ignored because they are not confirmed yet. Review before saving; existing fixture dates are skipped unless overwrite is selected.</div>
@@ -2456,6 +2459,8 @@ function renderAdminTab(){
       </div>
       <div id="faFixturePreview" style="margin-top:10px;"></div>
     </div>`;
+  } else if(adminSubTab === 'extra') {
+
     html += `<div class="hint">Add a one-off fixture or session that falls outside the usual Saturday/Thursday slot — it'll appear alongside the regular dates, marked "Extra". Specify the time slot(s) that apply — if you only give one, there's no "mark out all" button since there's nothing to group.</div>`;
     html += `<div class="admin-list">`;
     const extraNow = new Date();
@@ -2933,7 +2938,7 @@ function renderTrainingRegisterTab(){
   const present=states.filter(x=>x.status===true).length, absent=states.filter(x=>x.status===false).length;
   const opts=dates.map(k=>'<option value="'+k+'" '+(k===attendanceDate?'selected':'')+'>'+new Date(k+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(trainingAttendance[k]?.completed?' ✓':'')+'</option>').join('');
   const people=states.map(x=>'<div class="admin-list-row"><b>'+escapeHtml(x.name)+'</b><div style="display:flex;gap:6px;"><button class="btn '+(x.status===true?'btn-amber':'btn-ghost')+'" data-att-player="'+escapeAttr(x.name)+'" data-att-value="1">Present</button><button class="btn '+(x.status===false?'btn-amber':'btn-ghost')+'" data-att-player="'+escapeAttr(x.name)+'" data-att-value="0">Absent</button></div></div>').join('');
-  panel.innerHTML='<div class="section-label">Admin</div><div class="admin-subtabs"><div class="admin-subtab" data-reg-subtab="squad">Squad</div><div class="admin-subtab" data-reg-subtab="settings">Team Settings</div><div class="admin-subtab" data-reg-subtab="parents">Parents &amp; Admins</div><div class="admin-subtab" data-reg-subtab="extra">Extra Fixtures</div><div class="admin-subtab" data-reg-subtab="weekly">Weekly Comms</div><div class="admin-subtab" data-reg-subtab="bulkTraining">Bulk Training</div><div class="admin-subtab active" data-reg-subtab="attendance">Training Register</div></div><div class="hint">New registers start with everyone marked present on screen only. Change absent players, then save. Nothing is written to the database until you press Save.</div><div class="admin-form"><div class="admin-label-sm">Training session</div><select id="attendanceDateSelect" class="fx-input" style="width:100%;box-sizing:border-box;">'+opts+'</select></div>'+
+  panel.innerHTML='<div class="section-label">Admin</div><div class="admin-subtabs"><div class="admin-subtab" data-reg-subtab="squad">Squad</div><div class="admin-subtab" data-reg-subtab="settings">Team Settings</div><div class="admin-subtab" data-reg-subtab="parents">Parents &amp; Admins</div><div class="admin-subtab" data-reg-subtab="extra">Extra Fixtures</div><div class="admin-subtab" data-reg-subtab="fixtureImport">Fixture Import</div><div class="admin-subtab" data-reg-subtab="weekly">Weekly Comms</div><div class="admin-subtab" data-reg-subtab="bulkTraining">Bulk Training</div><div class="admin-subtab active" data-reg-subtab="attendance">Training Register</div></div><div class="hint">New registers start with everyone marked present on screen only. Change absent players, then save. Nothing is written to the database until you press Save.</div><div class="admin-form"><div class="admin-label-sm">Training session</div><select id="attendanceDateSelect" class="fx-input" style="width:100%;box-sizing:border-box;">'+opts+'</select></div>'+
     (attendanceDate?'<div class="admin-form"><b>'+new Date(attendanceDate+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</b><div class="fx-hint">'+present+' present · '+absent+' absent · '+(states.length-present-absent)+' unmarked</div><div style="display:flex;gap:8px;margin:12px 0;"><button class="btn btn-ghost" id="attAllPresent">Mark all present</button><button class="btn btn-ghost" id="attClear">Mark all absent</button></div><div class="admin-list">'+people+'</div><button class="btn btn-amber" id="attSave" style="width:100%;margin-top:14px;" '+(states.some(x=>x.status===null)?'disabled':'')+'>Save training register</button>'+(old.completed?'<div class="fx-hint">Saved register — you can amend it and save again.</div>':'')+'</div>':'<div class="empty-state">No past training dates found for this season.</div>');
   panel.querySelectorAll('[data-reg-subtab]').forEach(el=>el.addEventListener('click',()=>{adminSubTab=el.dataset.regSubtab;render();}));
   document.getElementById('attendanceDateSelect')?.addEventListener('change',e=>{attendanceDate=e.target.value;attendanceDraft={};renderTrainingRegisterTab();});
