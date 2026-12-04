@@ -2446,6 +2446,16 @@ function renderAdminTab(){
       </div>
     </div>`;
   } else if(adminSubTab === 'extra') {
+    html += `<div class="admin-form" style="margin-bottom:14px;">
+      <div class="admin-label-sm">Import opponent names from FA Full-Time</div>
+      <div class="hint">Copy the FA fixture table (including its header) and paste it below. This imports only the opponent name against each match date. Kick-off times and venues are deliberately ignored because they are not confirmed yet. Review before saving; existing fixture dates are skipped unless overwrite is selected.</div>
+      <textarea id="faFixturePaste" rows="7" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--border);border-radius:8px;font:12px/1.45 monospace;" placeholder="Paste copied FA fixture rows here…"></textarea>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+        <button type="button" class="btn btn-ghost" id="faFixturePreviewBtn">Preview import</button>
+        <label style="font-size:12px;display:flex;gap:6px;align-items:center;"><input type="checkbox" id="faFixtureOverwrite"> Overwrite existing opponent names</label>
+      </div>
+      <div id="faFixturePreview" style="margin-top:10px;"></div>
+    </div>`;
     html += `<div class="hint">Add a one-off fixture or session that falls outside the usual Saturday/Thursday slot — it'll appear alongside the regular dates, marked "Extra". Specify the time slot(s) that apply — if you only give one, there's no "mark out all" button since there's nothing to group.</div>`;
     html += `<div class="admin-list">`;
     const extraNow = new Date();
@@ -2689,6 +2699,39 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
     }
     resetExtraForm();
     render();
+  });
+  // FA Full-Time pasted-table importer: intentionally imports opponent names only.
+  const faPreviewBtn = document.getElementById('faFixturePreviewBtn');
+  if(faPreviewBtn) faPreviewBtn.addEventListener('click', () => {
+    const raw = document.getElementById('faFixturePaste')?.value || '';
+    const parsed = parseFAFixtureTable(raw);
+    const target = document.getElementById('faFixturePreview');
+    if(!parsed.length){ target.innerHTML = '<div class="hint">No fixture rows recognised. Paste the copied table with its header row.</div>'; return; }
+    window.__faFixtureImportPreview = parsed;
+    target.innerHTML = `<div class="hint">${parsed.length} fixture row(s) recognised. Confirm dates and opponents before saving.</div>
+      <div style="overflow-x:auto;"><table style="width:100%;font-size:12px;border-collapse:collapse;"><thead><tr><th>Date</th><th>Opponent</th><th>Home/Away</th></tr></thead><tbody>${parsed.map(f=>`<tr><td>${escapeHtml(f.dateKey)}</td><td>${escapeHtml(f.opponent)}</td><td>${f.isHome?'Home':'Away'}</td></tr>`).join('')}</tbody></table></div>
+      <button type="button" class="btn btn-amber" id="faFixtureSaveBtn" style="margin-top:10px;">Save opponent names</button>
+      <div id="faFixtureSaveStatus" class="hint" style="margin-top:6px;"></div>`;
+    document.getElementById('faFixtureSaveBtn')?.addEventListener('click', async () => {
+      const saveBtn=document.getElementById('faFixtureSaveBtn');
+      const status=document.getElementById('faFixtureSaveStatus');
+      const overwrite=!!document.getElementById('faFixtureOverwrite')?.checked;
+      const rows=window.__faFixtureImportPreview||[];
+      const toSave=rows.filter(f=>overwrite || !(fixtures[f.dateKey] && fixtures[f.dateKey].opponent));
+      if(!toSave.length){ status.textContent='Nothing to save: all recognised dates already have opponent names.'; return; }
+      saveBtn.disabled=true;
+      let saved=0;
+      for(const f of toSave){
+        const existing=fixtures[f.dateKey]||{};
+        const data={...existing,opponent:f.opponent,season:existing.season||getSeasonForDate(f.dateKey)};
+        await saveFixture(f.dateKey,data);
+        fixtures[f.dateKey]=data;
+        saved++;
+      }
+      status.textContent=`Saved ${saved} opponent name(s). Other fixture details were left unchanged.`;
+      saveBtn.disabled=false;
+      render();
+    });
   });
   panel.querySelectorAll('[data-removeextra]').forEach(el => {
     el.addEventListener('click', async () => {
@@ -3189,6 +3232,28 @@ getRedirectResult(auth).catch((e) => {
   showLoginError(getFriendlyErrorMessage(e, 'signin'));
 });
 setInterval(()=>{if(currentUser&&activeTab==='mark'&&!showAdminSection)renderMarkTab();},30000);
+// Parse the tab-separated fixture table copied from FA Full-Time.
+// Only date and opponent are used; time and venue are intentionally ignored.
+function parseFAFixtureTable(raw){
+  const lines=String(raw||'').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const rows=[];
+  for(const line of lines){
+    const cells=line.split('\t').map(c=>c.trim());
+    if(cells.length<5 || /^type$/i.test(cells[0]) || !/^\d{2}\/\d{2}\/\d{2,4}\s+\d{2}:\d{2}$/.test(cells[1]||'')) continue;
+    const match=cells[1].match(/^(\d{2})\/(\d{2})\/(\d{2,4})\s+\d{2}:\d{2}$/);
+    if(!match) continue;
+    const dd=match[1], mm=match[2], yy=match[3];
+    const year=yy.length===2?(Number(yy)>=70?'19'+yy:'20'+yy):yy;
+    const dateKey=`${year}-${mm}-${dd}`;
+    const teamCells=cells.slice(2).filter(c=>c && !/^v?s?$/i.test(c));
+    const matthiolaIndex=teamCells.findIndex(c=>/matthiola/i.test(c));
+    if(matthiolaIndex<0) continue;
+    const opponent=teamCells[matthiolaIndex===0?1:0]||'';
+    if(!opponent) continue;
+    rows.push({dateKey,opponent,isHome:matthiolaIndex===0});
+  }
+  return rows;
+}
 </script>
 </body>
 </html>
