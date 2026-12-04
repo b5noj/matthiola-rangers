@@ -1897,6 +1897,8 @@ function renderSummaryTab(){
   const cfg = SHEETS[activeSheet];
   const todayKey=isoDate(new Date());
   const dates = getDatesForSheet(activeSheet,true).filter(d=>squadDateView==='history'?isoDate(d)<todayKey:isoDate(d)>=todayKey);
+  // Past sessions should read newest-first; current and future remain chronological.
+  if(squadDateView==='history') dates.sort((a,b)=>isoDate(b).localeCompare(isoDate(a)));
   const squadSize = roster.length;
 
   let html = `<div class="section-label">Squad availability — ${cfg.label}</div>`;
