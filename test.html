@@ -2713,8 +2713,17 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
     const target = document.getElementById('faFixturePreview');
     if(!parsed.length){ target.innerHTML = '<div class="hint">No fixture rows recognised. Paste the copied table with its header row.</div>'; return; }
     window.__faFixtureImportPreview = parsed;
-    target.innerHTML = `<div class="hint">${parsed.length} fixture row(s) recognised. Confirm dates and opponents before saving.</div>
-      <div style="overflow-x:auto;"><table style="width:100%;font-size:12px;border-collapse:collapse;"><thead><tr><th>Date</th><th>Opponent</th><th>Home/Away</th></tr></thead><tbody>${parsed.map(f=>`<tr><td>${escapeHtml(f.dateKey)}</td><td>${escapeHtml(f.opponent)}</td><td>${f.isHome?'Home':'Away'}</td></tr>`).join('')}</tbody></table></div>
+    const normaliseOpponent = value => String(value||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+    const formatImportDate = dateKey => {
+      const parts=String(dateKey||'').split('-');
+      return parts.length===3 ? `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}` : dateKey;
+    };
+    target.innerHTML = `<div class="hint">${parsed.length} fixture row(s) recognised. Tick means the imported opponent matches the current database value for that date.</div>
+      <div style="overflow-x:auto;"><table style="width:100%;font-size:12px;border-collapse:collapse;"><thead><tr><th>Date</th><th>Opponent</th><th>Database</th></tr></thead><tbody>${parsed.map(f=>{
+        const current=fixtures[f.dateKey]?.opponent||'';
+        const matched=!!current && normaliseOpponent(current)===normaliseOpponent(f.opponent);
+        return `<tr><td>${escapeHtml(formatImportDate(f.dateKey))}</td><td>${escapeHtml(f.opponent)}</td><td style="text-align:center;font-weight:700;color:${matched?'#16803c':'#b42318'}">${matched?'✓ Match':'✗ No match'}</td></tr>`;
+      }).join('')}</tbody></table></div>
       <button type="button" class="btn btn-amber" id="faFixtureSaveBtn" style="margin-top:10px;">Save opponent names</button>
       <div id="faFixtureSaveStatus" class="hint" style="margin-top:6px;"></div>`;
     document.getElementById('faFixtureSaveBtn')?.addEventListener('click', async () => {
