@@ -397,7 +397,7 @@
   .admin-child-picker{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
   .admin-label-sm{ font-size:11px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px; }
 
-  .weekly-comms-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
+\n  .fa-fixture-preview-table th,.fa-fixture-preview-table td{padding:8px 7px;border:1px solid rgba(122,90,72,.22);vertical-align:middle;}\n  .fa-fixture-preview-table th{font-size:11px;text-align:left;background:rgba(234,217,200,.22);font-weight:700;}\n  .fa-fixture-preview-table th:first-child,.fa-fixture-preview-table td:first-child{text-align:center;padding:6px 2px;}\n  .fa-fixture-preview-table td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums;}\n  .fa-fixture-preview-table td:nth-child(4){white-space:nowrap;}\n  .fa-fixture-preview-table .btn{font-size:11px;padding:6px 8px;}\n  .fa-fixture-preview-table .btn:disabled{opacity:.45;cursor:not-allowed;}\n  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}\n  .weekly-comms-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px;}
   .weekly-comms-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
   .weekly-comms-preview{width:100%;min-height:360px;padding:12px;border:1.5px solid var(--border);border-radius:8px;background:#fafaf7;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;white-space:pre-wrap;resize:vertical;}
   .weekly-comms-note{font-size:12px;color:var(--ink-soft);line-height:1.5;margin:6px 0 0;}
@@ -2718,34 +2718,66 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
       const parts=String(dateKey||'').split('-');
       return parts.length===3 ? `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}` : dateKey;
     };
-    target.innerHTML = `<div class="hint">${parsed.length} fixture row(s) recognised. Tick means the imported opponent matches the current database value for that date.</div>
-      <div style="overflow-x:auto;"><table style="width:100%;font-size:12px;border-collapse:collapse;"><thead><tr><th>Date</th><th>Opponent</th><th>Database</th></tr></thead><tbody>${parsed.map(f=>{
-        const current=fixtures[f.dateKey]?.opponent||'';
-        const matched=!!current && normaliseOpponent(current)===normaliseOpponent(f.opponent);
-        return `<tr><td>${escapeHtml(formatImportDate(f.dateKey))}</td><td>${escapeHtml(f.opponent)}</td><td style="text-align:center;font-weight:700;color:${matched?'#16803c':'#b42318'}">${matched?'✓ Match':'✗ No match'}</td></tr>`;
-      }).join('')}</tbody></table></div>
-      <button type="button" class="btn btn-amber" id="faFixtureSaveBtn" style="margin-top:10px;">Save opponent names</button>
-      <div id="faFixtureSaveStatus" class="hint" style="margin-top:6px;"></div>`;
-    document.getElementById('faFixtureSaveBtn')?.addEventListener('click', async () => {
-      const saveBtn=document.getElementById('faFixtureSaveBtn');
-      const status=document.getElementById('faFixtureSaveStatus');
+    const normaliseOpponent = value => String(value||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+    const formatImportDate = dateKey => {
+      const parts=String(dateKey||'').split('-');
+      return parts.length===3 ? `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}` : dateKey;
+    };
+    const existingHasOpponent = f => !!(fixtures[f.dateKey] && fixtures[f.dateKey].opponent);
+    const renderPreview = () => {
       const overwrite=!!document.getElementById('faFixtureOverwrite')?.checked;
       const rows=window.__faFixtureImportPreview||[];
-      const toSave=rows.filter(f=>overwrite || !(fixtures[f.dateKey] && fixtures[f.dateKey].opponent));
-      if(!toSave.length){ status.textContent='Nothing to save: all recognised dates already have opponent names.'; return; }
-      saveBtn.disabled=true;
-      let saved=0;
-      for(const f of toSave){
-        const existing=fixtures[f.dateKey]||{};
-        const data={...existing,opponent:f.opponent,season:existing.season||getSeasonForDate(f.dateKey)};
-        await saveFixture(f.dateKey,data);
-        fixtures[f.dateKey]=data;
-        saved++;
-      }
-      status.textContent=`Saved ${saved} opponent name(s). Other fixture details were left unchanged.`;
-      saveBtn.disabled=false;
-      render();
-    });
+      target.innerHTML = `<div class="hint">${rows.length} fixture row(s) recognised. Tick means the imported opponent matches the current database value for that date. Select rows to save them individually or together.</div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:8px 0;">
+          <label style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:600;"><input type="checkbox" id="faFixtureSelectAll"> Select all</label>
+          <button type="button" class="btn btn-amber" id="faFixtureSaveSelectedBtn">Save selected</button>
+        </div>
+        <div style="overflow-x:auto;"><table class="fa-fixture-preview-table" style="width:100%;font-size:12px;border-collapse:collapse;table-layout:fixed;">
+          <colgroup><col style="width:34px"><col style="width:76px"><col><col style="width:100px"><col style="width:78px"></colgroup>
+          <thead><tr><th scope="col"><span class="sr-only">Select</span></th><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Database</th><th scope="col">Save</th></tr></thead>
+          <tbody>${rows.map((f,i)=>{
+            const current=fixtures[f.dateKey]?.opponent||'';
+            const matched=!!current && normaliseOpponent(current)===normaliseOpponent(f.opponent);
+            const skip=existingHasOpponent(f)&&!overwrite;
+            return `<tr><td><input type="checkbox" class="fa-fixture-row-check" data-fa-index="${i}" aria-label="Select fixture ${escapeAttr(formatImportDate(f.dateKey))}"></td><td>${escapeHtml(formatImportDate(f.dateKey))}</td><td>${escapeHtml(f.opponent)}</td><td class="fa-fixture-db-status" style="text-align:center;font-weight:700;color:${matched?'#16803c':'#b42318'}">${matched?'✓ Match':'✗ No match'}</td><td><button type="button" class="btn btn-ghost fa-fixture-save-one" data-fa-index="${i}" ${skip?'disabled title="Already has an opponent; enable overwrite to save"':''}>Save</button></td></tr>`;
+          }).join('')}</tbody></table></div>
+        <div id="faFixtureSaveStatus" class="hint" style="margin-top:8px;"></div>`;
+      const checks=[...target.querySelectorAll('.fa-fixture-row-check')];
+      const selectAll=target.querySelector('#faFixtureSelectAll');
+      const updateSelectAll=()=>{selectAll.checked=checks.length>0&&checks.every(c=>c.checked);selectAll.indeterminate=checks.some(c=>c.checked)&&!selectAll.checked;};
+      checks.forEach(c=>c.addEventListener('change',updateSelectAll));
+      selectAll.addEventListener('change',()=>{checks.forEach(c=>c.checked=selectAll.checked);selectAll.indeterminate=false;});
+      const saveRows=async indexes=>{
+        const status=target.querySelector('#faFixtureSaveStatus');
+        const overwriteNow=!!document.getElementById('faFixtureOverwrite')?.checked;
+        const chosen=indexes.map(i=>rows[i]).filter(Boolean);
+        const toSave=chosen.filter(f=>overwriteNow||!existingHasOpponent(f));
+        if(!toSave.length){status.textContent='Nothing saved: selected fixtures already have opponent names. Enable overwrite to replace them.';return;}
+        target.querySelectorAll('button').forEach(b=>b.disabled=true);
+        let saved=0;
+        try{
+          for(const f of toSave){
+            const existing=fixtures[f.dateKey]||{};
+            const data={...existing,opponent:f.opponent,season:existing.season||getSeasonForDate(f.dateKey)};
+            await saveFixture(f.dateKey,data);
+            fixtures[f.dateKey]=data;
+            saved++;
+          }
+          status.textContent=`Saved ${saved} fixture opponent name(s). Other fixture details were left unchanged.`;
+          renderPreview();
+          const freshStatus=target.querySelector('#faFixtureSaveStatus');
+          if(freshStatus) freshStatus.textContent=`Saved ${saved} fixture opponent name(s). Other fixture details were left unchanged.`;
+        }catch(e){
+          console.error('Fixture import save failed',e);
+          status.textContent='Save failed. Please check your connection and try again.';
+          target.querySelectorAll('button').forEach(b=>b.disabled=false);
+        }
+      };
+      target.querySelectorAll('.fa-fixture-save-one').forEach(b=>b.addEventListener('click',()=>saveRows([Number(b.dataset.faIndex)])));
+      target.querySelector('#faFixtureSaveSelectedBtn').addEventListener('click',()=>saveRows(checks.filter(c=>c.checked).map(c=>Number(c.dataset.faIndex))));
+    };
+    renderPreview();
+    document.getElementById('faFixtureOverwrite')?.addEventListener('change',renderPreview);
   });
   panel.querySelectorAll('[data-removeextra]').forEach(el => {
     el.addEventListener('click', async () => {
