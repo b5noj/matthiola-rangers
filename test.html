@@ -2718,10 +2718,6 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
       return parts.length===3 ? `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}` : dateKey;
     };
     const normaliseOpponent = value => String(value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
-    const formatImportDate = dateKey => {
-      const parts=String(dateKey||'').split('-');
-      return parts.length===3 ? `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}` : dateKey;
-    };
     const existingHasOpponent = f => !!(fixtures[f.dateKey] && fixtures[f.dateKey].opponent);
     const renderPreview = () => {
       const overwrite=!!document.getElementById('faFixtureOverwrite')?.checked;
