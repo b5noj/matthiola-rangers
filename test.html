@@ -186,6 +186,13 @@
   .fixture-readonly{ font-size:12.5px; color:var(--ink-soft); font-weight:600; margin-bottom:10px; }
   .w3w-link{ color:var(--brand); text-decoration:underline; font-weight:700; }
   .fixture-edit{ margin-bottom:10px; padding:10px; background:var(--ok-soft); border-radius:8px; }
+  .venue-autocomplete{position:relative;width:100%;min-width:0;}
+  .venue-suggestions{position:absolute;z-index:30;top:calc(100% - 6px);left:0;right:0;max-height:190px;overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:0 0 8px 8px;box-shadow:0 5px 14px rgba(41,21,8,.14);}
+  .venue-suggestions[hidden]{display:none;}
+  .venue-suggestion{display:block;width:100%;padding:9px 11px;text-align:left;background:#fff;border:0;border-bottom:1px solid rgba(122,90,72,.12);font:600 12px 'Inter',sans-serif;color:var(--ink);cursor:pointer;}
+  .venue-suggestion:last-child{border-bottom:0;}
+  .venue-suggestion small{display:block;margin-top:3px;color:var(--ink-soft);font-size:10.5px;font-weight:500;}
+
   /* Unified Admin entry-control appearance */
   :root{ --admin-control-bg:#f1eee9; }
   .fx-input,
@@ -1614,7 +1621,7 @@ function renderFixtureLine(dateKey){
       return `<div class="fixture-edit">
         <input class="fx-input" data-field="opponent" placeholder="Opponent" value="${escapeAttr(f.opponent||'')}"/>
         <input class="fx-input" data-field="koTime" placeholder="KO time e.g. 10:00am" value="${escapeAttr(f.koTime||'')}"/>
-        <input class="fx-input" data-field="location" placeholder="Location" value="${escapeAttr(f.location||'')}"/>
+        <div class="venue-autocomplete"><input class="fx-input" data-field="location" data-venue-autocomplete="location" autocomplete="off" placeholder="Location" value="${escapeAttr(f.location||'')}"/><div class="venue-suggestions" data-venue-suggestions="location" hidden></div></div>
         <select class="fx-input" data-field="matchType">
           <option value="" ${!f.matchType?'selected':''}>Match type…</option>
           <option value="League" ${f.matchType==='League'?'selected':''}>League</option>
@@ -1622,7 +1629,7 @@ function renderFixtureLine(dateKey){
           <option value="Tournament" ${f.matchType==='Tournament'?'selected':''}>Tournament</option>
           <option value="Friendly" ${f.matchType==='Friendly'?'selected':''}>Friendly</option>
         </select>
-        <input class="fx-input" data-field="what3words" placeholder="what3words e.g. filled.count.soap" value="${escapeAttr(f.what3words||'')}"/>
+        <div class="venue-autocomplete"><input class="fx-input" data-field="what3words" data-venue-autocomplete="what3words" autocomplete="off" placeholder="what3words e.g. filled.count.soap" value="${escapeAttr(f.what3words||'')}"/><div class="venue-suggestions" data-venue-suggestions="what3words" hidden></div></div>
         <input class="fx-input" data-field="slots" placeholder="Time slots, comma separated" value="${escapeAttr(slotsValue)}"/>
         <div class="fx-hint">Time slots for this match only. Leave a slot's wording exactly as-is to keep players' existing answers for it. Set to "${escapeHtml(defaultLabel)}" to go back to the standard slots.</div>
         <div class="fx-actions">
@@ -1644,8 +1651,8 @@ function renderFixtureLine(dateKey){
     if(isAdmin && editingTrainingInfo === dateKey){
       return `<div class="fixture-edit">
         <input class="fx-input" data-field="time" placeholder="Time e.g. 6:00pm" value="${escapeAttr(t.time||'')}"/>
-        <input class="fx-input" data-field="location" placeholder="Location" value="${escapeAttr(t.location||'')}"/>
-        <input class="fx-input" data-field="what3words" placeholder="What3Words e.g. filled.count.soap" value="${escapeAttr(t.what3words||'')}"/>
+        <div class="venue-autocomplete"><input class="fx-input" data-field="location" data-venue-autocomplete="location" autocomplete="off" placeholder="Location" value="${escapeAttr(t.location||'')}"/><div class="venue-suggestions" data-venue-suggestions="location" hidden></div></div>
+        <div class="venue-autocomplete"><input class="fx-input" data-field="what3words" data-venue-autocomplete="what3words" autocomplete="off" placeholder="What3Words e.g. filled.count.soap" value="${escapeAttr(t.what3words||'')}"/><div class="venue-suggestions" data-venue-suggestions="what3words" hidden></div></div>
         <div class="fx-actions">
           <button class="btn btn-amber fx-save-training" data-datekey="${dateKey}">Save</button>
           <button class="btn btn-ghost fx-cancel">Cancel</button>
@@ -1660,7 +1667,61 @@ function renderFixtureLine(dateKey){
   }
 }
 
+function getSavedVenueSuggestions(){
+  const byKey=new Map();
+  const add=(item)=>{
+    const location=String(item?.location||'').trim();
+    const what3words=String(item?.what3words||'').trim().replace(/^\/+/, '');
+    if(!location&&!what3words)return;
+    const key=(location+'|'+what3words).toLowerCase();
+    if(!byKey.has(key))byKey.set(key,{location,what3words});
+  };
+  Object.values(fixtures||{}).forEach(add);
+  Object.values(trainingInfo||{}).forEach(add);
+  return [...byKey.values()].sort((a,b)=>(a.location||a.what3words).localeCompare(b.location||b.what3words));
+}
+function wireVenueAutocomplete(container){
+  const suggestions=getSavedVenueSuggestions();
+  const locationInput=container.querySelector('[data-field="location"]');
+  const wordsInput=container.querySelector('[data-field="what3words"]');
+  if(!locationInput||!wordsInput)return;
+  container.querySelectorAll('[data-venue-autocomplete]').forEach(input=>{
+    const kind=input.dataset.venueAutocomplete;
+    const list=container.querySelector('[data-venue-suggestions="'+kind+'"]');
+    if(!list)return;
+    const hide=()=>{list.hidden=true;list.innerHTML='';};
+    const show=()=>{
+      const query=input.value.trim().toLowerCase();
+      if(!query){hide();return;}
+      const matches=suggestions.filter(item=>{
+        const primary=kind==='location'?item.location:item.what3words;
+        const secondary=kind==='location'?item.what3words:item.location;
+        return (primary||'').toLowerCase().includes(query)||(secondary||'').toLowerCase().includes(query);
+      }).slice(0,7);
+      if(!matches.length){hide();return;}
+      list.innerHTML=matches.map((item,index)=>'<button type="button" class="venue-suggestion" data-venue-pick="'+index+'">'+
+        escapeHtml(item.location||'Location not recorded')+
+        (item.what3words?'<small>what3words: '+escapeHtml(item.what3words)+'</small>':'<small>No what3words saved</small>')+
+        '</button>').join('');
+      list.hidden=false;
+      list.querySelectorAll('[data-venue-pick]').forEach(button=>button.addEventListener('click',()=>{
+        const item=matches[Number(button.dataset.venuePick)];
+        if(!item)return;
+        locationInput.value=item.location;
+        wordsInput.value=item.what3words;
+        hide();
+        locationInput.dispatchEvent(new Event('change',{bubbles:true}));
+        wordsInput.dispatchEvent(new Event('change',{bubbles:true}));
+      }));
+    };
+    input.addEventListener('input',show);
+    input.addEventListener('focus',show);
+    input.addEventListener('blur',()=>setTimeout(hide,180));
+  });
+}
+
 function wireFixtureEditing(panel){
+  panel.querySelectorAll('.fixture-edit').forEach(wireVenueAutocomplete);
   panel.querySelectorAll('[data-editfixture]').forEach(el => {
     el.addEventListener('click', () => { editingFixture = el.dataset.editfixture; editingTrainingInfo = null; render(); });
   });
