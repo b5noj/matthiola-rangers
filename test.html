@@ -2713,7 +2713,7 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
     const target = document.getElementById('faFixturePreview');
     if(!parsed.length){ target.innerHTML = '<div class="hint">No fixture rows recognised. Paste the copied table with its header row.</div>'; return; }
     window.__faFixtureImportPreview = parsed;
-    const normaliseOpponent = value => String(value||'').trim().replace(/\\s+/g,' ').toLocaleLowerCase();
+    const normaliseOpponent = value => String(value||'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
     const formatImportDate = dateKey => {
       const parts=String(dateKey||'').split('-');
       return parts.length===3 ? `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}` : dateKey;
