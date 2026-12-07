@@ -3332,7 +3332,8 @@ getRedirectResult(auth).catch((e) => {
   console.error('Redirect sign-in error', {code:e?.code, message:e?.message, error:e});
   showLoginError(getFriendlyErrorMessage(e, 'signin'));
 });
-setInterval(()=>{if(currentUser&&activeTab==='mark'&&!showAdminSection)renderMarkTab();},30000);
+// Avoid rebuilding the match sheet while an admin is editing a fixture; that would discard unsaved form input.
+setInterval(()=>{if(currentUser&&activeTab==='mark'&&!showAdminSection&&!editingFixture&&!editingTrainingInfo)renderMarkTab();},30000);
 // Parse the tab-separated fixture table copied from FA Full-Time.
 // Only date and opponent are used; time and venue are intentionally ignored.
 function parseFAFixtureTable(raw){
