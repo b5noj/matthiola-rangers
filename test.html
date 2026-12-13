@@ -3249,7 +3249,8 @@ function votingStatus(dateKey,setting){
   return {open:true,label:'Voting open'};
 }
 function votingFixtureKeys(){
-  const keys=new Set([...Object.keys(fixtures),...Object.keys(extraDates.match||{})]);
+  const scheduled=getDatesForSheet('match',true).map(d=>isoDate(d));
+  const keys=new Set([...scheduled,...Object.keys(fixtures),...Object.keys(extraDates.match||{})]);
   return [...keys].filter(k=>!isCancelled('match',k)).sort((a,b)=>b.localeCompare(a));
 }
 async function loadVotingFixture(key){
