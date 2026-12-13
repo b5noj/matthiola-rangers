@@ -3301,7 +3301,7 @@ function renderVotingTab(){
   const result=results[key]||{};
   const pp=result.ppotm||[];
   let html='<div class="section-label">Player of the Match voting</div>';
-  html+='<div class="hint">Choose one player. You can change your vote while voting is open. Your vote is private.</div>';
+  html+='<div class="hint">Choose one player. You can change your vote while voting is open. Your vote is visible to team admins, but not to other parents.</div>';
   if(isAdmin){
     html+='<div class="voting-fixture-select"><label for="votingFixtureSelect">Select match</label><select class="fx-input" id="votingFixtureSelect">'+keys.map(k=>{const ff=fixtures[k]||{};const d=new Date(k+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});return '<option value="'+k+'" '+(k===key?'selected':'')+'>'+escapeHtml(d+' · '+(ff.opponent||'Opponent not set'))+'</option>';}).join('')+'</select></div>';
   }
