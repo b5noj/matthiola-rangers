@@ -3267,11 +3267,35 @@ async function loadVotingFixture(key){
   renderVotingTab();
 }
 async function submitPlayerVote(key,player){
+  const voteRef=doc(db,'match_votes',key,'votes',currentUser.uid);
+  const removing=votingOwnVote===player;
+  const buttons=[...document.querySelectorAll('[data-vote-player]')];
+  buttons.forEach(button=>button.disabled=true);
   try{
-    await setDoc(doc(db,'match_votes',key,'votes',currentUser.uid),{player,voterEmail:currentUser.email,updatedAt:Date.now()},{merge:true});
-    votingOwnVote=player;
+    if(removing){
+      await deleteDoc(voteRef);
+      votingOwnVote='';
+    }else{
+      await setDoc(voteRef,{player,voterEmail:currentUser.email,updatedAt:Date.now()},{merge:true});
+      votingOwnVote=player;
+    }
     if(isAdmin) await loadVotingFixture(key); else renderVotingTab();
-  }catch(e){console.error('Vote save failed',e);const code=e?.code||'';let message='Your vote was not saved. ';if(code==='permission-denied'){message+='Firebase rejected this vote. Check that you have not selected your own child, that voting is open, and that the latest Firestore rules are published.';}else if(code==='unavailable'||code==='deadline-exceeded'){message+='Firebase could not be reached. Check your internet connection and try again.';}else if(code==='unauthenticated'){message+='Your sign-in has expired. Please sign out and sign in again.';}else{message+='Please try again. If it continues, share this error code with the admin: '+(code||'unknown')+'.';}alert(message);}
+  }catch(e){
+    console.error('Vote save failed',e);
+    const code=e?.code||'';
+    let message=removing?'Your vote could not be removed. ':'Your vote was not saved. ';
+    if(code==='permission-denied'){
+      message+='Firebase rejected the change. Check that the latest Firestore rules allow you to '+(removing?'delete your own vote.':'vote for an eligible player while voting is open.');
+    }else if(code==='unavailable'||code==='deadline-exceeded'){
+      message+='Firebase could not be reached. Check your internet connection and try again.';
+    }else if(code==='unauthenticated'){
+      message+='Your sign-in has expired. Please sign out and sign in again.';
+    }else{
+      message+='Please try again. If it continues, share this error code with the admin: '+(code||'unknown')+'.';
+    }
+    alert(message);
+    buttons.forEach(button=>button.disabled=false);
+  }
 }
 async function setVotingOverride(key,mode){
   try{
@@ -3302,7 +3326,7 @@ function renderVotingTab(){
   const result=results[key]||{};
   const pp=result.ppotm||[];
   let html='<div class="voting-section-heading">Player of the match voting</div>';
-  html+='<div class="voting-hint">Choose one player. You can change your vote while voting is open. You cannot vote for your own child. Your vote is visible to team admins, but not to other parents.</div>';
+  html+='<div class="voting-hint">Choose one player. Tap your selected player again to remove your vote, or choose someone else to change it. You cannot vote for your own child. Your vote is visible to team admins, but not to other parents.</div>';
   if(isAdmin){
     html+='<div class="voting-fixture-select"><label for="votingFixtureSelect">Select match</label><select class="fx-input" id="votingFixtureSelect">'+keys.map(k=>{const ff=fixtures[k]||{};const d=new Date(k+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});return '<option value="'+k+'" '+(k===key?'selected':'')+'>'+escapeHtml(d+' · '+(ff.opponent||'Opponent not set'))+'</option>';}).join('')+'</select></div>';
   }
