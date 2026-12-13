@@ -818,7 +818,7 @@
     .season-setting-head{display:grid;grid-template-columns:.78fr 1.15fr 1.15fr 38px;gap:8px;align-items:center;padding:0 0 5px;color:var(--ink-soft);font-size:11px;font-weight:800;letter-spacing:.02em;}.season-setting-row{display:grid;grid-template-columns:.78fr 1.15fr 1.15fr 38px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--border);}.season-setting-row .fx-input{height:38px !important;min-height:38px !important;margin-bottom:0 !important;padding:0 8px !important;font-size:13px !important;} .season-setting-row [data-season-name]{font-size:12px !important;font-weight:700 !important;}.season-setting-row .centred-date-field{height:38px !important;margin-bottom:0 !important;}.season-setting-row .date-display{height:38px !important;padding:0 9px !important;font-size:13px !important;}.season-setting-row .centred-date-field input[type="date"]{height:38px !important;}.season-setting-end .season-end-display{height:38px;display:flex;align-items:center;box-sizing:border-box;padding:0 9px;border:1.5px solid var(--border);border-radius:8px;background:#f1eee9;color:var(--ink);font-size:13px;white-space:nowrap;}.season-remove-btn{width:38px !important;min-width:38px !important;height:38px !important;padding:0 !important;font-size:20px !important;line-height:1 !important;display:flex !important;align-items:center !important;justify-content:center !important;}
     @media(max-width:700px){.season-setting-head,.season-setting-row{grid-template-columns:.72fr 1.18fr 1.12fr 34px;gap:5px;}.season-setting-head{font-size:10px;}.season-remove-btn{width:34px !important;min-width:34px !important;height:38px !important;font-size:19px !important;}}
 
-.time-picker{display:flex;align-items:center;gap:6px;margin:4px 0 10px;max-width:260px}.time-picker .fx-input{width:82px;min-width:0}.time-picker small{font-size:10px;color:var(--ink-soft);white-space:nowrap}
+.time-picker{display:flex;align-items:center;margin:4px 0 10px;max-width:220px}.time-picker .fx-input{width:100%;max-width:190px;min-width:0;min-height:42px;font-variant-numeric:tabular-nums}
 .voting-fixture-select{display:flex;flex-direction:column;gap:6px;margin:12px 0}.voting-fixture-select label,.voting-admin-title{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}.voting-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin:10px 0}.voting-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.voting-card-head strong{font-size:16px}.voting-meta,.voting-note{font-size:12px;color:var(--ink-soft);margin-top:4px}.voting-status{font-size:10px;font-weight:800;padding:5px 8px;border-radius:20px;background:var(--admin-control-bg);white-space:nowrap}.voting-candidates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}.voting-candidate{border:1px solid var(--border);border-radius:10px;background:var(--admin-control-bg);color:var(--ink);padding:12px 8px;font:inherit;font-weight:700;text-align:center}.voting-candidate.selected{border:2px solid var(--brand);background:var(--ok-soft)}.voting-admin{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}.voting-admin .fx-input{margin:8px 0}.voting-admin .btn{width:100%;margin-bottom:12px}.voting-total-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}.voting-admin-title{margin:12px 0 5px}
 </style>
 </head>
@@ -2088,16 +2088,13 @@ function normaliseTime24(value){
   return String(h).padStart(2,'0')+':'+String(mins).padStart(2,'0');
 }
 function renderTimePicker(prefix,value,label='Time'){
-  const normalized=normaliseTime24(value),hour=normalized?normalized.slice(0,2):'',minute=normalized?normalized.slice(3,5):'';
-  return `<div class="time-picker" role="group" aria-label="${escapeAttr(label)}">
-    <select class="fx-input" data-time-hour="${prefix}" aria-label="${escapeAttr(label)} hour"><option value="">HH</option>${Array.from({length:24},(_,i)=>String(i).padStart(2,'0')).map(v=>`<option value="${v}" ${hour===v?'selected':''}>${v}</option>`).join('')}</select>
-    <span>:</span>
-    <select class="fx-input" data-time-minute="${prefix}" aria-label="${escapeAttr(label)} minutes"><option value="">MM</option>${Array.from({length:60},(_,i)=>String(i).padStart(2,'0')).map(v=>`<option value="${v}" ${minute===v?'selected':''}>${v}</option>`).join('')}</select><small>24-hour</small>
+  const normalized=normaliseTime24(value);
+  return `<div class="time-picker">
+    <input type="time" class="fx-input" data-time-value="${prefix}" aria-label="${escapeAttr(label)} (24-hour)" lang="en-GB" step="60" value="${normalized}" />
   </div>`;
 }
 function readTimePicker(prefix,root=document){
-  const h=root.querySelector(`[data-time-hour="${prefix}"]`)?.value||'',m=root.querySelector(`[data-time-minute="${prefix}"]`)?.value||'00';
-  return h?h+':'+m:'';
+  return root.querySelector(`[data-time-value="${prefix}"]`)?.value||'';
 }
 function parseTimeToMinutes(value){
   if(!value) return null;
@@ -2361,7 +2358,7 @@ function renderBulkTrainingTab(){
     bulkTrainingLocation=document.getElementById('bulkTrainingLocation').value;
     bulkTrainingW3W=document.getElementById('bulkTrainingW3W').value;
   }));
-  panel.querySelectorAll('[data-time-hour="bulkTrainingTime"],[data-time-minute="bulkTrainingTime"]').forEach(el=>el.addEventListener('change',()=>{bulkTrainingTime=readTimePicker('bulkTrainingTime');}));
+  panel.querySelector('[data-time-value="bulkTrainingTime"]')?.addEventListener('change',()=>{bulkTrainingTime=readTimePicker('bulkTrainingTime');});
 
   ['bulkTrainingFrom','bulkTrainingTo'].forEach(id=>document.getElementById(id)?.addEventListener('change',e=>{
     const display=document.getElementById(id+'Display');
