@@ -912,6 +912,7 @@ let adminExtraDate = '';
 let adminExtraSlotsRaw = '';
 let adminExtraOpponent = '';
 let adminExtraKoTime = '';
+let adminExtraTrainingTime = '';
 let adminExtraLocation = '';
 let adminExtraMatchType = '';
 let adminExtraW3W = '';
@@ -2056,7 +2057,7 @@ function formatLongDateKey(key){
 }
 function normaliseTime24(value){
   if(!value) return '';
-  const m=String(value).trim().match(/^(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm)?$/i);
+  const m=String(value).trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
   if(!m) return '';
   let h=Number(m[1]), mins=Number(m[2]||0);
   const ap=(m[3]||'').toLowerCase();
@@ -2608,7 +2609,10 @@ ${renderTimePicker('extraKoTime',adminExtraKoTime,'Extra fixture kick-off time')
         <option value="Friendly" ${adminExtraMatchType==='Friendly'?'selected':''}>Friendly</option>
       </select>
       <input id="extraW3WInput" placeholder="what3words e.g. filled.count.soap" value="${escapeAttr(adminExtraW3W)}" style="width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border); font-size:13.5px; font-family:'Inter'; margin-bottom:12px;"/>
-      ` : ''}
+      ` : `
+      <div class="admin-label-sm">Training time:</div>
+      ${renderTimePicker('extraTrainingTime',adminExtraTrainingTime,'Extra training time')}
+      `}
       <div style="display:flex; gap:8px;">
         <button class="btn btn-amber" id="addExtraDateBtn" style="flex:1;">${adminExtraOriginalKey ? 'Save changes' : 'Add date'}</button>
         ${adminExtraOriginalKey ? `<button class="btn btn-ghost" id="cancelExtraEditBtn">Cancel</button>` : ''}
@@ -2740,12 +2744,13 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
     const s = document.getElementById('extraSlotsInput'); if(s) adminExtraSlotsRaw = s.value;
     const o = document.getElementById('extraOpponentInput'); if(o) adminExtraOpponent = o.value;
     adminExtraKoTime = readTimePicker('extraKoTime');
+    adminExtraTrainingTime = readTimePicker('extraTrainingTime');
     const l = document.getElementById('extraLocationInput'); if(l) adminExtraLocation = l.value;
     const m = document.getElementById('extraMatchTypeSelect'); if(m) adminExtraMatchType = m.value;
     const w = document.getElementById('extraW3WInput'); if(w) adminExtraW3W = w.value;
   }
   function resetExtraForm(){
-    adminExtraDate = ''; adminExtraSlotsRaw = ''; adminExtraOpponent = ''; adminExtraKoTime = '';
+    adminExtraDate = ''; adminExtraSlotsRaw = ''; adminExtraOpponent = ''; adminExtraKoTime = ''; adminExtraTrainingTime = '';
     adminExtraLocation = ''; adminExtraMatchType = ''; adminExtraW3W = ''; adminExtraOriginalKey = null;
   }
   panel.querySelectorAll('.extra-type-chip').forEach(el => {
@@ -2762,6 +2767,7 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
       const f = (type === 'match' ? (fixtures[dateKey] || {}) : {});
       adminExtraOpponent = f.opponent || '';
       adminExtraKoTime = f.koTime || '';
+      adminExtraTrainingTime = type==='training' ? (trainingInfo[dateKey]?.time||'') : '';
       adminExtraLocation = f.location || '';
       adminExtraMatchType = f.matchType || '';
       adminExtraW3W = f.what3words || '';
@@ -2801,6 +2807,10 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
         fixtures[dateVal] = fixtureData;
         await saveFixture(dateVal, fixtureData);
       }
+    } else {
+      const trainingData={...(trainingInfo[dateVal]||{}),time:adminExtraTrainingTime};
+      trainingInfo[dateVal]=trainingData;
+      await saveTrainingInfo(dateVal,trainingData);
     }
     resetExtraForm();
     render();
