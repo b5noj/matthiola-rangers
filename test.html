@@ -842,7 +842,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import {
-  getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection
+  getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection, Timestamp
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut
@@ -1345,7 +1345,14 @@ async function saveTeamSettingsFromAdmin(){
 }
 
 async function saveFixture(dateKey, data){
-  try{ await setDoc(doc(db, 'fixtures', dateKey), {...data, season:getSeasonForDate(dateKey)}); }
+  try{
+    const koTime=normaliseTime24(data.koTime);
+    const koAt=koTime ? new Date(dateKey+'T'+koTime+':00') : null;
+    const payload={...data,season:getSeasonForDate(dateKey)};
+    if(koAt && !Number.isNaN(koAt.getTime())) payload.koAt=Timestamp.fromDate(koAt);
+    else delete payload.koAt;
+    await setDoc(doc(db, 'fixtures', dateKey), payload);
+  }
   catch(e){ console.error('Failed to save fixture', e); showConnectionWarning(); }
 }
 async function saveMatchResult(dateKey, data){
@@ -1624,7 +1631,7 @@ function renderFixtureLine(dateKey){
       const defaultLabel = SHEETS.match.slots.map(s => s.label).join(', ');
       return `<div class="fixture-edit">
         <input class="fx-input" data-field="opponent" placeholder="Opponent" value="${escapeAttr(f.opponent||'')}"/>
-        <input class="fx-input" data-field="koTime" placeholder="KO time e.g. 10:00am" value="${escapeAttr(f.koTime||'')}"/>
+        ${renderTimePicker('matchKo',f.koTime||'','Kick-off time')}
         <div class="venue-autocomplete"><input class="fx-input" data-field="location" data-venue-autocomplete="location" autocomplete="off" placeholder="Location" value="${escapeAttr(f.location||'')}"/><div class="venue-suggestions" data-venue-suggestions="location" hidden></div></div>
         <select class="fx-input" data-field="matchType">
           <option value="" ${!f.matchType?'selected':''}>Match type…</option>
@@ -1654,7 +1661,7 @@ function renderFixtureLine(dateKey){
     const t = trainingInfo[dateKey] || {};
     if(isAdmin && editingTrainingInfo === dateKey){
       return `<div class="fixture-edit">
-        <input class="fx-input" data-field="time" placeholder="Time e.g. 6:00pm" value="${escapeAttr(t.time||'')}"/>
+        ${renderTimePicker('trainingTime',t.time||'','Training time')}
         <div class="venue-autocomplete"><input class="fx-input" data-field="location" data-venue-autocomplete="location" autocomplete="off" placeholder="Location" value="${escapeAttr(t.location||'')}"/><div class="venue-suggestions" data-venue-suggestions="location" hidden></div></div>
         <div class="venue-autocomplete"><input class="fx-input" data-field="what3words" data-venue-autocomplete="what3words" autocomplete="off" placeholder="What3Words e.g. filled.count.soap" value="${escapeAttr(t.what3words||'')}"/><div class="venue-suggestions" data-venue-suggestions="what3words" hidden></div></div>
         <div class="fx-actions">
@@ -1741,7 +1748,7 @@ function wireFixtureEditing(panel){
       const container = el.closest('.fixture-edit');
       const data = {
         opponent: container.querySelector('[data-field="opponent"]').value.trim(),
-        koTime: container.querySelector('[data-field="koTime"]').value.trim(),
+        koTime: readTimePicker('matchKo',container),
         location: container.querySelector('[data-field="location"]').value.trim(),
         matchType: container.querySelector('[data-field="matchType"]').value,
         what3words: container.querySelector('[data-field="what3words"]').value.trim()
@@ -1769,7 +1776,7 @@ function wireFixtureEditing(panel){
       const dateKey = el.dataset.datekey;
       const container = el.closest('.fixture-edit');
       const data = {
-        time: container.querySelector('[data-field="time"]').value.trim(),
+        time: readTimePicker('trainingTime',container),
         location: container.querySelector('[data-field="location"]').value.trim(),
         what3words: container.querySelector('[data-field="what3words"]').value.trim().replace(/^\/+/, '')
       };
@@ -2047,6 +2054,32 @@ function formatLongDateKey(key){
   const d = new Date(key + 'T00:00:00');
   return d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
 }
+function normaliseTime24(value){
+  if(!value) return '';
+  const m=String(value).trim().match(/^(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm)?$/i);
+  if(!m) return '';
+  let h=Number(m[1]), mins=Number(m[2]||0);
+  const ap=(m[3]||'').toLowerCase();
+  if(mins>59) return '';
+  if(ap){
+    if(h<1||h>12) return '';
+    if(ap==='pm'&&h<12) h+=12;
+    if(ap==='am'&&h===12) h=0;
+  }else if(h>23) return '';
+  return String(h).padStart(2,'0')+':'+String(mins).padStart(2,'0');
+}
+function renderTimePicker(prefix,value,label='Time'){
+  const normalized=normaliseTime24(value),hour=normalized?normalized.slice(0,2):'',minute=normalized?normalized.slice(3,5):'';
+  return `<div class="time-picker" role="group" aria-label="${escapeAttr(label)}">
+    <select class="fx-input" data-time-hour="${prefix}" aria-label="${escapeAttr(label)} hour"><option value="">HH</option>${Array.from({length:24},(_,i)=>String(i).padStart(2,'0')).map(v=>`<option value="${v}" ${hour===v?'selected':''}>${v}</option>`).join('')}</select>
+    <span>:</span>
+    <select class="fx-input" data-time-minute="${prefix}" aria-label="${escapeAttr(label)} minutes"><option value="">MM</option>${Array.from({length:60},(_,i)=>String(i).padStart(2,'0')).map(v=>`<option value="${v}" ${minute===v?'selected':''}>${v}</option>`).join('')}</select><small>24-hour</small>
+  </div>`;
+}
+function readTimePicker(prefix,root=document){
+  const h=root.querySelector(`[data-time-hour="${prefix}"]`)?.value||'',m=root.querySelector(`[data-time-minute="${prefix}"]`)?.value||'00';
+  return h?h+':'+m:'';
+}
 function parseTimeToMinutes(value){
   if(!value) return null;
   const m = String(value).trim().match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
@@ -2290,7 +2323,7 @@ function renderBulkTrainingTab(){
         <option value="">Select day</option>
         ${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>`<option value="${i}" ${bulkTrainingDay===String(i)?'selected':''}>${d}</option>`).join('')}
       </select>
-      <div class="admin-label-sm" style="margin-top:10px;">Time</div><input class="fx-input" id="bulkTrainingTime" placeholder="e.g. 6:00pm" value="${escapeAttr(bulkTrainingTime)}"/>
+      <div class="admin-label-sm" style="margin-top:10px;">Time</div>${renderTimePicker('bulkTrainingTime',bulkTrainingTime,'Bulk training time')}
       <div class="admin-label-sm">Location</div><input class="fx-input" id="bulkTrainingLocation" placeholder="e.g. Walton Hall Astro" value="${escapeAttr(bulkTrainingLocation)}"/>
       <div class="admin-label-sm">What3Words</div><input class="fx-input" id="bulkTrainingW3W" placeholder="e.g. filled.count.soap" value="${escapeAttr(bulkTrainingW3W)}"/>
       <button class="btn btn-amber" id="applyBulkTrainingBtn">Update Training</button>
@@ -2305,10 +2338,11 @@ function renderBulkTrainingTab(){
     bulkTrainingFrom=document.getElementById('bulkTrainingFrom').value;
     bulkTrainingTo=document.getElementById('bulkTrainingTo').value;
     bulkTrainingDay=document.getElementById('bulkTrainingDay').value;
-    bulkTrainingTime=document.getElementById('bulkTrainingTime').value;
+    bulkTrainingTime=readTimePicker('bulkTrainingTime');
     bulkTrainingLocation=document.getElementById('bulkTrainingLocation').value;
     bulkTrainingW3W=document.getElementById('bulkTrainingW3W').value;
   }));
+  panel.querySelectorAll('[data-time-hour="bulkTrainingTime"],[data-time-minute="bulkTrainingTime"]').forEach(el=>el.addEventListener('change',()=>{bulkTrainingTime=readTimePicker('bulkTrainingTime');}));
 
   ['bulkTrainingFrom','bulkTrainingTo'].forEach(id=>document.getElementById(id)?.addEventListener('change',e=>{
     const display=document.getElementById(id+'Display');
@@ -2319,7 +2353,7 @@ function renderBulkTrainingTab(){
     bulkTrainingFrom=document.getElementById('bulkTrainingFrom').value;
     bulkTrainingTo=document.getElementById('bulkTrainingTo').value;
     bulkTrainingDay=document.getElementById('bulkTrainingDay').value;
-    bulkTrainingTime=document.getElementById('bulkTrainingTime').value.trim();
+    bulkTrainingTime=readTimePicker('bulkTrainingTime').trim();
     bulkTrainingLocation=document.getElementById('bulkTrainingLocation').value.trim();
     bulkTrainingW3W=document.getElementById('bulkTrainingW3W').value.trim().replace(/^\/+/, '');
 
@@ -2564,7 +2598,7 @@ function renderAdminTab(){
       ${adminExtraType === 'match' ? `
       <div class="admin-label-sm">Fixture details (optional, can add later too):</div>
       <input id="extraOpponentInput" placeholder="Opponent" value="${escapeAttr(adminExtraOpponent)}" style="width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border); font-size:13.5px; font-family:'Inter'; margin-bottom:6px;"/>
-      <input id="extraKoTimeInput" placeholder="KO time e.g. 6:00pm" value="${escapeAttr(adminExtraKoTime)}" style="width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border); font-size:13.5px; font-family:'Inter'; margin-bottom:6px;"/>
+${renderTimePicker('extraKoTime',adminExtraKoTime,'Extra fixture kick-off time')}
       <input id="extraLocationInput" placeholder="Location" value="${escapeAttr(adminExtraLocation)}" style="width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border); font-size:13.5px; font-family:'Inter'; margin-bottom:6px;"/>
       <select id="extraMatchTypeSelect" style="width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border); font-size:13.5px; font-family:'Inter'; margin-bottom:6px;">
         <option value="" ${!adminExtraMatchType?'selected':''}>Match type…</option>
@@ -2705,7 +2739,7 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
     const d = document.getElementById('extraDateInput'); if(d) adminExtraDate = d.value;
     const s = document.getElementById('extraSlotsInput'); if(s) adminExtraSlotsRaw = s.value;
     const o = document.getElementById('extraOpponentInput'); if(o) adminExtraOpponent = o.value;
-    const k = document.getElementById('extraKoTimeInput'); if(k) adminExtraKoTime = k.value;
+    adminExtraKoTime = readTimePicker('extraKoTime');
     const l = document.getElementById('extraLocationInput'); if(l) adminExtraLocation = l.value;
     const m = document.getElementById('extraMatchTypeSelect'); if(m) adminExtraMatchType = m.value;
     const w = document.getElementById('extraW3WInput'); if(w) adminExtraW3W = w.value;
