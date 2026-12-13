@@ -3279,21 +3279,33 @@ async function setVotingOverride(key,mode){
     await loadVotingFixture(key);
   }catch(e){console.error('Voting setting update failed',e);alert('The voting setting could not be updated. Check the Firebase rules have been published.');}
 }
+function defaultVotingFixtureKey(keys){
+  const today=isoDate(new Date());
+  if(keys.includes(today)) return today;
+  const upcoming=keys.filter(k=>k>=today).sort((a,b)=>a.localeCompare(b));
+  return upcoming[0]||keys[0];
+}
 function renderVotingTab(){
   const panel=document.getElementById('panel');
   const keys=votingFixtureKeys();
-  if(!keys.length){panel.innerHTML='<div class="section-label">Player of the match voting</div><div class="empty-state">There are no fixtures to vote on yet.</div>';return;}
-  if(!votingFixtureKey || !keys.includes(votingFixtureKey)) votingFixtureKey=keys[0];
+  if(!keys.length){panel.innerHTML='<div class="section-label">Player of the Match voting</div><div class="empty-state">There are no fixtures to vote on yet.</div>';return;}
+  if(isAdmin){
+    if(!votingFixtureKey || !keys.includes(votingFixtureKey)) votingFixtureKey=defaultVotingFixtureKey(keys);
+  }else{
+    votingFixtureKey=defaultVotingFixtureKey(keys);
+  }
   const key=votingFixtureKey, f=fixtures[key]||{}, setting=votingSettings[key]|| (key===votingLoadKey?votingSettings:{}), status=votingStatus(key,setting);
   const date=new Date(key+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
   const candidates=roster.filter(name=>name!==getMyChild());
   const selected=key===votingLoadKey?votingOwnVote:'';
   const result=results[key]||{};
   const pp=result.ppotm||[];
-  let html='<div class="section-label">Player of the match voting</div>';
-  html+='<div class="hint">Choose one player. You can change your vote while voting is open. Votes and totals are hidden from parents.</div>';
-  html+='<div class="voting-fixture-select"><label for="votingFixtureSelect">Fixture</label><select class="fx-input" id="votingFixtureSelect">'+keys.map(k=>{const ff=fixtures[k]||{};const d=new Date(k+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});return '<option value="'+k+'" '+(k===key?'selected':'')+'>'+escapeHtml(d+' · '+(ff.opponent||'Fixture'))+'</option>';}).join('')+'</select></div>';
-  html+='<div class="voting-card"><div class="voting-card-head"><div><strong>'+escapeHtml(f.opponent||'Fixture')+'</strong><div class="voting-meta">'+date+(f.koTime?' · KO '+escapeHtml(f.koTime):'')+'</div></div><span class="voting-status">'+escapeHtml(status.label)+'</span></div>';
+  let html='<div class="section-label">Player of the Match voting</div>';
+  html+='<div class="hint">Choose one player. You can change your vote while voting is open. Your vote is private.</div>';
+  if(isAdmin){
+    html+='<div class="voting-fixture-select"><label for="votingFixtureSelect">Select match</label><select class="fx-input" id="votingFixtureSelect">'+keys.map(k=>{const ff=fixtures[k]||{};const d=new Date(k+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});return '<option value="'+k+'" '+(k===key?'selected':'')+'>'+escapeHtml(d+' · '+(ff.opponent||'Opponent not set'))+'</option>';}).join('')+'</select></div>';
+  }
+  html+='<div class="voting-card"><div class="voting-card-head"><div><strong>'+escapeHtml('Matthiola Rangers v '+(f.opponent||'Opponent not set'))+'</strong><div class="voting-meta">'+date+(f.koTime?' · KO '+escapeHtml(f.koTime):'')+'</div></div><span class="voting-status">'+escapeHtml(status.label)+'</span></div>';
   if(!parentRecordLoaded || !parents[currentUser.email]){
     html+='<div class="empty-state">Your account must be registered in Parents &amp; Admins to vote.</div>';
   }else if(status.open){
