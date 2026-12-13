@@ -3326,7 +3326,7 @@ function renderVotingTab(){
   const result=results[key]||{};
   const pp=result.ppotm||[];
   let html='<div class="voting-section-heading">Player of the match voting</div>';
-  html+='<div class="voting-hint">Choose one player. Tap your selected player again to remove your vote, or choose someone else to change it. You cannot vote for your own child. Your vote is visible to team admins, but not to other parents.</div>';
+  html+='<div class="voting-hint">Choose one player. Tap your selected player again to remove your vote, or choose someone else to change it. Your vote is visible to team admins, but not to other parents.</div>';
   if(isAdmin){
     html+='<div class="voting-fixture-select"><label for="votingFixtureSelect">Select match</label><select class="fx-input" id="votingFixtureSelect">'+keys.map(k=>{const ff=fixtures[k]||{};const d=new Date(k+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});return '<option value="'+k+'" '+(k===key?'selected':'')+'>'+escapeHtml(d+' · '+(ff.opponent||'Opponent not set'))+'</option>';}).join('')+'</select></div>';
   }
@@ -3334,7 +3334,7 @@ function renderVotingTab(){
   if(!parentRecordLoaded || !parents[currentUser.email]){
     html+='<div class="empty-state">Your account must be registered in Parents &amp; Admins to vote.</div>';
   }else if(status.open){
-    html+='<div class="voting-candidates">'+[...roster].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(name=>{const own=name===ownChild;return '<button type="button" class="voting-candidate '+(own?'is-own-child ':'')+(selected===name?'selected':'')+'" '+(own?'disabled aria-disabled="true"':'data-vote-player="'+escapeAttr(name)+'"')+' aria-pressed="'+(selected===name?'true':'false')+'"><span>'+escapeHtml(name)+'</span>'+(!own&&selected===name?'<span class="voting-selected-tick" aria-hidden="true">✓</span>':'')+'</button>';}).join('')+'</div>';
+    html+='<div class="voting-candidates">'+candidates.sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(name=>'<button type="button" class="voting-candidate '+(selected===name?'selected':'')+'" data-vote-player="'+escapeAttr(name)+'" aria-pressed="'+(selected===name?'true':'false')+'"><span>'+escapeHtml(name)+'</span>'+(selected===name?'<span class="voting-selected-tick" aria-hidden="true">✓</span>':'')+'</button>').join('')+'</div>';
     html+=selected?'<div class="voting-current-vote"><span class="voting-selected-tick" aria-hidden="true">✓</span><span>Your current vote: '+escapeHtml(selected)+'</span></div>':'<div class="voting-note">No vote submitted yet. Select a player above.</div>';
   }else{
     html+='<div class="voting-note">'+escapeHtml(status.reason||'Voting is not currently open.')+'</div>';
