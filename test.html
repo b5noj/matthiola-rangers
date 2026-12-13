@@ -842,7 +842,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import {
-  getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection, Timestamp
+  getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection, Timestamp, getDocs, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut
@@ -885,7 +885,12 @@ let fixtures = {};        // dateKey -> {opponent, koTime, location}
 let trainingInfo = {};    // dateKey -> {time, location, what3words}
 let parents = {};         // email -> {child: 'Will'|'', isAdmin: bool}
 let parentAccess = {};    // email -> {lastSeen: timestamp}
-let currentUser = null;   // {email, name}
+let currentUser = null;   // {email, name, uid}
+let votingFixtureKey = '';
+let votingOwnVote = '';
+let votingVotes = [];
+let votingSettings = {};
+let votingLoadKey = '';
 let isAdmin = false;
 let parentsLoaded = false; // true once the signed-in parent's record has been loaded
 let parentRecordLoaded = false; // prevents the UI from treating an unqueried parent as unlinked
@@ -1357,7 +1362,17 @@ async function saveFixture(dateKey, data){
   catch(e){ console.error('Failed to save fixture', e); showConnectionWarning(); }
 }
 async function saveMatchResult(dateKey, data){
-  try{ await setDoc(doc(db, 'match_results', dateKey), {...data, season:data.season || fixtures[dateKey]?.season || getSeasonForDate(dateKey)}); }
+  try{
+    const resultData={...data,season:data.season || fixtures[dateKey]?.season || getSeasonForDate(dateKey)};
+    if(Array.isArray(resultData.ppotm) && resultData.ppotm.length){
+      const batch=writeBatch(db);
+      batch.set(doc(db,'match_results',dateKey),resultData);
+      batch.set(doc(db,'match_vote_settings',dateKey),{mode:'forceClosed',closedByResult:true,updatedAt:Date.now(),updatedBy:currentUser?.email||''},{merge:true});
+      await batch.commit();
+    }else{
+      await setDoc(doc(db, 'match_results', dateKey), resultData);
+    }
+  }
   catch(e){ showStatsSyncError(e,'write'); }
 }
 async function saveTrainingInfo(dateKey, data){
@@ -3216,6 +3231,93 @@ function openStatsResultEntry(key){
   };
 }
 
+function votingStatus(dateKey,setting){
+  if(isCancelled('match',dateKey)) return {open:false,label:'Cancelled'};
+  const mode=setting?.mode||'automatic';
+  if(mode==='forceClosed') return {open:false,label:'Closed by admin'};
+  if(mode==='forceOpen') return {open:true,label:'Open (admin override)'};
+  if(setting?.closedByResult) return {open:false,label:'Closed — PPOTM recorded'};
+  const f=fixtures[dateKey]||{}, stamp=f.koAt;
+  const ko=stamp?.toDate ? stamp.toDate() : (stamp instanceof Date ? stamp : null);
+  if(!ko || Number.isNaN(ko.getTime())) return {open:false,label:'No scheduled time'};
+  const now=new Date(),end=new Date(ko.getTime()+2*60*60*1000);
+  if(now<ko) return {open:false,label:'Opens at kick-off'};
+  if(now>=end) return {open:false,label:'Voting closed'};
+  return {open:true,label:'Voting open'};
+}
+function votingFixtureKeys(){
+  const keys=new Set([...Object.keys(fixtures),...Object.keys(extraDates.match||{})]);
+  return [...keys].filter(k=>!isCancelled('match',k)).sort((a,b)=>b.localeCompare(a));
+}
+async function loadVotingFixture(key){
+  votingFixtureKey=key; votingLoadKey=key; votingOwnVote=''; votingVotes=[]; votingSettings={};
+  try{
+    const settingSnap=await getDoc(doc(db,'match_vote_settings',key));
+    if(settingSnap.exists()) votingSettings=settingSnap.data();
+    if(currentUser?.uid){
+      const ownSnap=await getDoc(doc(db,'match_votes',key,'votes',currentUser.uid));
+      if(ownSnap.exists()) votingOwnVote=ownSnap.data().player||'';
+    }
+    if(isAdmin){
+      const voteSnap=await getDocs(collection(db,'match_votes',key,'votes'));
+      votingVotes=voteSnap.docs.map(d=>({uid:d.id,...d.data()}));
+    }
+  }catch(e){console.error('Voting load failed',e);showConnectionWarning();}
+  renderVotingTab();
+}
+async function submitPlayerVote(key,player){
+  try{
+    await setDoc(doc(db,'match_votes',key,'votes',currentUser.uid),{player,voterEmail:currentUser.email,updatedAt:Date.now()},{merge:true});
+    votingOwnVote=player;
+    if(isAdmin) await loadVotingFixture(key); else renderVotingTab();
+  }catch(e){console.error('Vote save failed',e);alert('Your vote could not be saved. Please check your connection and try again.');}
+}
+async function setVotingOverride(key,mode){
+  try{
+    await setDoc(doc(db,'match_vote_settings',key),{mode,updatedAt:Date.now(),updatedBy:currentUser.email},{merge:true});
+    await loadVotingFixture(key);
+  }catch(e){console.error('Voting setting update failed',e);alert('The voting setting could not be updated. Check the Firebase rules have been published.');}
+}
+function renderVotingTab(){
+  const panel=document.getElementById('panel');
+  const keys=votingFixtureKeys();
+  if(!keys.length){panel.innerHTML='<div class="section-label">Player of the match voting</div><div class="empty-state">There are no fixtures to vote on yet.</div>';return;}
+  if(!votingFixtureKey || !keys.includes(votingFixtureKey)) votingFixtureKey=keys[0];
+  const key=votingFixtureKey, f=fixtures[key]||{}, setting=votingSettings[key]|| (key===votingLoadKey?votingSettings:{}), status=votingStatus(key,setting);
+  const date=new Date(key+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  const candidates=roster.filter(name=>name!==getMyChild());
+  const selected=key===votingLoadKey?votingOwnVote:'';
+  const result=results[key]||{};
+  const pp=result.ppotm||[];
+  let html='<div class="section-label">Player of the match voting</div>';
+  html+='<div class="hint">Choose one player. You can change your vote while voting is open. Votes and totals are hidden from parents.</div>';
+  html+='<div class="voting-fixture-select"><label for="votingFixtureSelect">Fixture</label><select class="fx-input" id="votingFixtureSelect">'+keys.map(k=>{const ff=fixtures[k]||{};const d=new Date(k+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});return '<option value="'+k+'" '+(k===key?'selected':'')+'>'+escapeHtml(d+' · '+(ff.opponent||'Fixture'))+'</option>';}).join('')+'</select></div>';
+  html+='<div class="voting-card"><div class="voting-card-head"><div><strong>'+escapeHtml(f.opponent||'Fixture')+'</strong><div class="voting-meta">'+date+(f.koTime?' · KO '+escapeHtml(f.koTime):'')+'</div></div><span class="voting-status">'+escapeHtml(status.label)+'</span></div>';
+  if(!parentRecordLoaded || !parents[currentUser.email]){
+    html+='<div class="empty-state">Your account must be registered in Parents &amp; Admins to vote.</div>';
+  }else if(status.open){
+    html+='<div class="voting-candidates">'+candidates.map(name=>'<button type="button" class="voting-candidate '+(selected===name?'selected':'')+'" data-vote-player="'+escapeAttr(name)+'">'+escapeHtml(name)+(selected===name?' ✓':'')+'</button>').join('')+'</div>';
+    html+='<div class="voting-note">'+(selected?'Your current vote: '+escapeHtml(selected):'No vote submitted yet')+'</div>';
+  }else{
+    html+='<div class="voting-note">'+(status.label==='No scheduled time'?'An admin can manually open voting for this fixture.':'Voting is not currently open.')+'</div>';
+  }
+  if(isAdmin){
+    const counts={};votingVotes.forEach(v=>{counts[v.player]=(counts[v.player]||0)+1;});
+    html+='<div class="voting-admin"><div class="voting-admin-title">Admin controls</div><select class="fx-input" id="votingModeSelect"><option value="automatic" '+((setting.mode||'automatic')==='automatic'?'selected':'')+'>Automatic (kick-off to +2 hours)</option><option value="forceOpen" '+(setting.mode==='forceOpen'?'selected':'')+'>Force open</option><option value="forceClosed" '+(setting.mode==='forceClosed'?'selected':'')+'>Force closed</option></select><button class="btn btn-amber" id="saveVotingModeBtn">Apply voting setting</button>';
+    html+='<div class="voting-admin-title">Vote totals ('+votingVotes.length+' votes)</div>';
+    html+=candidates.map(name=>'<div class="voting-total-row"><span>'+escapeHtml(name)+'</span><strong>'+ (counts[name]||0)+'</strong></div>').join('');
+    html+='<div class="voting-admin-title">Individual votes</div>';
+    html+=votingVotes.length?votingVotes.map(v=>'<div class="voting-total-row"><span>'+escapeHtml(parents[v.voterEmail]?.name||v.voterEmail||'Parent')+'</span><strong>'+escapeHtml(v.player||'')+'</strong></div>').join(''):'<div class="voting-note">No votes yet.</div>';
+    if(pp.length) html+='<div class="voting-note">Recorded PPOTM: '+escapeHtml(pp.join(', '))+' — voting is closed by the result.</div>';
+    html+='</div>';
+  }
+  html+='</div>';
+  panel.innerHTML=html;
+  document.getElementById('votingFixtureSelect')?.addEventListener('change',e=>loadVotingFixture(e.target.value));
+  panel.querySelectorAll('[data-vote-player]').forEach(btn=>btn.addEventListener('click',()=>submitPlayerVote(key,btn.dataset.votePlayer)));
+  document.getElementById('saveVotingModeBtn')?.addEventListener('click',()=>setVotingOverride(key,document.getElementById('votingModeSelect').value));
+  if(key!==votingLoadKey) loadVotingFixture(key);
+}
 function renderTabsBar(){
   const tabsEl = document.getElementById('tabsBar');
   const myChild = getMyChild();
@@ -3235,7 +3337,8 @@ function renderSheetSwitchBar(){
   const items = [
     {id:'match', label:'MATCHES'},
     {id:'training', label:'TRAINING'},
-    {id:'stats', label:'STATS'}
+    {id:'stats', label:'STATS'},
+    {id:'voting', label:'VOTING'}
   ];
   if(isAdmin) items.push({id:'admin', label:'ADMIN'});
   const activeId = showAdminSection ? 'admin' : activeSheet;
@@ -3248,7 +3351,7 @@ function renderSheetSwitchBar(){
 function updateChromeVisibility(){
   const show = !!currentUser;
   document.getElementById('sheetSwitchBar').style.display = show ? 'flex' : 'none';
-  document.getElementById('tabsBar').style.display = (show && !showAdminSection && activeSheet !== 'stats') ? 'flex' : 'none';
+  document.getElementById('tabsBar').style.display = (show && !showAdminSection && activeSheet !== 'stats' && activeSheet !== 'voting') ? 'flex' : 'none';
 }
 
 function updateUserBar(){
@@ -3316,6 +3419,11 @@ function render(){
     renderStats();
     return;
   }
+  if(activeSheet === 'voting'){
+    document.getElementById('tabsBar').style.display='none';
+    renderVotingTab();
+    return;
+  }
   renderTabsBar();
   if(activeTab === 'mark') renderMarkTab();
   else renderSummaryTab();
@@ -3327,7 +3435,8 @@ render(); // instant paint (login screen or defaults) before Firebase responds
 
 let watchersStarted = false;
 onAuthStateChanged(auth, async (user) => {
-  currentUser = user ? { email: (user.email || '').trim().toLowerCase(), name: user.displayName || user.email } : null;
+  currentUser = user ? { email: (user.email || '').trim().toLowerCase(), name: user.displayName || user.email, uid:user.uid } : null;
+  votingFixtureKey=''; votingOwnVote=''; votingVotes=[]; votingSettings={}; votingLoadKey='';
 
   if(!user){
     parentRecordLoaded = false;
