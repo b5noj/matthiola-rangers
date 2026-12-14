@@ -1121,11 +1121,15 @@ function getMyChild(){
 
 async function loadCurrentParent(){
   if(!currentUser) return;
+  const expectedUid = currentUser.uid;
   const email = currentUser.email.trim().toLowerCase();
   parentRecordLoaded = false;
   parentsLoaded = false;
   try{
     const snap = await getDoc(doc(db, 'parents', email));
+    // Ignore a response belonging to an account that has since signed out
+    // or switched to another Google account.
+    if(!currentUser || currentUser.uid!==expectedUid) return;
     if(snap.exists()) parents[email] = snap.data();
     else delete parents[email];
     parentRecordLoaded = true;
@@ -1133,6 +1137,7 @@ async function loadCurrentParent(){
     computeIsAdmin();
   }catch(e){
     console.error('Failed to load signed-in parent record', e);
+    if(!currentUser || currentUser.uid!==expectedUid) return;
     showConnectionWarning();
     parentRecordLoaded = false;
     parentsLoaded = false;
@@ -1182,7 +1187,7 @@ function watchSettings(){
     if(roster.length && !selectedPlayer) selectedPlayer = roster[0];
     if(roster.length && !roster.includes(selectedPlayer)) selectedPlayer = roster[0];
     render();
-  }, (err) => { console.error('Settings sync error', err); showConnectionWarning(); });
+  }, (err) => { console.error('Settings sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 function watchAvailability(){
@@ -1203,7 +1208,7 @@ function watchAvailability(){
     availability = next;
     availabilityMeta = metaNext;
     render();
-  }, (err) => { console.error('Availability sync error', err); showConnectionWarning(); });
+  }, (err) => { console.error('Availability sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 function watchFixtures(){
@@ -1212,12 +1217,12 @@ function watchFixtures(){
     snap.forEach(docSnap => { next[docSnap.id] = docSnap.data(); });
     fixtures = next;
     render();
-  }, (err) => { console.error('Fixtures sync error', err); showConnectionWarning(); });
+  }, (err) => { console.error('Fixtures sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 function showStatsSyncError(err, action='read'){
   console.error(`Stats ${action} error`, {code:err?.code, message:err?.message, error:err});
-  showConnectionWarning(getFriendlyErrorMessage(err, action==='write' ? 'save' : 'load'));
+  if(currentUser) showConnectionWarning(getFriendlyErrorMessage(err, action==='write' ? 'save' : 'load'));
 }
 function watchResults(){
   onSnapshot(collection(db, 'match_results'), (snap) => {
@@ -1237,7 +1242,7 @@ function watchTrainingInfo(){
     Object.entries(next).forEach(([key,data])=>{if(data.attendance?.completed)attendance[key]=data.attendance;});
     trainingAttendance = attendance;
     render();
-  }, (err) => { console.error('Training info sync error', err); showConnectionWarning(); });
+  }, (err) => { console.error('Training info sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 let stopParentsWatcher = null;
@@ -1285,7 +1290,7 @@ function watchExtraDates(){
     });
     extraDates = next;
     render();
-  }, (err) => { console.error('Extra dates sync error', err); showConnectionWarning(); });
+  }, (err) => { console.error('Extra dates sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 function watchCancelledDates(){
@@ -1297,7 +1302,7 @@ function watchCancelledDates(){
     });
     cancelledDates = next;
     render();
-  }, (err) => { console.error('Cancelled dates sync error', err); showConnectionWarning(); });
+  }, (err) => { console.error('Cancelled dates sync error', err); if(currentUser) showConnectionWarning(); });
 }
 function isCancelled(type, dateKey){
   return !!(cancelledDates[type] && cancelledDates[type][dateKey]);
