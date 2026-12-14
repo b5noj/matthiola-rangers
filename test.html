@@ -1593,6 +1593,7 @@ async function renamePlayer(oldName, newName){
 
 function selectSection(id){
   if(id === 'admin'){
+    if(!isAdmin) return;
     showAdminSection = true;
   } else {
     showAdminSection = false;
@@ -3457,6 +3458,13 @@ function renderTeamSettingsEditor(){
 }
 
 function render(){
+  // Never leave a non-admin account on an admin-only page, even if stale
+  // navigation state survives an authentication change.
+  if(showAdminSection && !isAdmin){
+    showAdminSection = false;
+    activeSheet = 'match';
+    activeTab = 'mark';
+  }
   updateChromeVisibility();
   updateUserBar();
   renderSheetSwitchBar();
@@ -3491,6 +3499,16 @@ let watchersStarted = false;
 let authSessionVersion = 0;
 onAuthStateChanged(auth, async (user) => {
   const authSession = ++authSessionVersion;
+  const previousUid = currentUser?.uid || null;
+  const nextUid = user?.uid || null;
+  if(previousUid !== nextUid){
+    // Each account starts from a safe, parent-facing destination. Do not carry
+    // an admin page or admin sub-tab into another account's session.
+    showAdminSection = false;
+    activeSheet = 'match';
+    activeTab = 'mark';
+    adminSubTab = 'squad';
+  }
   currentUser = user ? { email: (user.email || '').trim().toLowerCase(), name: user.displayName || user.email, uid:user.uid } : null;
   votingFixtureKey=''; votingOwnVote=''; votingVotes=[]; votingSettings={}; votingLoadKey='';
 
