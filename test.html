@@ -3349,8 +3349,8 @@ function renderVotingTab(){
   }else if(status.open){
     html+='<div class="voting-candidates">'+candidates.sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(name=>'<button type="button" class="voting-candidate '+(selected===name?'selected':'')+'" data-vote-player="'+escapeAttr(name)+'" aria-pressed="'+(selected===name?'true':'false')+'"><span>'+escapeHtml(name)+'</span>'+(selected===name?'<span class="voting-selected-tick" aria-hidden="true">✓</span>':'')+'</button>').join('')+'</div>';
     html+=selected?'<div class="voting-current-vote"><span class="voting-selected-tick" aria-hidden="true">✓</span><span>Your current vote: '+escapeHtml(selected)+'</span></div>':'<div class="voting-current-vote voting-no-vote"><span class="voting-no-vote-dot" aria-hidden="true">!</span><span>No vote submitted yet. Select a player above.</span></div>';
-  }else{
-    html+='<div class="voting-note">'+escapeHtml(status.reason||'Voting is not currently open.')+'</div>';
+  }else if(status.reason && !status.reason.startsWith('No kick-off time is set')){
+    html+='<div class="voting-note">'+escapeHtml(status.reason)+'</div>';
   }
   if(isAdmin){
     const votedEmails=new Set(votingVotes.map(v=>String(v.voterEmail||'').trim().toLowerCase()).filter(Boolean));
