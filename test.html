@@ -3339,7 +3339,7 @@ function renderVotingTab(){
   const result=results[key]||{};
   const pp=result.ppotm||[];
   let html='<div class="voting-section-heading">Player of the match voting</div>';
-  html+='<div class="voting-hint">Choose one player. Tap your selected player again to remove your vote, or choose someone else to change it. Your vote is visible to team admins, but not to other parents.</div>';
+  html+='<div class="voting-hint"><strong>How to vote</strong><br>Select one player from the list below. To change your vote, simply select another player. To remove your vote, tap your selected player again.<div class="voting-privacy"><span aria-hidden="true">🔒</span> Your vote is private to you and the team admins. Other parents cannot see it.</div></div>';
   if(isAdmin){
     html+='<div class="voting-fixture-select"><label for="votingFixtureSelect">Select match</label><select class="fx-input" id="votingFixtureSelect">'+keys.map(k=>{const ff=fixtures[k]||{};const d=new Date(k+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});return '<option value="'+k+'" '+(k===key?'selected':'')+'>'+escapeHtml(d+' · '+(ff.opponent||'Opponent not set'))+'</option>';}).join('')+'</select></div>';
   }
