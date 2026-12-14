@@ -1267,6 +1267,7 @@ function stopAdminWatchers(){
   if(stopParentsWatcher){stopParentsWatcher();stopParentsWatcher=null;}
   if(stopParentAccessWatcher){stopParentAccessWatcher();stopParentAccessWatcher=null;}
   adminParentsLoaded=false; adminParentsLoadError=false; parentsLoaded=!!parentRecordLoaded; parentAccess={};
+  parents=(currentUser && parentRecordLoaded && parents[currentUser.email])?{[currentUser.email]:parents[currentUser.email]}:{};
 }
 function startAdminWatchers(){
   if(!currentUser || !isAdmin)return;
