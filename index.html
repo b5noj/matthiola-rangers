@@ -817,6 +817,9 @@
 
     .season-setting-head{display:grid;grid-template-columns:.78fr 1.15fr 1.15fr 38px;gap:8px;align-items:center;padding:0 0 5px;color:var(--ink-soft);font-size:11px;font-weight:800;letter-spacing:.02em;}.season-setting-row{display:grid;grid-template-columns:.78fr 1.15fr 1.15fr 38px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--border);}.season-setting-row .fx-input{height:38px !important;min-height:38px !important;margin-bottom:0 !important;padding:0 8px !important;font-size:13px !important;} .season-setting-row [data-season-name]{font-size:12px !important;font-weight:700 !important;}.season-setting-row .centred-date-field{height:38px !important;margin-bottom:0 !important;}.season-setting-row .date-display{height:38px !important;padding:0 9px !important;font-size:13px !important;}.season-setting-row .centred-date-field input[type="date"]{height:38px !important;}.season-setting-end .season-end-display{height:38px;display:flex;align-items:center;box-sizing:border-box;padding:0 9px;border:1.5px solid var(--border);border-radius:8px;background:#f1eee9;color:var(--ink);font-size:13px;white-space:nowrap;}.season-remove-btn{width:38px !important;min-width:38px !important;height:38px !important;padding:0 !important;font-size:20px !important;line-height:1 !important;display:flex !important;align-items:center !important;justify-content:center !important;}
     @media(max-width:700px){.season-setting-head,.season-setting-row{grid-template-columns:.72fr 1.18fr 1.12fr 34px;gap:5px;}.season-setting-head{font-size:10px;}.season-remove-btn{width:34px !important;min-width:34px !important;height:38px !important;font-size:19px !important;}}
+
+.time-picker{display:flex;align-items:center;margin:4px 0 10px;max-width:220px}.time-picker .fx-input{width:100%;max-width:190px;min-width:0;min-height:42px;font-variant-numeric:tabular-nums}
+.voting-fixture-select{display:flex;flex-direction:column;gap:6px;margin:12px 0}.voting-fixture-select label,.voting-admin-title{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}.voting-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;margin:10px 0}.voting-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.voting-card-head strong{font-size:16px}.voting-meta,.voting-note{font-size:12px;color:var(--ink-soft);margin-top:4px}.voting-status{font-size:10px;font-weight:800;padding:5px 8px;border-radius:20px;background:var(--admin-control-bg);white-space:nowrap}.voting-candidates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}.voting-candidate{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:1.5px solid var(--border);border-radius:10px;background:var(--admin-control-bg);color:var(--ink);padding:10px 8px;font:inherit;font-weight:700;text-align:center;transition:background .12s,border-color .12s}.voting-candidate.selected{border:2px solid var(--good);background:var(--good-soft);color:var(--good);box-shadow:0 0 0 1px rgba(46,125,70,.08)}.voting-selected-tick{display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:var(--good);color:#fff;font-size:13px;font-weight:900;line-height:1}.voting-card-head strong{font-size:14px;line-height:1.25}.voting-section-heading{display:inline-block;font-size:19px;font-weight:900;color:var(--ink);margin:0 0 4px;padding-bottom:5px;border-bottom:3px solid var(--brand)}.voting-hint{font-size:12px;color:var(--ink-soft);margin:3px 0 10px}.voting-privacy{font-size:10.5px;color:var(--ink-soft);margin-top:3px}.voting-status{display:inline-flex;align-items:center;gap:5px}.voting-status-dot{display:inline-flex;width:17px;height:17px;align-items:center;justify-content:center;border-radius:50%;font-size:11px;font-weight:900}.voting-status.is-open{background:var(--good-soft);color:var(--good)}.voting-status.is-open .voting-status-dot{background:var(--good);color:white}.voting-status.is-closed{background:var(--red-soft);color:var(--red)}.voting-status.is-closed .voting-status-dot{background:var(--red);color:white}.voting-candidate.is-own-child{border:1px dashed var(--red);background:var(--red-soft);color:var(--red);opacity:.8;cursor:not-allowed}.voting-candidate.is-own-child span:first-child{text-decoration:line-through;text-decoration-thickness:1.5px}.voting-current-vote{display:flex;align-items:center;gap:9px;margin-top:12px;padding:11px 12px;border:1px solid var(--good);border-radius:10px;background:var(--good-soft);color:var(--good);font-size:13px;font-weight:800}.voting-current-vote .voting-selected-tick{flex:0 0 23px;width:23px;height:23px}.voting-no-vote{border-color:var(--red);background:var(--red-soft);color:var(--red)}.voting-no-vote .voting-no-vote-dot{display:inline-flex;align-items:center;justify-content:center;flex:0 0 23px;width:23px;height:23px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;font-weight:900;line-height:1}.voting-card-head>div{min-width:0;flex:1}.voting-admin{border-top:1px solid var(--border);margin-top:16px;padding-top:14px}.voting-admin .fx-input{margin:8px 0}.voting-admin .btn{width:100%;margin-bottom:12px}.voting-admin-title{margin:12px 0 5px}.voting-leaderboard{display:flex;flex-direction:column;gap:7px;margin-top:9px}.voting-player-result{border:1px solid var(--border);border-radius:10px;background:var(--card);overflow:hidden}.voting-player-result summary{list-style:none;cursor:pointer;padding:10px 11px}.voting-player-result summary::-webkit-details-marker{display:none}.voting-player-result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:800}.voting-player-result-name{display:flex;align-items:center;gap:7px;min-width:0}.voting-leader-tag{font-size:9px;letter-spacing:.03em;text-transform:uppercase;color:var(--good);font-weight:900}.voting-vote-count{flex:0 0 auto;min-width:30px;padding:4px 8px;border-radius:16px;background:var(--good-soft);color:var(--good);text-align:center;font-size:12px;font-weight:900}.voting-bar-track{height:6px;border-radius:9px;background:var(--admin-control-bg);overflow:hidden;margin-top:8px}.voting-bar-fill{height:100%;border-radius:9px;background:var(--good)}.voting-voter-names{padding:0 11px 10px;color:var(--ink-soft);font-size:11.5px;line-height:1.45}.voting-admin-details{border:1px solid var(--border);border-radius:10px;margin-top:12px;overflow:hidden}.voting-admin-details>summary{cursor:pointer;list-style:none;padding:11px 12px;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}.voting-admin-details>summary::-webkit-details-marker{display:none}.voting-admin-details-body{padding:0 12px 12px}.voting-admin-details-body .fx-input{margin:4px 0 8px}.voting-admin-details-body .btn{width:100%}.voting-pending-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.voting-pending-name{padding:5px 8px;border-radius:16px;background:var(--red-soft);color:var(--red);font-size:11px;font-weight:700}.voting-progress{font-size:12px;color:var(--ink-soft);margin:5px 0 9px}.voting-participation{margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:10px}.voting-participation-head{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:800}.voting-participation-track{height:8px;border-radius:10px;background:var(--admin-control-bg);overflow:hidden;margin-top:9px}.voting-participation-fill{height:100%;background:var(--good);border-radius:10px}.voting-expand-note{font-size:11px;color:var(--ink-soft);font-weight:500}.voting-leaderboard-compact{gap:0;border-top:1px solid var(--border)}.voting-player-result-compact{border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;padding:8px 2px}.voting-player-result-compact .voting-player-result-head{font-size:13px}.voting-player-result-compact .voting-voter-names{margin-top:2px;padding:0 0 0 22px;font-size:11px}.voting-player-rank{width:16px;flex:0 0 16px;color:var(--ink-soft);font-size:11px;font-weight:700}
 </style>
 </head>
 <body>
@@ -842,7 +845,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import {
-  getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection
+  getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection, Timestamp, getDocs, writeBatch
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut
@@ -885,7 +888,12 @@ let fixtures = {};        // dateKey -> {opponent, koTime, location}
 let trainingInfo = {};    // dateKey -> {time, location, what3words}
 let parents = {};         // email -> {child: 'Will'|'', isAdmin: bool}
 let parentAccess = {};    // email -> {lastSeen: timestamp}
-let currentUser = null;   // {email, name}
+let currentUser = null;   // {email, name, uid}
+let votingFixtureKey = '';
+let votingOwnVote = '';
+let votingVotes = [];
+let votingSettings = {};
+let votingLoadKey = '';
 let isAdmin = false;
 let parentsLoaded = false; // true once the signed-in parent's record has been loaded
 let parentRecordLoaded = false; // prevents the UI from treating an unqueried parent as unlinked
@@ -912,6 +920,7 @@ let adminExtraDate = '';
 let adminExtraSlotsRaw = '';
 let adminExtraOpponent = '';
 let adminExtraKoTime = '';
+let adminExtraTrainingTime = '';
 let adminExtraLocation = '';
 let adminExtraMatchType = '';
 let adminExtraW3W = '';
@@ -1112,11 +1121,15 @@ function getMyChild(){
 
 async function loadCurrentParent(){
   if(!currentUser) return;
+  const expectedUid = currentUser.uid;
   const email = currentUser.email.trim().toLowerCase();
   parentRecordLoaded = false;
   parentsLoaded = false;
   try{
     const snap = await getDoc(doc(db, 'parents', email));
+    // Ignore a response belonging to an account that has since signed out
+    // or switched to another Google account.
+    if(!currentUser || currentUser.uid!==expectedUid) return;
     if(snap.exists()) parents[email] = snap.data();
     else delete parents[email];
     parentRecordLoaded = true;
@@ -1124,6 +1137,7 @@ async function loadCurrentParent(){
     computeIsAdmin();
   }catch(e){
     console.error('Failed to load signed-in parent record', e);
+    if(!currentUser || currentUser.uid!==expectedUid) return;
     showConnectionWarning();
     parentRecordLoaded = false;
     parentsLoaded = false;
@@ -1173,7 +1187,7 @@ function watchSettings(){
     if(roster.length && !selectedPlayer) selectedPlayer = roster[0];
     if(roster.length && !roster.includes(selectedPlayer)) selectedPlayer = roster[0];
     render();
-  }, (err) => { console.error('Settings sync error', err); showConnectionWarning(); });
+  }, (err) => { console.error('Settings sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 function watchAvailability(){
@@ -1194,7 +1208,7 @@ function watchAvailability(){
     availability = next;
     availabilityMeta = metaNext;
     render();
-  }, (err) => { console.error('Availability sync error', err); showConnectionWarning(); });
+  }, (err) => { console.error('Availability sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 function watchFixtures(){
@@ -1203,12 +1217,12 @@ function watchFixtures(){
     snap.forEach(docSnap => { next[docSnap.id] = docSnap.data(); });
     fixtures = next;
     render();
-  }, (err) => { console.error('Fixtures sync error', err); showConnectionWarning(); });
+  }, (err) => { console.error('Fixtures sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 function showStatsSyncError(err, action='read'){
   console.error(`Stats ${action} error`, {code:err?.code, message:err?.message, error:err});
-  showConnectionWarning(getFriendlyErrorMessage(err, action==='write' ? 'save' : 'load'));
+  if(currentUser) showConnectionWarning(getFriendlyErrorMessage(err, action==='write' ? 'save' : 'load'));
 }
 function watchResults(){
   onSnapshot(collection(db, 'match_results'), (snap) => {
@@ -1228,39 +1242,45 @@ function watchTrainingInfo(){
     Object.entries(next).forEach(([key,data])=>{if(data.attendance?.completed)attendance[key]=data.attendance;});
     trainingAttendance = attendance;
     render();
-  }, (err) => { console.error('Training info sync error', err); showConnectionWarning(); });
+  }, (err) => { console.error('Training info sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
-function watchParents(){
-  onSnapshot(collection(db, 'parents'), (snap) => {
+let stopParentsWatcher = null;
+let stopParentAccessWatcher = null;
+let adminParentsLoaded = false;
+let adminParentsLoadError = false;
+
+function watchParents(expectedUid){
+  return onSnapshot(collection(db, 'parents'), (snap) => {
+    if(!currentUser || currentUser.uid!==expectedUid || !isAdmin) return;
     const next = {};
-    snap.forEach(docSnap => {
-      const email = docSnap.id.trim().toLowerCase();
-      next[email] = docSnap.data();
-    });
-    // Merge rather than replace, so the already-loaded signed-in parent
-    // record cannot disappear if a collection listener is delayed or restricted.
+    snap.forEach(docSnap => { const email=docSnap.id.trim().toLowerCase(); next[email]=docSnap.data(); });
     parents = { ...parents, ...next };
-    parentsLoaded = true;
+    parentsLoaded = true; adminParentsLoaded = true; adminParentsLoadError = false;
     computeIsAdmin();
-    // If this parent's record exists but has no name on file, backfill it from their Google profile.
-    if(currentUser && parents[currentUser.email] && !parents[currentUser.email].name && currentUser.name){
-      const p = parents[currentUser.email];
-      saveParent(currentUser.email, currentUser.name, p.child || '', !!p.isAdmin);
-    }
+    if(currentUser && parents[currentUser.email] && !parents[currentUser.email].name && currentUser.name){ const p=parents[currentUser.email]; saveParent(currentUser.email,currentUser.name,p.child||'',!!p.isAdmin); }
     render();
-  }, (err) => { console.error('Parents sync error', err); showConnectionWarning(); });
+  }, (err) => { if(!currentUser || currentUser.uid!==expectedUid) return; adminParentsLoadError=true; console.error('Parents sync error',err); showConnectionWarning(); render(); });
 }
-
-function watchParentAccess(){
-  onSnapshot(collection(db, 'parent_access'), (snap) => {
-    const next = {};
-    snap.forEach(docSnap => { next[docSnap.id] = docSnap.data(); });
-    parentAccess = next;
-    render();
-  }, (err) => { console.error('Parent access sync error', err); showConnectionWarning(); });
+function watchParentAccess(expectedUid){
+  return onSnapshot(collection(db, 'parent_access'), (snap) => {
+    if(!currentUser || currentUser.uid!==expectedUid || !isAdmin) return;
+    const next={}; snap.forEach(docSnap=>{next[docSnap.id]=docSnap.data();}); parentAccess=next; render();
+  }, (err)=>{if(!currentUser || currentUser.uid!==expectedUid)return;console.error('Parent access sync error',err);showConnectionWarning();});
 }
-
+function stopAdminWatchers(){
+  if(stopParentsWatcher){stopParentsWatcher();stopParentsWatcher=null;}
+  if(stopParentAccessWatcher){stopParentAccessWatcher();stopParentAccessWatcher=null;}
+  adminParentsLoaded=false; adminParentsLoadError=false; parentsLoaded=!!parentRecordLoaded; parentAccess={};
+  parents=(currentUser && parentRecordLoaded && parents[currentUser.email])?{[currentUser.email]:parents[currentUser.email]}:{};
+}
+function startAdminWatchers(){
+  if(!currentUser || !isAdmin)return;
+  const uid=currentUser.uid;
+  if(stopParentsWatcher)stopParentsWatcher(); if(stopParentAccessWatcher)stopParentAccessWatcher();
+  adminParentsLoaded=false; adminParentsLoadError=false;
+  stopParentsWatcher=watchParents(uid); stopParentAccessWatcher=watchParentAccess(uid);
+}
 function watchExtraDates(){
   onSnapshot(collection(db, 'extra_dates'), (snap) => {
     const next = {match:{}, training:{}};
@@ -1270,7 +1290,7 @@ function watchExtraDates(){
     });
     extraDates = next;
     render();
-  }, (err) => { console.error('Extra dates sync error', err); showConnectionWarning(); });
+  }, (err) => { console.error('Extra dates sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 function watchCancelledDates(){
@@ -1282,7 +1302,7 @@ function watchCancelledDates(){
     });
     cancelledDates = next;
     render();
-  }, (err) => { console.error('Cancelled dates sync error', err); showConnectionWarning(); });
+  }, (err) => { console.error('Cancelled dates sync error', err); if(currentUser) showConnectionWarning(); });
 }
 function isCancelled(type, dateKey){
   return !!(cancelledDates[type] && cancelledDates[type][dateKey]);
@@ -1345,11 +1365,28 @@ async function saveTeamSettingsFromAdmin(){
 }
 
 async function saveFixture(dateKey, data){
-  try{ await setDoc(doc(db, 'fixtures', dateKey), {...data, season:getSeasonForDate(dateKey)}); }
+  try{
+    const koTime=normaliseTime24(data.koTime);
+    const koAt=koTime ? new Date(dateKey+'T'+koTime+':00') : null;
+    const payload={...data,season:getSeasonForDate(dateKey)};
+    if(koAt && !Number.isNaN(koAt.getTime())) payload.koAt=Timestamp.fromDate(koAt);
+    else delete payload.koAt;
+    await setDoc(doc(db, 'fixtures', dateKey), payload);
+  }
   catch(e){ console.error('Failed to save fixture', e); showConnectionWarning(); }
 }
 async function saveMatchResult(dateKey, data){
-  try{ await setDoc(doc(db, 'match_results', dateKey), {...data, season:data.season || fixtures[dateKey]?.season || getSeasonForDate(dateKey)}); }
+  try{
+    const resultData={...data,season:data.season || fixtures[dateKey]?.season || getSeasonForDate(dateKey)};
+    if(Array.isArray(resultData.ppotm) && resultData.ppotm.length){
+      const batch=writeBatch(db);
+      batch.set(doc(db,'match_results',dateKey),resultData);
+      batch.set(doc(db,'match_vote_settings',dateKey),{mode:'forceClosed',closedByResult:true,updatedAt:Date.now(),updatedBy:currentUser?.email||''},{merge:true});
+      await batch.commit();
+    }else{
+      await setDoc(doc(db, 'match_results', dateKey), resultData);
+    }
+  }
   catch(e){ showStatsSyncError(e,'write'); }
 }
 async function saveTrainingInfo(dateKey, data){
@@ -1561,6 +1598,7 @@ async function renamePlayer(oldName, newName){
 
 function selectSection(id){
   if(id === 'admin'){
+    if(!isAdmin) return;
     showAdminSection = true;
   } else {
     showAdminSection = false;
@@ -1624,7 +1662,7 @@ function renderFixtureLine(dateKey){
       const defaultLabel = SHEETS.match.slots.map(s => s.label).join(', ');
       return `<div class="fixture-edit">
         <input class="fx-input" data-field="opponent" placeholder="Opponent" value="${escapeAttr(f.opponent||'')}"/>
-        <input class="fx-input" data-field="koTime" placeholder="KO time e.g. 10:00am" value="${escapeAttr(f.koTime||'')}"/>
+        ${renderTimePicker('matchKo',f.koTime||'','Kick-off time')}
         <div class="venue-autocomplete"><input class="fx-input" data-field="location" data-venue-autocomplete="location" autocomplete="off" placeholder="Location" value="${escapeAttr(f.location||'')}"/><div class="venue-suggestions" data-venue-suggestions="location" hidden></div></div>
         <select class="fx-input" data-field="matchType">
           <option value="" ${!f.matchType?'selected':''}>Match type…</option>
@@ -1654,7 +1692,7 @@ function renderFixtureLine(dateKey){
     const t = trainingInfo[dateKey] || {};
     if(isAdmin && editingTrainingInfo === dateKey){
       return `<div class="fixture-edit">
-        <input class="fx-input" data-field="time" placeholder="Time e.g. 6:00pm" value="${escapeAttr(t.time||'')}"/>
+        ${renderTimePicker('trainingTime',t.time||'','Training time')}
         <div class="venue-autocomplete"><input class="fx-input" data-field="location" data-venue-autocomplete="location" autocomplete="off" placeholder="Location" value="${escapeAttr(t.location||'')}"/><div class="venue-suggestions" data-venue-suggestions="location" hidden></div></div>
         <div class="venue-autocomplete"><input class="fx-input" data-field="what3words" data-venue-autocomplete="what3words" autocomplete="off" placeholder="What3Words e.g. filled.count.soap" value="${escapeAttr(t.what3words||'')}"/><div class="venue-suggestions" data-venue-suggestions="what3words" hidden></div></div>
         <div class="fx-actions">
@@ -1741,7 +1779,7 @@ function wireFixtureEditing(panel){
       const container = el.closest('.fixture-edit');
       const data = {
         opponent: container.querySelector('[data-field="opponent"]').value.trim(),
-        koTime: container.querySelector('[data-field="koTime"]').value.trim(),
+        koTime: readTimePicker('matchKo',container),
         location: container.querySelector('[data-field="location"]').value.trim(),
         matchType: container.querySelector('[data-field="matchType"]').value,
         what3words: container.querySelector('[data-field="what3words"]').value.trim()
@@ -1769,7 +1807,7 @@ function wireFixtureEditing(panel){
       const dateKey = el.dataset.datekey;
       const container = el.closest('.fixture-edit');
       const data = {
-        time: container.querySelector('[data-field="time"]').value.trim(),
+        time: readTimePicker('trainingTime',container),
         location: container.querySelector('[data-field="location"]').value.trim(),
         what3words: container.querySelector('[data-field="what3words"]').value.trim().replace(/^\/+/, '')
       };
@@ -2047,6 +2085,29 @@ function formatLongDateKey(key){
   const d = new Date(key + 'T00:00:00');
   return d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
 }
+function normaliseTime24(value){
+  if(!value) return '';
+  const m=String(value).trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+  if(!m) return '';
+  let h=Number(m[1]), mins=Number(m[2]||0);
+  const ap=(m[3]||'').toLowerCase();
+  if(mins>59) return '';
+  if(ap){
+    if(h<1||h>12) return '';
+    if(ap==='pm'&&h<12) h+=12;
+    if(ap==='am'&&h===12) h=0;
+  }else if(h>23) return '';
+  return String(h).padStart(2,'0')+':'+String(mins).padStart(2,'0');
+}
+function renderTimePicker(prefix,value,label='Time'){
+  const normalized=normaliseTime24(value);
+  return `<div class="time-picker">
+    <input type="time" class="fx-input" data-time-value="${prefix}" aria-label="${escapeAttr(label)} (24-hour)" lang="en-GB" step="60" value="${normalized}" />
+  </div>`;
+}
+function readTimePicker(prefix,root=document){
+  return root.querySelector(`[data-time-value="${prefix}"]`)?.value||'';
+}
 function parseTimeToMinutes(value){
   if(!value) return null;
   const m = String(value).trim().match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
@@ -2290,7 +2351,7 @@ function renderBulkTrainingTab(){
         <option value="">Select day</option>
         ${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>`<option value="${i}" ${bulkTrainingDay===String(i)?'selected':''}>${d}</option>`).join('')}
       </select>
-      <div class="admin-label-sm" style="margin-top:10px;">Time</div><input class="fx-input" id="bulkTrainingTime" placeholder="e.g. 6:00pm" value="${escapeAttr(bulkTrainingTime)}"/>
+      <div class="admin-label-sm" style="margin-top:10px;">Time</div>${renderTimePicker('bulkTrainingTime',bulkTrainingTime,'Bulk training time')}
       <div class="admin-label-sm">Location</div><input class="fx-input" id="bulkTrainingLocation" placeholder="e.g. Walton Hall Astro" value="${escapeAttr(bulkTrainingLocation)}"/>
       <div class="admin-label-sm">What3Words</div><input class="fx-input" id="bulkTrainingW3W" placeholder="e.g. filled.count.soap" value="${escapeAttr(bulkTrainingW3W)}"/>
       <button class="btn btn-amber" id="applyBulkTrainingBtn">Update Training</button>
@@ -2305,10 +2366,11 @@ function renderBulkTrainingTab(){
     bulkTrainingFrom=document.getElementById('bulkTrainingFrom').value;
     bulkTrainingTo=document.getElementById('bulkTrainingTo').value;
     bulkTrainingDay=document.getElementById('bulkTrainingDay').value;
-    bulkTrainingTime=document.getElementById('bulkTrainingTime').value;
+    bulkTrainingTime=readTimePicker('bulkTrainingTime');
     bulkTrainingLocation=document.getElementById('bulkTrainingLocation').value;
     bulkTrainingW3W=document.getElementById('bulkTrainingW3W').value;
   }));
+  panel.querySelector('[data-time-value="bulkTrainingTime"]')?.addEventListener('change',()=>{bulkTrainingTime=readTimePicker('bulkTrainingTime');});
 
   ['bulkTrainingFrom','bulkTrainingTo'].forEach(id=>document.getElementById(id)?.addEventListener('change',e=>{
     const display=document.getElementById(id+'Display');
@@ -2319,7 +2381,7 @@ function renderBulkTrainingTab(){
     bulkTrainingFrom=document.getElementById('bulkTrainingFrom').value;
     bulkTrainingTo=document.getElementById('bulkTrainingTo').value;
     bulkTrainingDay=document.getElementById('bulkTrainingDay').value;
-    bulkTrainingTime=document.getElementById('bulkTrainingTime').value.trim();
+    bulkTrainingTime=readTimePicker('bulkTrainingTime').trim();
     bulkTrainingLocation=document.getElementById('bulkTrainingLocation').value.trim();
     bulkTrainingW3W=document.getElementById('bulkTrainingW3W').value.trim().replace(/^\/+/, '');
 
@@ -2456,6 +2518,12 @@ function renderAdminTab(){
       <button class="btn btn-ghost" id="addSeasonBtn" type="button" style="margin-top:8px;">+ Add season</button>
     </div>`;
   } else if(adminSubTab === 'parents'){
+    if(!adminParentsLoaded){
+      html += '<div class="loading" style="color:var(--ink-soft);">'+(adminParentsLoadError ? 'Unable to load parent links. Check your connection and try again.' : 'Loading parent links…')+'</div>';
+      panel.innerHTML=html;
+      panel.querySelectorAll('.admin-subtab').forEach(el=>el.addEventListener('click',()=>{adminSubTab=el.dataset.subtab;render();}));
+      return;
+    }
     const childParentMap = {};
     roster.forEach(child => { childParentMap[child] = []; });
     Object.keys(parents).forEach(email => {
@@ -2564,7 +2632,7 @@ function renderAdminTab(){
       ${adminExtraType === 'match' ? `
       <div class="admin-label-sm">Fixture details (optional, can add later too):</div>
       <input id="extraOpponentInput" placeholder="Opponent" value="${escapeAttr(adminExtraOpponent)}" style="width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border); font-size:13.5px; font-family:'Inter'; margin-bottom:6px;"/>
-      <input id="extraKoTimeInput" placeholder="KO time e.g. 6:00pm" value="${escapeAttr(adminExtraKoTime)}" style="width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border); font-size:13.5px; font-family:'Inter'; margin-bottom:6px;"/>
+${renderTimePicker('extraKoTime',adminExtraKoTime,'Extra fixture kick-off time')}
       <input id="extraLocationInput" placeholder="Location" value="${escapeAttr(adminExtraLocation)}" style="width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border); font-size:13.5px; font-family:'Inter'; margin-bottom:6px;"/>
       <select id="extraMatchTypeSelect" style="width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border); font-size:13.5px; font-family:'Inter'; margin-bottom:6px;">
         <option value="" ${!adminExtraMatchType?'selected':''}>Match type…</option>
@@ -2574,7 +2642,10 @@ function renderAdminTab(){
         <option value="Friendly" ${adminExtraMatchType==='Friendly'?'selected':''}>Friendly</option>
       </select>
       <input id="extraW3WInput" placeholder="what3words e.g. filled.count.soap" value="${escapeAttr(adminExtraW3W)}" style="width:100%; padding:9px 12px; border-radius:8px; border:1.5px solid var(--border); font-size:13.5px; font-family:'Inter'; margin-bottom:12px;"/>
-      ` : ''}
+      ` : `
+      <div class="admin-label-sm">Training time:</div>
+      ${renderTimePicker('extraTrainingTime',adminExtraTrainingTime,'Extra training time')}
+      `}
       <div style="display:flex; gap:8px;">
         <button class="btn btn-amber" id="addExtraDateBtn" style="flex:1;">${adminExtraOriginalKey ? 'Save changes' : 'Add date'}</button>
         ${adminExtraOriginalKey ? `<button class="btn btn-ghost" id="cancelExtraEditBtn">Cancel</button>` : ''}
@@ -2705,13 +2776,14 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
     const d = document.getElementById('extraDateInput'); if(d) adminExtraDate = d.value;
     const s = document.getElementById('extraSlotsInput'); if(s) adminExtraSlotsRaw = s.value;
     const o = document.getElementById('extraOpponentInput'); if(o) adminExtraOpponent = o.value;
-    const k = document.getElementById('extraKoTimeInput'); if(k) adminExtraKoTime = k.value;
+    adminExtraKoTime = readTimePicker('extraKoTime');
+    adminExtraTrainingTime = readTimePicker('extraTrainingTime');
     const l = document.getElementById('extraLocationInput'); if(l) adminExtraLocation = l.value;
     const m = document.getElementById('extraMatchTypeSelect'); if(m) adminExtraMatchType = m.value;
     const w = document.getElementById('extraW3WInput'); if(w) adminExtraW3W = w.value;
   }
   function resetExtraForm(){
-    adminExtraDate = ''; adminExtraSlotsRaw = ''; adminExtraOpponent = ''; adminExtraKoTime = '';
+    adminExtraDate = ''; adminExtraSlotsRaw = ''; adminExtraOpponent = ''; adminExtraKoTime = ''; adminExtraTrainingTime = '';
     adminExtraLocation = ''; adminExtraMatchType = ''; adminExtraW3W = ''; adminExtraOriginalKey = null;
   }
   panel.querySelectorAll('.extra-type-chip').forEach(el => {
@@ -2728,6 +2800,7 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
       const f = (type === 'match' ? (fixtures[dateKey] || {}) : {});
       adminExtraOpponent = f.opponent || '';
       adminExtraKoTime = f.koTime || '';
+      adminExtraTrainingTime = type==='training' ? (trainingInfo[dateKey]?.time||'') : '';
       adminExtraLocation = f.location || '';
       adminExtraMatchType = f.matchType || '';
       adminExtraW3W = f.what3words || '';
@@ -2767,6 +2840,10 @@ panel.querySelectorAll('[data-removeplayer]').forEach(el => {
         fixtures[dateVal] = fixtureData;
         await saveFixture(dateVal, fixtureData);
       }
+    } else {
+      const trainingData={...(trainingInfo[dateVal]||{}),time:adminExtraTrainingTime};
+      trainingInfo[dateVal]=trainingData;
+      await saveTrainingInfo(dateVal,trainingData);
     }
     resetExtraForm();
     render();
@@ -2972,7 +3049,7 @@ function renderStatsTeam(){
   const winAngle=played?wins/played*360:0;
   const drawAngle=played?(wins+draws)/played*360:0;
   const filters=`<div class="stats-filters">${['all','completed','pending'].map(x=>`<button class="stats-filter-btn ${statsFilter===x?'active':''}" data-stats-filter="${x}">${x==='completed'?'Completed':x==='pending'?'Pending':'All'}</button>`).join('')}</div>`;
-  return `<div class="stats-page"><div class="stats-nav"><button class="stats-nav-btn active" data-stats-view="team">Team</button><button class="stats-nav-btn" data-stats-view="players">Players</button><button class="stats-nav-btn" data-stats-view="opponents">Opponents</button><button class="stats-nav-btn" data-stats-view="attendance">Attendance</button></div><div class="stats-page-head"><div><div class="stats-page-title">Team stats</div><div class="stats-page-sub">Team performance and match results</div></div>${statsSeasonControl()}</div><div class="stats-hero"><div class="stats-hero-top"><div class="stats-hero-title-wrap"><div class="stats-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3M10 13v3h4v-3M8 20h8M9 16h6"/></svg></div><div class="stats-hero-title">Season performance</div></div></div><div class="stats-performance-main"><div class="stats-donut-wrap"><div class="stats-donut" style="--win-angle:${winAngle}deg;--draw-angle:${drawAngle}deg;"><div class="stats-donut-center"><div class="stats-donut-value">${winPct}%</div><div class="stats-donut-label">Win rate</div></div></div></div><div class="stats-outcome-list"><div class="stats-outcome-row"><span class="stats-played-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><line x1="12" y1="3" x2="12" y2="21"/><circle cx="12" cy="12" r="2.7"/><path d="M4 8h3.2a2 2 0 0 1 0 4H4M20 8h-3.2a2 2 0 0 0 0 4H20"/></svg></span><span class="stats-outcome-label">Played</span><span class="stats-outcome-value">${played}</span></div><div class="stats-outcome-row win"><span class="stats-outcome-dot win"></span><span class="stats-outcome-label">Won</span><span class="stats-outcome-value">${wins}</span></div><div class="stats-outcome-row draw"><span class="stats-outcome-dot draw"></span><span class="stats-outcome-label">Drawn</span><span class="stats-outcome-value">${draws}</span></div><div class="stats-outcome-row loss"><span class="stats-outcome-dot loss"></span><span class="stats-outcome-label">Lost</span><span class="stats-outcome-value">${losses}</span></div></div></div><div class="stats-metric-grid"><div class="stats-metric"><div class="stats-metric-value">${gf}</div><div class="stats-metric-label">Goals For</div></div><div class="stats-metric"><div class="stats-metric-value">${ga}</div><div class="stats-metric-label">Goals Against</div></div><div class="stats-metric"><div class="stats-metric-value ${gf-ga>=0?'positive':'negative'}">${gf-ga>=0?'+':''}${gf-ga}</div><div class="stats-metric-label">Goal Diff</div></div><div class="stats-metric"><div class="stats-metric-value">${avg}</div><div class="stats-metric-label">Avg Goals For</div></div><div class="stats-metric"><div class="stats-metric-value">${avgAgainst}</div><div class="stats-metric-label">Avg Goals Against</div></div><div class="stats-metric"><div class="stats-metric-value positive">${cleanSheets}</div><div class="stats-metric-label">Clean Sheets</div></div></div></div><div class="stats-results-section"><div class="stats-results-title">Match results</div>${statsSearchBox()}${filters}<div>${filtered.length?filtered.map(statsResultCard).join(''):`<div class="empty-state">No ${statsFilter==='all'?'fixtures':statsFilter+' fixtures'}${q?' matching your search':''} for ${escapeHtml(statsSeason)}.</div>`}</div></div></div>`;
+  return `<div class="stats-page"><div class="stats-nav"><button class="stats-nav-btn active" data-stats-view="team">Team</button><button class="stats-nav-btn" data-stats-view="players">Players</button><button class="stats-nav-btn" data-stats-view="opponents">Opponents</button><button class="stats-nav-btn" data-stats-view="attendance">Attendance</button></div><div class="stats-page-head"><div><div class="stats-page-title">Team stats</div><div class="stats-page-sub">Team performance and match results</div></div>${statsSeasonControl()}</div><div class="stats-hero"><div class="stats-hero-top"><div class="stats-hero-title-wrap"><div class="stats-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3M10 13v3h4v-3M8 20h8M9 16h6"/></svg></div><div class="stats-hero-title">Season performance</div></div></div><div class="stats-performance-main"><div class="stats-donut-wrap"><div class="stats-donut" style="--win-angle:${winAngle}deg;--draw-angle:${drawAngle}deg;"><div class="stats-donut-center"><div class="stats-donut-value">${winPct}%</div><div class="stats-donut-label">Win rate</div></div></div></div><div class="stats-outcome-list"><div class="stats-outcome-row"><span class="stats-played-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><line x1="12" y1="3" x2="12" y2="21"/><circle cx="12" cy="12" r="2.7"/><path d="M4 8h3.2a2 2 0 0 1 0 4H4M20 8h-3.2a2 2 0 0 0 0 4H20"/></svg></span><span class="stats-outcome-label">Played</span><span class="stats-outcome-value">${played}</span></div><div class="stats-outcome-row win"><span class="stats-outcome-dot win"></span><span class="stats-outcome-label">Won</span><span class="stats-outcome-value">${wins}</span></div><div class="stats-outcome-row draw"><span class="stats-outcome-dot draw"></span><span class="stats-outcome-label">Drawn</span><span class="stats-outcome-value">${draws}</span></div><div class="stats-outcome-row loss"><span class="stats-outcome-dot loss"></span><span class="stats-outcome-label">Lost</span><span class="stats-outcome-value">${losses}</span></div></div></div><div class="stats-metric-grid"><div class="stats-metric"><div class="stats-metric-value">${gf}</div><div class="stats-metric-label">Goals For</div></div><div class="stats-metric"><div class="stats-metric-value">${ga}</div><div class="stats-metric-label">Goals Against</div></div><div class="stats-metric"><div class="stats-metric-value ${gf-ga>=0?'positive':'negative'}">${gf-ga>=0?'+':''}${gf-ga}</div><div class="stats-metric-label">Goal Diff</div></div><div class="stats-metric"><div class="stats-metric-value">${avg}</div><div class="stats-metric-label">Avg Goals For</div></div><div class="stats-metric"><div class="stats-metric-value">${avgAgainst}</div><div class="stats-metric-label">Avg Goals Against</div></div><div class="stats-metric"><div class="stats-metric-value positive">${cleanSheets}</div><div class="stats-metric-label">Clean Sheets</div></div></div></div><div class="stats-results-section"><div class="stats-results-title">Match results</div><div class="fx-hint">Tap a match result to expand and view the details.</div>${statsSearchBox()}${filters}<div>${filtered.length?filtered.map(statsResultCard).join(''):`<div class="empty-state">No ${statsFilter==='all'?'fixtures':statsFilter+' fixtures'}${q?' matching your search':''} for ${escapeHtml(statsSeason)}.</div>`}</div></div></div>`;
 }
 
 function statsPlayerRows(){
@@ -2994,7 +3071,7 @@ function renderStatsPlayers(){
   });
   const total={apps:rows.reduce((n,x)=>n+x.apps,0),goals:rows.reduce((n,x)=>n+x.goals,0),assists:rows.reduce((n,x)=>n+x.assists,0),motm:rows.reduce((n,x)=>n+x.motm,0),ppotm:rows.reduce((n,x)=>n+x.ppotm,0)}; total.ga=total.goals+total.assists;
   const head=(key,label)=>`<th data-stats-player-sort="${key}">${label}${statsSortKey===key?(statsSortDir>0?' ▲':' ▼'):''}</th>`;
-  return `<div class="stats-page"><div class="stats-nav"><button class="stats-nav-btn" data-stats-view="team">Team</button><button class="stats-nav-btn active" data-stats-view="players">Players</button><button class="stats-nav-btn" data-stats-view="opponents">Opponents</button><button class="stats-nav-btn" data-stats-view="attendance">Attendance</button></div><div class="stats-page-head"><div><div class="stats-page-title">Player stats</div></div>${statsSeasonControl()}</div><div class="stats-table-wrap"><table class="stats-player-table"><thead><tr>${head('player','Player')}${head('apps','Apps')}${head('goals','⚽ Goals')}${head('assists','🅰 Assists')}${head('motm','🏆 MOTM')}${head('ppotm','⭐ PPOTM')}${head('ga','G+A')}</tr></thead><tbody>${rows.map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${x.apps}</td><td>${x.goals}</td><td>${x.assists}</td><td>${x.motm}</td><td>${x.ppotm}</td><td>${x.ga}</td></tr>`).join('')}<tr class="stats-own-goals-row"><td>Own Goals</td><td>—</td><td>${ownGoals}</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr class="stats-total-row"><td>Total</td><td>-</td><td>${total.goals+ownGoals}</td><td>${total.assists}</td><td>${total.motm}</td><td>${total.ppotm}</td><td>${total.ga}</td></tr></tbody></table></div></div>`;
+  return `<div class="stats-page"><div class="stats-nav"><button class="stats-nav-btn" data-stats-view="team">Team</button><button class="stats-nav-btn active" data-stats-view="players">Players</button><button class="stats-nav-btn" data-stats-view="opponents">Opponents</button><button class="stats-nav-btn" data-stats-view="attendance">Attendance</button></div><div class="stats-page-head"><div><div class="stats-page-title">Player stats</div></div>${statsSeasonControl()}</div><div class="fx-hint">Tap a column heading to sort the players.</div><div class="stats-table-wrap"><table class="stats-player-table"><thead><tr>${head('player','Player')}${head('apps','Apps')}${head('goals','⚽ Goals')}${head('assists','🅰 Assists')}${head('motm','🏆 MOTM')}${head('ppotm','⭐ PPOTM')}${head('ga','G+A')}</tr></thead><tbody>${rows.map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${x.apps}</td><td>${x.goals}</td><td>${x.assists}</td><td>${x.motm}</td><td>${x.ppotm}</td><td>${x.ga}</td></tr>`).join('')}<tr class="stats-own-goals-row"><td>Own Goals</td><td>—</td><td>${ownGoals}</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr class="stats-total-row"><td>Total</td><td>-</td><td>${total.goals+ownGoals}</td><td>${total.assists}</td><td>${total.motm}</td><td>${total.ppotm}</td><td>${total.ga}</td></tr></tbody></table></div></div>`;
 }
 function renderStatsOpponents(){
   const q=statsSearch.trim().toLowerCase();
@@ -3013,7 +3090,7 @@ function renderStatsOpponents(){
     return a.name.localeCompare(b.name);
   });
   const head=(key,label)=>`<th data-stats-opponent-sort="${key}">${label}${statsSortKey===key?(statsSortDir>0?' ▲':' ▼'):''}</th>`;
-  return `<div class="stats-page"><div class="stats-nav"><button class="stats-nav-btn" data-stats-view="team">Team</button><button class="stats-nav-btn" data-stats-view="players">Players</button><button class="stats-nav-btn active" data-stats-view="opponents">Opponents</button><button class="stats-nav-btn" data-stats-view="attendance">Attendance</button></div><div class="stats-page-head"><div><div class="stats-page-title">Opponent stats</div></div>${statsSeasonControl()}</div>${statsSearchBox(statsSearch, 'Search opponent…')}<div class="stats-table-wrap"><table class="stats-opponent-table"><thead><tr>${head('opponent','Opponent')}${head('fixtures','PLD')}${head('wins','W')}${head('losses','L')}${head('draws','D')}${head('winRate','Win %')}${head('gf','GF')}${head('ga','GA')}</tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${x.fixtures}</td><td>${x.wins}</td><td>${x.losses}</td><td>${x.draws}</td><td>${x.winRate}%</td><td>${x.gf}</td><td>${x.ga}</td></tr>`).join(''):`<tr><td colspan="8" style="padding:22px;color:var(--ink-soft);">No opponent data found.</td></tr>`}</tbody></table></div></div>`;
+  return `<div class="stats-page"><div class="stats-nav"><button class="stats-nav-btn" data-stats-view="team">Team</button><button class="stats-nav-btn" data-stats-view="players">Players</button><button class="stats-nav-btn active" data-stats-view="opponents">Opponents</button><button class="stats-nav-btn" data-stats-view="attendance">Attendance</button></div><div class="stats-page-head"><div><div class="stats-page-title">Opponent stats</div></div>${statsSeasonControl()}</div>${statsSearchBox(statsSearch, 'Search opponent…')}<div class="fx-hint">Tap a column heading to sort the opponents.</div><div class="stats-table-wrap"><table class="stats-opponent-table"><thead><tr>${head('opponent','Opponent')}${head('fixtures','PLD')}${head('wins','W')}${head('losses','L')}${head('draws','D')}${head('winRate','Win %')}${head('gf','GF')}${head('ga','GA')}</tr></thead><tbody>${rows.length?rows.map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${x.fixtures}</td><td>${x.wins}</td><td>${x.losses}</td><td>${x.draws}</td><td>${x.winRate}%</td><td>${x.gf}</td><td>${x.ga}</td></tr>`).join(''):`<tr><td colspan="8" style="padding:22px;color:var(--ink-soft);">No opponent data found.</td></tr>`}</tbody></table></div></div>`;
 }
 
 function trainingAttendanceDates(){
@@ -3172,6 +3249,135 @@ function openStatsResultEntry(key){
   };
 }
 
+function votingStatus(dateKey,setting){
+  if(isCancelled('match',dateKey)) return {open:false,label:'Closed',reason:'This fixture has been cancelled.'};
+  const mode=setting?.mode||'automatic';
+  if(mode==='forceClosed') return {open:false,label:'Closed',reason:'An admin has closed voting.'};
+  if(mode==='forceOpen') return {open:true,label:'Open',reason:'Opened manually by an admin.'};
+  if(setting?.closedByResult) return {open:false,label:'Closed',reason:'Voting closed when the match result was saved.'};
+  const f=fixtures[dateKey]||{}, stamp=f.koAt;
+  const ko=stamp?.toDate ? stamp.toDate() : (stamp instanceof Date ? stamp : null);
+  if(!ko || Number.isNaN(ko.getTime())) return {open:false,label:'Closed',reason:'No kick-off time is set. An admin can open voting manually.'};
+  const now=new Date(),end=new Date(ko.getTime()+2*60*60*1000);
+  if(now<ko) return {open:false,label:'Closed',reason:'Voting opens at kick-off.'};
+  if(now>=end) return {open:false,label:'Closed',reason:'The two-hour voting window has ended.'};
+  return {open:true,label:'Open',reason:'Voting is open.'};
+}
+function votingFixtureKeys(){
+  const scheduled=getDatesForSheet('match',true).map(d=>isoDate(d));
+  const keys=new Set([...scheduled,...Object.keys(fixtures),...Object.keys(extraDates.match||{})]);
+  return [...keys].filter(k=>!isCancelled('match',k)).sort((a,b)=>b.localeCompare(a));
+}
+async function loadVotingFixture(key){
+  votingFixtureKey=key; votingLoadKey=key; votingOwnVote=''; votingVotes=[]; votingSettings={};
+  try{
+    const settingSnap=await getDoc(doc(db,'match_vote_settings',key));
+    if(settingSnap.exists()) votingSettings=settingSnap.data();
+    if(currentUser?.uid){
+      const ownSnap=await getDoc(doc(db,'match_votes',key,'votes',currentUser.uid));
+      if(ownSnap.exists()) votingOwnVote=ownSnap.data().player||'';
+    }
+    if(isAdmin){
+      const voteSnap=await getDocs(collection(db,'match_votes',key,'votes'));
+      votingVotes=voteSnap.docs.map(d=>({uid:d.id,...d.data()}));
+    }
+  }catch(e){console.error('Voting load failed',e);showConnectionWarning();}
+  renderVotingTab();
+}
+async function submitPlayerVote(key,player){
+  const voteRef=doc(db,'match_votes',key,'votes',currentUser.uid);
+  const removing=votingOwnVote===player;
+  const buttons=[...document.querySelectorAll('[data-vote-player]')];
+  buttons.forEach(button=>button.disabled=true);
+  try{
+    if(removing){
+      await deleteDoc(voteRef);
+      votingOwnVote='';
+    }else{
+      await setDoc(voteRef,{player,voterEmail:currentUser.email,updatedAt:Date.now()},{merge:true});
+      votingOwnVote=player;
+    }
+    if(isAdmin) await loadVotingFixture(key); else renderVotingTab();
+  }catch(e){
+    console.error('Vote save failed',e);
+    const code=e?.code||'';
+    let message=removing?'Your vote could not be removed. ':'Your vote was not saved. ';
+    if(code==='permission-denied'){
+      message+='Firebase rejected the change. Check that the latest Firestore rules allow you to '+(removing?'delete your own vote.':'vote for an eligible player while voting is open.');
+    }else if(code==='unavailable'||code==='deadline-exceeded'){
+      message+='Firebase could not be reached. Check your internet connection and try again.';
+    }else if(code==='unauthenticated'){
+      message+='Your sign-in has expired. Please sign out and sign in again.';
+    }else{
+      message+='Please try again. If it continues, share this error code with the admin: '+(code||'unknown')+'.';
+    }
+    alert(message);
+    buttons.forEach(button=>button.disabled=false);
+  }
+}
+async function setVotingOverride(key,mode){
+  try{
+    await setDoc(doc(db,'match_vote_settings',key),{mode,updatedAt:Date.now(),updatedBy:currentUser.email},{merge:true});
+    await loadVotingFixture(key);
+  }catch(e){console.error('Voting setting update failed',e);alert('The voting setting could not be updated. Check the Firebase rules have been published.');}
+}
+function defaultVotingFixtureKey(keys){
+  const today=isoDate(new Date());
+  if(keys.includes(today)) return today;
+  const upcoming=keys.filter(k=>k>=today).sort((a,b)=>a.localeCompare(b));
+  return upcoming[0]||keys[0];
+}
+function renderVotingTab(){
+  const panel=document.getElementById('panel');
+  const keys=votingFixtureKeys();
+  if(!keys.length){panel.innerHTML='<div class="section-label">Player of the match voting</div><div class="empty-state">There are no fixtures to vote on yet.</div>';return;}
+  if(isAdmin){
+    if(!votingFixtureKey || !keys.includes(votingFixtureKey)) votingFixtureKey=defaultVotingFixtureKey(keys);
+  }else{
+    votingFixtureKey=defaultVotingFixtureKey(keys);
+  }
+  const key=votingFixtureKey, f=fixtures[key]||{}, setting=votingSettings[key]|| (key===votingLoadKey?votingSettings:{}), status=votingStatus(key,setting);
+  const date=new Date(key+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  const ownChild=getMyChild();
+  const candidates=roster.filter(name=>name!==ownChild);
+  const selected=key===votingLoadKey?votingOwnVote:'';
+  const result=results[key]||{};
+  const pp=result.ppotm||[];
+  let html='<div class="voting-section-heading">Player of the match voting</div>';
+  html+='<div class="voting-hint"><strong>Select one player.</strong> Tap again to remove your vote, or select another to change it.<div class="voting-privacy">🔒 Only you and team admins can see your vote.</div></div>';
+  if(isAdmin){
+    html+='<div class="voting-fixture-select"><label for="votingFixtureSelect">Select match</label><select class="fx-input" id="votingFixtureSelect">'+keys.map(k=>{const ff=fixtures[k]||{};const d=new Date(k+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});return '<option value="'+k+'" '+(k===key?'selected':'')+'>'+escapeHtml(d+' · '+(ff.opponent||'Opponent not set'))+'</option>';}).join('')+'</select></div>';
+  }
+  html+='<div class="voting-card"><div class="voting-card-head"><div><strong>'+escapeHtml('v '+(f.opponent||'Opponent not set'))+'</strong><div class="voting-meta">'+date+(f.koTime?' · KO '+escapeHtml(f.koTime):'')+'</div></div><span class="voting-status '+(status.open?'is-open':'is-closed')+'"><span class="voting-status-dot">'+(status.open?'✓':'×')+'</span>'+escapeHtml(status.label)+'</span></div>';
+  if(!parentRecordLoaded || !parents[currentUser.email]){
+    html+='<div class="empty-state">Your account must be registered in Parents &amp; Admins to vote.</div>';
+  }else if(status.open){
+    html+='<div class="voting-candidates">'+candidates.sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'})).map(name=>'<button type="button" class="voting-candidate '+(selected===name?'selected':'')+'" data-vote-player="'+escapeAttr(name)+'" aria-pressed="'+(selected===name?'true':'false')+'"><span>'+escapeHtml(name)+'</span>'+(selected===name?'<span class="voting-selected-tick" aria-hidden="true">✓</span>':'')+'</button>').join('')+'</div>';
+    html+=selected?'<div class="voting-current-vote"><span class="voting-selected-tick" aria-hidden="true">✓</span><span>Your current vote: '+escapeHtml(selected)+'</span></div>':'<div class="voting-current-vote voting-no-vote"><span class="voting-no-vote-dot" aria-hidden="true">!</span><span>No vote submitted yet. Select a player above.</span></div>';
+  }else if(status.reason && !status.reason.startsWith('No kick-off time is set')){
+    html+='<div class="voting-note">'+escapeHtml(status.reason)+'</div>';
+  }
+  if(isAdmin){
+    const votedEmails=new Set(votingVotes.map(v=>String(v.voterEmail||'').trim().toLowerCase()).filter(Boolean));
+    const registeredParents=Object.entries(parents).filter(([email,p])=>!!email&&!!p);
+    const rankedPlayers=roster.map((name,index)=>({name,index,voters:votingVotes.filter(v=>v.player===name)})).map(item=>({...item,count:item.voters.length})).sort((a,b)=>b.count-a.count||a.index-b.index);
+    const pendingParents=registeredParents.filter(([email])=>!votedEmails.has(email.toLowerCase())).sort((a,b)=>String(a[1].name||a[0]).localeCompare(String(b[1].name||b[0])));
+    const participation=registeredParents.length?Math.round(votingVotes.length/registeredParents.length*100):0;
+    html+='<div class="voting-admin">';
+    html+='<div class="voting-participation"><div class="voting-participation-head"><span>Votes received</span><span>'+votingVotes.length+'/'+registeredParents.length+'</span></div><div class="voting-participation-track"><div class="voting-participation-fill" style="width:'+participation+'%"></div></div><div class="voting-progress">'+pendingParents.length+' parent'+(pendingParents.length===1?'':'s')+' still to vote</div></div>';
+    html+='<div class="voting-admin-title" style="margin-top:16px">Player leaderboard</div><div class="voting-leaderboard voting-leaderboard-compact">'+rankedPlayers.map((item,index)=>{const voterNames=adminParentsLoaded?item.voters.map(v=>parents[String(v.voterEmail||'').trim().toLowerCase()]?.name||v.voterEmail||'Parent').sort((a,b)=>a.localeCompare(b)) : [];const leading=item.count>0&&item.count===rankedPlayers[0].count;return '<div class="voting-player-result voting-player-result-compact"><div class="voting-player-result-head"><span class="voting-player-result-name"><span class="voting-player-rank">'+(index+1)+'.</span>'+escapeHtml(item.name)+(leading?'<span class="voting-leader-tag">Leading</span>':'')+'</span><span class="voting-vote-count">'+item.count+'</span></div><div class="voting-voter-names">'+(voterNames.length?voterNames.map(escapeHtml).join(', '):(item.count&&!adminParentsLoaded?'Loading parent names…':'No votes yet'))+'</div></div>';}).join('')+'</div>';
+    html+='<details class="voting-admin-details"><summary><span>Still to vote · '+pendingParents.length+'</span><span class="voting-expand-note">Tap to view</span></summary><div class="voting-admin-details-body">'+(pendingParents.length?'<div class="voting-pending-list">'+pendingParents.map(([email,p])=>'<span class="voting-pending-name">'+escapeHtml(p.name||email)+'</span>').join('')+'</div>':'<div class="voting-note">Everyone registered has voted.</div>')+'</div></details>';
+    html+='<details class="voting-admin-details"><summary><span>Admin controls</span><span class="voting-expand-note">Tap to manage</span></summary><div class="voting-admin-details-body"><select class="fx-input" id="votingModeSelect"><option value="automatic" '+((setting.mode||'automatic')==='automatic'?'selected':'')+'>Automatic (kick-off to +2 hours)</option><option value="forceOpen" '+(setting.mode==='forceOpen'?'selected':'')+'>Force open</option><option value="forceClosed" '+(setting.mode==='forceClosed'?'selected':'')+'>Force closed</option></select><button class="btn btn-amber" id="saveVotingModeBtn">Apply voting setting</button></div></details>';
+    if(pp.length) html+='<div class="voting-note">Recorded PPOTM: '+escapeHtml(pp.join(', '))+' — voting is closed by the result.</div>';
+    html+='</div>';
+  }
+  html+='</div>';
+  panel.innerHTML=html;
+  document.getElementById('votingFixtureSelect')?.addEventListener('change',e=>loadVotingFixture(e.target.value));
+  panel.querySelectorAll('[data-vote-player]').forEach(btn=>btn.addEventListener('click',()=>submitPlayerVote(key,btn.dataset.votePlayer)));
+  document.getElementById('saveVotingModeBtn')?.addEventListener('click',()=>setVotingOverride(key,document.getElementById('votingModeSelect').value));
+  if(key!==votingLoadKey) loadVotingFixture(key);
+}
 function renderTabsBar(){
   const tabsEl = document.getElementById('tabsBar');
   const myChild = getMyChild();
@@ -3191,7 +3397,8 @@ function renderSheetSwitchBar(){
   const items = [
     {id:'match', label:'MATCHES'},
     {id:'training', label:'TRAINING'},
-    {id:'stats', label:'STATS'}
+    {id:'stats', label:'STATS'},
+    {id:'voting', label:'VOTING'}
   ];
   if(isAdmin) items.push({id:'admin', label:'ADMIN'});
   const activeId = showAdminSection ? 'admin' : activeSheet;
@@ -3204,7 +3411,7 @@ function renderSheetSwitchBar(){
 function updateChromeVisibility(){
   const show = !!currentUser;
   document.getElementById('sheetSwitchBar').style.display = show ? 'flex' : 'none';
-  document.getElementById('tabsBar').style.display = (show && !showAdminSection && activeSheet !== 'stats') ? 'flex' : 'none';
+  document.getElementById('tabsBar').style.display = (show && !showAdminSection && activeSheet !== 'stats' && activeSheet !== 'voting') ? 'flex' : 'none';
 }
 
 function updateUserBar(){
@@ -3256,6 +3463,13 @@ function renderTeamSettingsEditor(){
 }
 
 function render(){
+  // Never leave a non-admin account on an admin-only page, even if stale
+  // navigation state survives an authentication change.
+  if(showAdminSection && !isAdmin){
+    showAdminSection = false;
+    activeSheet = 'match';
+    activeTab = 'mark';
+  }
   updateChromeVisibility();
   updateUserBar();
   renderSheetSwitchBar();
@@ -3272,6 +3486,11 @@ function render(){
     renderStats();
     return;
   }
+  if(activeSheet === 'voting'){
+    document.getElementById('tabsBar').style.display='none';
+    renderVotingTab();
+    return;
+  }
   renderTabsBar();
   if(activeTab === 'mark') renderMarkTab();
   else renderSummaryTab();
@@ -3282,16 +3501,24 @@ function render(){
 render(); // instant paint (login screen or defaults) before Firebase responds
 
 let watchersStarted = false;
+let authSessionVersion = 0;
 onAuthStateChanged(auth, async (user) => {
-  currentUser = user ? { email: (user.email || '').trim().toLowerCase(), name: user.displayName || user.email } : null;
+  const authSession = ++authSessionVersion;
+  const previousUid = currentUser?.uid || null;
+  const nextUid = user?.uid || null;
+  if(previousUid !== nextUid){
+    // Each account starts from a safe, parent-facing destination. Do not carry
+    // an admin page or admin sub-tab into another account's session.
+    showAdminSection = false;
+    activeSheet = 'match';
+    activeTab = 'mark';
+    adminSubTab = 'squad';
+  }
+  currentUser = user ? { email: (user.email || '').trim().toLowerCase(), name: user.displayName || user.email, uid:user.uid } : null;
+  votingFixtureKey=''; votingOwnVote=''; votingVotes=[]; votingSettings={}; votingLoadKey='';
 
   if(!user){
-    parentRecordLoaded = false;
-    parentsLoaded = false;
-    parents = {};
-    isAdmin = false;
-    render();
-    return;
+    stopAdminWatchers(); parentRecordLoaded=false; parentsLoaded=false; parents={}; parentAccess={}; isAdmin=false; render(); return;
   }
 
   // Determine the signed-in user's own parent record BEFORE rendering the
@@ -3299,11 +3526,14 @@ onAuthStateChanged(auth, async (user) => {
   // iPhone session could render with an empty parents object and temporarily
   // conclude that the account was not linked to a child.
   await loadCurrentParent();
+  if(authSession!==authSessionVersion || !currentUser || currentUser.uid!==user.uid) return;
 
   // Access tracking is deliberately stored separately from the parent record.
   // Simply opening/refreshing the app can therefore never alter child linkage
   // or admin rights in parents/{email}.
   await recordParentAccess(currentUser.email);
+  if(authSession!==authSessionVersion || !currentUser || currentUser.uid!==user.uid) return;
+  if(isAdmin) startAdminWatchers(); else stopAdminWatchers();
 
   if(!watchersStarted){
     watchersStarted = true;
@@ -3316,12 +3546,7 @@ onAuthStateChanged(auth, async (user) => {
     watchFixtures();
     watchResults();
     watchTrainingInfo();
-    // Only admins need the full parents collection. Normal parents only load
-    // their own document above, reducing reads and avoiding unnecessary exposure.
-    if(isAdmin){
-      watchParents();
-      watchParentAccess();
-    }
+    // Admin-only parent listeners are managed for each signed-in admin session.
     watchExtraDates();
     watchCancelledDates();
   }
@@ -3333,7 +3558,7 @@ getRedirectResult(auth).catch((e) => {
   showLoginError(getFriendlyErrorMessage(e, 'signin'));
 });
 // Avoid rebuilding the match sheet while an admin is editing a fixture; that would discard unsaved form input.
-setInterval(()=>{if(currentUser&&activeTab==='mark'&&!showAdminSection&&!editingFixture&&!editingTrainingInfo)renderMarkTab();},30000);
+setInterval(()=>{if(!currentUser||showAdminSection)return;if(activeSheet==='voting'){renderVotingTab();return;}if(activeTab==='mark'&&!editingFixture&&!editingTrainingInfo)renderMarkTab();},30000);
 // Parse the tab-separated fixture table copied from FA Full-Time.
 // Only date and opponent are used; time and venue are intentionally ignored.
 function parseFAFixtureTable(raw){
