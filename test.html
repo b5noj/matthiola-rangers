@@ -1240,36 +1240,41 @@ function watchTrainingInfo(){
   }, (err) => { console.error('Training info sync error', err); showConnectionWarning(); });
 }
 
-function watchParents(){
-  onSnapshot(collection(db, 'parents'), (snap) => {
+let stopParentsWatcher = null;
+let stopParentAccessWatcher = null;
+let adminParentsLoaded = false;
+let adminParentsLoadError = false;
+
+function watchParents(expectedUid){
+  return onSnapshot(collection(db, 'parents'), (snap) => {
+    if(!currentUser || currentUser.uid!==expectedUid || !isAdmin) return;
     const next = {};
-    snap.forEach(docSnap => {
-      const email = docSnap.id.trim().toLowerCase();
-      next[email] = docSnap.data();
-    });
-    // Merge rather than replace, so the already-loaded signed-in parent
-    // record cannot disappear if a collection listener is delayed or restricted.
+    snap.forEach(docSnap => { const email=docSnap.id.trim().toLowerCase(); next[email]=docSnap.data(); });
     parents = { ...parents, ...next };
-    parentsLoaded = true;
+    parentsLoaded = true; adminParentsLoaded = true; adminParentsLoadError = false;
     computeIsAdmin();
-    // If this parent's record exists but has no name on file, backfill it from their Google profile.
-    if(currentUser && parents[currentUser.email] && !parents[currentUser.email].name && currentUser.name){
-      const p = parents[currentUser.email];
-      saveParent(currentUser.email, currentUser.name, p.child || '', !!p.isAdmin);
-    }
+    if(currentUser && parents[currentUser.email] && !parents[currentUser.email].name && currentUser.name){ const p=parents[currentUser.email]; saveParent(currentUser.email,currentUser.name,p.child||'',!!p.isAdmin); }
     render();
-  }, (err) => { console.error('Parents sync error', err); showConnectionWarning(); });
+  }, (err) => { if(!currentUser || currentUser.uid!==expectedUid) return; adminParentsLoadError=true; console.error('Parents sync error',err); showConnectionWarning(); render(); });
 }
-
-function watchParentAccess(){
-  onSnapshot(collection(db, 'parent_access'), (snap) => {
-    const next = {};
-    snap.forEach(docSnap => { next[docSnap.id] = docSnap.data(); });
-    parentAccess = next;
-    render();
-  }, (err) => { console.error('Parent access sync error', err); showConnectionWarning(); });
+function watchParentAccess(expectedUid){
+  return onSnapshot(collection(db, 'parent_access'), (snap) => {
+    if(!currentUser || currentUser.uid!==expectedUid || !isAdmin) return;
+    const next={}; snap.forEach(docSnap=>{next[docSnap.id]=docSnap.data();}); parentAccess=next; render();
+  }, (err)=>{if(!currentUser || currentUser.uid!==expectedUid)return;console.error('Parent access sync error',err);showConnectionWarning();});
 }
-
+function stopAdminWatchers(){
+  if(stopParentsWatcher){stopParentsWatcher();stopParentsWatcher=null;}
+  if(stopParentAccessWatcher){stopParentAccessWatcher();stopParentAccessWatcher=null;}
+  adminParentsLoaded=false; adminParentsLoadError=false; parentsLoaded=!!parentRecordLoaded; parentAccess={};
+}
+function startAdminWatchers(){
+  if(!currentUser || !isAdmin)return;
+  const uid=currentUser.uid;
+  if(stopParentsWatcher)stopParentsWatcher(); if(stopParentAccessWatcher)stopParentAccessWatcher();
+  adminParentsLoaded=false; adminParentsLoadError=false;
+  stopParentsWatcher=watchParents(uid); stopParentAccessWatcher=watchParentAccess(uid);
+}
 function watchExtraDates(){
   onSnapshot(collection(db, 'extra_dates'), (snap) => {
     const next = {match:{}, training:{}};
@@ -2506,6 +2511,12 @@ function renderAdminTab(){
       <button class="btn btn-ghost" id="addSeasonBtn" type="button" style="margin-top:8px;">+ Add season</button>
     </div>`;
   } else if(adminSubTab === 'parents'){
+    if(!adminParentsLoaded){
+      html += '<div class="loading" style="color:var(--ink-soft);">'+(adminParentsLoadError ? 'Unable to load parent links. Check your connection and try again.' : 'Loading parent links…')+'</div>';
+      panel.innerHTML=html;
+      panel.querySelectorAll('.admin-subtab').forEach(el=>el.addEventListener('click',()=>{adminSubTab=el.dataset.subtab;render();}));
+      return;
+    }
     const childParentMap = {};
     roster.forEach(child => { childParentMap[child] = []; });
     Object.keys(parents).forEach(email => {
@@ -3347,7 +3358,7 @@ function renderVotingTab(){
     const participation=registeredParents.length?Math.round(votingVotes.length/registeredParents.length*100):0;
     html+='<div class="voting-admin">';
     html+='<div class="voting-participation"><div class="voting-participation-head"><span>Votes received</span><span>'+votingVotes.length+'/'+registeredParents.length+'</span></div><div class="voting-participation-track"><div class="voting-participation-fill" style="width:'+participation+'%"></div></div><div class="voting-progress">'+pendingParents.length+' parent'+(pendingParents.length===1?'':'s')+' still to vote</div></div>';
-    html+='<div class="voting-admin-title" style="margin-top:16px">Player leaderboard</div><div class="voting-leaderboard voting-leaderboard-compact">'+rankedPlayers.map((item,index)=>{const voterNames=item.voters.map(v=>parents[String(v.voterEmail||'').trim().toLowerCase()]?.name||v.voterEmail||'Parent').sort((a,b)=>a.localeCompare(b));const leading=item.count>0&&item.count===rankedPlayers[0].count;return '<div class="voting-player-result voting-player-result-compact"><div class="voting-player-result-head"><span class="voting-player-result-name"><span class="voting-player-rank">'+(index+1)+'.</span>'+escapeHtml(item.name)+(leading?'<span class="voting-leader-tag">Leading</span>':'')+'</span><span class="voting-vote-count">'+item.count+'</span></div><div class="voting-voter-names">'+(voterNames.length?voterNames.map(escapeHtml).join(', '):'No votes yet')+'</div></div>';}).join('')+'</div>';
+    html+='<div class="voting-admin-title" style="margin-top:16px">Player leaderboard</div><div class="voting-leaderboard voting-leaderboard-compact">'+rankedPlayers.map((item,index)=>{const voterNames=adminParentsLoaded?item.voters.map(v=>parents[String(v.voterEmail||'').trim().toLowerCase()]?.name||v.voterEmail||'Parent').sort((a,b)=>a.localeCompare(b)) : [];const leading=item.count>0&&item.count===rankedPlayers[0].count;return '<div class="voting-player-result voting-player-result-compact"><div class="voting-player-result-head"><span class="voting-player-result-name"><span class="voting-player-rank">'+(index+1)+'.</span>'+escapeHtml(item.name)+(leading?'<span class="voting-leader-tag">Leading</span>':'')+'</span><span class="voting-vote-count">'+item.count+'</span></div><div class="voting-voter-names">'+(voterNames.length?voterNames.map(escapeHtml).join(', '):(item.count&&!adminParentsLoaded?'Loading parent names…':'No votes yet'))+'</div></div>';}).join('')+'</div>';
     html+='<details class="voting-admin-details"><summary><span>Still to vote · '+pendingParents.length+'</span><span class="voting-expand-note">Tap to view</span></summary><div class="voting-admin-details-body">'+(pendingParents.length?'<div class="voting-pending-list">'+pendingParents.map(([email,p])=>'<span class="voting-pending-name">'+escapeHtml(p.name||email)+'</span>').join('')+'</div>':'<div class="voting-note">Everyone registered has voted.</div>')+'</div></details>';
     html+='<details class="voting-admin-details"><summary><span>Admin controls</span><span class="voting-expand-note">Tap to manage</span></summary><div class="voting-admin-details-body"><select class="fx-input" id="votingModeSelect"><option value="automatic" '+((setting.mode||'automatic')==='automatic'?'selected':'')+'>Automatic (kick-off to +2 hours)</option><option value="forceOpen" '+(setting.mode==='forceOpen'?'selected':'')+'>Force open</option><option value="forceClosed" '+(setting.mode==='forceClosed'?'selected':'')+'>Force closed</option></select><button class="btn btn-amber" id="saveVotingModeBtn">Apply voting setting</button></div></details>';
     if(pp.length) html+='<div class="voting-note">Recorded PPOTM: '+escapeHtml(pp.join(', '))+' — voting is closed by the result.</div>';
@@ -3476,17 +3487,14 @@ function render(){
 render(); // instant paint (login screen or defaults) before Firebase responds
 
 let watchersStarted = false;
+let authSessionVersion = 0;
 onAuthStateChanged(auth, async (user) => {
+  const authSession = ++authSessionVersion;
   currentUser = user ? { email: (user.email || '').trim().toLowerCase(), name: user.displayName || user.email, uid:user.uid } : null;
   votingFixtureKey=''; votingOwnVote=''; votingVotes=[]; votingSettings={}; votingLoadKey='';
 
   if(!user){
-    parentRecordLoaded = false;
-    parentsLoaded = false;
-    parents = {};
-    isAdmin = false;
-    render();
-    return;
+    stopAdminWatchers(); parentRecordLoaded=false; parentsLoaded=false; parents={}; parentAccess={}; isAdmin=false; render(); return;
   }
 
   // Determine the signed-in user's own parent record BEFORE rendering the
@@ -3494,11 +3502,14 @@ onAuthStateChanged(auth, async (user) => {
   // iPhone session could render with an empty parents object and temporarily
   // conclude that the account was not linked to a child.
   await loadCurrentParent();
+  if(authSession!==authSessionVersion || !currentUser || currentUser.uid!==user.uid) return;
 
   // Access tracking is deliberately stored separately from the parent record.
   // Simply opening/refreshing the app can therefore never alter child linkage
   // or admin rights in parents/{email}.
   await recordParentAccess(currentUser.email);
+  if(authSession!==authSessionVersion || !currentUser || currentUser.uid!==user.uid) return;
+  if(isAdmin) startAdminWatchers(); else stopAdminWatchers();
 
   if(!watchersStarted){
     watchersStarted = true;
@@ -3511,12 +3522,7 @@ onAuthStateChanged(auth, async (user) => {
     watchFixtures();
     watchResults();
     watchTrainingInfo();
-    // Only admins need the full parents collection. Normal parents only load
-    // their own document above, reducing reads and avoiding unnecessary exposure.
-    if(isAdmin){
-      watchParents();
-      watchParentAccess();
-    }
+    // Admin-only parent listeners are managed for each signed-in admin session.
     watchExtraDates();
     watchCancelledDates();
   }
