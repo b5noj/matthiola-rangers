@@ -2083,7 +2083,16 @@ function mondayForDateInput(value){
 }
 function formatLongDateKey(key){
   const d = new Date(key + 'T00:00:00');
-  return d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
+  const day=d.getDate();
+  const weekday=d.toLocaleDateString('en-GB', {weekday:'long'});
+  const month=d.toLocaleDateString('en-GB', {month:'long'});
+  return `${weekday} ${day}${ordinalSuffix(day)} ${month}`;
+}
+function formatWeeklyHeaderDateKey(key){
+  const d=new Date(key+'T00:00:00');
+  const day=d.getDate();
+  const month=d.toLocaleDateString('en-GB',{month:'short'});
+  return `${day}${ordinalSuffix(day)} ${month}`;
 }
 function normaliseTime24(value){
   if(!value) return '';
@@ -2248,7 +2257,7 @@ function generateWeeklyCommsMessage(){
     return (regularDay && hasTraining) || !!(extraDates.training&&extraDates.training[k]) || isCancelled('training',k);
   });
 
-  const sections=[`📅 ${teamName.toUpperCase()} — WEEK COMMENCING ${formatLongDateKey(isoDate(monday))}`,''];
+  const sections=[`📅 ${teamName} - W/C ${formatWeeklyHeaderDateKey(isoDate(monday))}`,''];
   // Natural weekly flow: training first, then matches, with clear separators.
   sections.push('━━━━━━━━━━━━━━━━━━━━');
   if(trainingKeys.length) trainingKeys.forEach((k,i)=>{ if(i>0) sections.push('', '────────────'); sections.push(weeklyTrainingSection(k)); });
