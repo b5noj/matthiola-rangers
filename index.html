@@ -2083,7 +2083,16 @@ function mondayForDateInput(value){
 }
 function formatLongDateKey(key){
   const d = new Date(key + 'T00:00:00');
-  return d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
+  const day=d.getDate();
+  const weekday=d.toLocaleDateString('en-GB', {weekday:'long'});
+  const month=d.toLocaleDateString('en-GB', {month:'long'});
+  return `${weekday} ${day}${ordinalSuffix(day)} ${month}`;
+}
+function formatWeeklyHeaderDateKey(key){
+  const d=new Date(key+'T00:00:00');
+  const day=d.getDate();
+  const month=d.toLocaleDateString('en-GB',{month:'short'});
+  return `${day}${ordinalSuffix(day)} ${month}`;
 }
 function normaliseTime24(value){
   if(!value) return '';
@@ -2182,8 +2191,8 @@ function weeklyAvailabilitySummary(type, dateKey, slotId){
 function weeklyMatchSection(dateKey){
   const f = fixtures[dateKey] || {};
   const cancelled = isCancelled('match', dateKey);
-  if(cancelled) return [`*⚽ MATCH CANCELLED*`, formatLongDateKey(dateKey)].join('\n');
-  const lines = [`*⚽ MATCH*`, formatLongDateKey(dateKey)];
+  if(cancelled) return [`⚽ MATCH CANCELLED`, formatLongDateKey(dateKey)].join('\n');
+  const lines = [`⚽ MATCH`, formatLongDateKey(dateKey)];
   if(f.matchType) lines.push(`Type: ${f.matchType}`);
   if(f.opponent) lines.push(`🆚 ${f.opponent}`);
   if(f.koTime) lines.push(`🕐 ${f.koTime}`);
@@ -2196,7 +2205,7 @@ function weeklyMatchSection(dateKey){
   const slot = getRelevantMatchSlot(dateKey);
   if(slot){
     const summary = weeklyAvailabilitySummary('match', dateKey, slot.id);
-    lines.push('', `👥 *${summary.available}/${summary.total} AVAILABLE* ${summary.traffic}`);
+    lines.push('', `👥 ${summary.available}/${summary.total} AVAILABLE ${summary.traffic}`);
     lines.push(weeklyPlayerGrid('match', dateKey, slot.id));
   }
   return lines.join('\n');
@@ -2204,8 +2213,8 @@ function weeklyMatchSection(dateKey){
 function weeklyTrainingSection(dateKey){
   const t = trainingInfo[dateKey] || {};
   const cancelled = isCancelled('training', dateKey);
-  if(cancelled) return [`*🏃 TRAINING CANCELLED*`, formatLongDateKey(dateKey)].join('\n');
-  const lines = [`*🏃 TRAINING*`, formatLongDateKey(dateKey)];
+  if(cancelled) return [`🏃 TRAINING CANCELLED`, formatLongDateKey(dateKey)].join('\n');
+  const lines = [`🏃 TRAINING`, formatLongDateKey(dateKey)];
   if(t.time) lines.push(`🕐 ${t.time}`);
   if(t.location) lines.push(`📍 ${t.location}`);
   if(t.what3words){
@@ -2216,7 +2225,7 @@ function weeklyTrainingSection(dateKey){
   const slots = slotsForDate('training', dateKey);
   if(slots.length){
     const summary = weeklyAvailabilitySummary('training', dateKey, slots[0].id);
-    lines.push('', `👥 *${summary.available}/${summary.total} AVAILABLE* ${summary.traffic}`);
+    lines.push('', `👥 ${summary.available}/${summary.total} AVAILABLE ${summary.traffic}`);
     lines.push(weeklyPlayerGrid('training', dateKey, slots[0].id));
   }
   return lines.join('\n');
@@ -2248,14 +2257,14 @@ function generateWeeklyCommsMessage(){
     return (regularDay && hasTraining) || !!(extraDates.training&&extraDates.training[k]) || isCancelled('training',k);
   });
 
-  const sections=[`📅 ${teamName.toUpperCase()} — WEEK COMMENCING ${formatLongDateKey(isoDate(monday))}`,''];
+  const sections=[`📅 ${teamName} - W/C ${formatWeeklyHeaderDateKey(isoDate(monday))}`,''];
   // Natural weekly flow: training first, then matches, with clear separators.
   sections.push('━━━━━━━━━━━━━━━━━━━━');
   if(trainingKeys.length) trainingKeys.forEach((k,i)=>{ if(i>0) sections.push('', '────────────'); sections.push(weeklyTrainingSection(k)); });
-  else sections.push('*🏃 TRAINING*','', 'No training scheduled this week.');
+  else sections.push('🏃 TRAINING','', 'No training scheduled this week.');
   sections.push('', '━━━━━━━━━━━━━━━━━━━━');
   if(matchKeys.length) matchKeys.forEach((k,i)=>{ if(i>0) sections.push('', '────────────'); sections.push(weeklyMatchSection(k)); });
-  else sections.push('*⚽ MATCH*','', 'No match scheduled this week.');
+  else sections.push('⚽ MATCH','', 'No match scheduled this week.');
   return sections.join('\n');
 }
 function renderWeeklyCommsTab(){
