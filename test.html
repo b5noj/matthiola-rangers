@@ -2206,8 +2206,9 @@ function weeklyMatchSection(dateKey){
     Tournament: '🥇 TOURNAMENT MATCH 🥇'
   };
   const matchHeading = matchTypeHeadings[f.matchType] || '⚽️ MATCH ⚽️';
-  if(cancelled) return [`${matchHeading} (CANCELLED)`, dateTimeLine].join('\n');
-  const lines = [matchHeading, dateTimeLine];
+  const boldMatchHeading = `*${matchHeading}*`;
+  if(cancelled) return [`${boldMatchHeading} (CANCELLED)`, dateTimeLine].join('\n');
+  const lines = [boldMatchHeading, dateTimeLine];
   if(f.opponent) lines.push(`🆚 ${f.opponent}`);
   if(f.location) lines.push(`📍 ${f.location}`);
   if(f.what3words){
@@ -2227,8 +2228,8 @@ function weeklyTrainingSection(dateKey){
   const t = trainingInfo[dateKey] || {};
   const cancelled = isCancelled('training', dateKey);
   const dateTimeLine = `📅 ${formatWeeklyEventDateKey(dateKey)}${t.time ? `  🕒 ${t.time}` : ''}`;
-  if(cancelled) return [`🏃 TRAINING CANCELLED 🏃`, dateTimeLine].join('\n');
-  const lines = [`🏃 TRAINING 🏃`, dateTimeLine];
+  if(cancelled) return [`*🏃 TRAINING CANCELLED 🏃*`, dateTimeLine].join('\n');
+  const lines = [`*🏃 TRAINING 🏃*`, dateTimeLine];
   if(t.location) lines.push(`📍 ${t.location}`);
   if(t.what3words){
     const clean = String(t.what3words).replace(/^\/+/, '').trim();
@@ -2270,7 +2271,7 @@ function generateWeeklyCommsMessage(){
     return (regularDay && hasTraining) || !!(extraDates.training&&extraDates.training[k]) || isCancelled('training',k);
   });
 
-  const sections=[`🍊 ${teamName} - W/C ${formatWeeklyHeaderDateKey(isoDate(monday))} 🍊`];
+  const sections=[`*🍊 ${teamName} - W/C ${formatWeeklyHeaderDateKey(isoDate(monday))} 🍊*`];
   // Natural weekly flow: training first, then matches, with clear separators.
   sections.push('━━━━━━━━━━━━━━━━━━━━');
   if(trainingKeys.length) trainingKeys.forEach((k,i)=>{ if(i>0) sections.push('', '────────────'); sections.push(weeklyTrainingSection(k)); });
