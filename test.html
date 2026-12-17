@@ -2199,9 +2199,15 @@ function weeklyMatchSection(dateKey){
   const f = fixtures[dateKey] || {};
   const cancelled = isCancelled('match', dateKey);
   const dateTimeLine = `📅 ${formatWeeklyEventDateKey(dateKey)}${f.koTime ? `  🕒 ${f.koTime}` : ''}`;
-  if(cancelled) return [`⚽ MATCH CANCELLED`, dateTimeLine].join('\n');
-  const lines = [`⚽ MATCH`, dateTimeLine];
-  if(f.matchType) lines.push(`Type: ${f.matchType}`);
+  const matchTypeHeadings = {
+    League: '⚽️ LEAGUE MATCH ⚽️',
+    Cup: '🏆 CUP MATCH 🏆',
+    Friendly: '🤝 FRIENDLY MATCH 🤝',
+    Tournament: '🥇 TOURNAMENT MATCH 🥇'
+  };
+  const matchHeading = matchTypeHeadings[f.matchType] || '⚽️ MATCH ⚽️';
+  if(cancelled) return [`${matchHeading} (CANCELLED)`, dateTimeLine].join('\n');
+  const lines = [matchHeading, dateTimeLine];
   if(f.opponent) lines.push(`🆚 ${f.opponent}`);
   if(f.location) lines.push(`📍 ${f.location}`);
   if(f.what3words){
