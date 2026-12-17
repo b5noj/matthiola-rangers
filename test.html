@@ -2270,12 +2270,12 @@ function generateWeeklyCommsMessage(){
     return (regularDay && hasTraining) || !!(extraDates.training&&extraDates.training[k]) || isCancelled('training',k);
   });
 
-  const sections=[`🍊 ${teamName} - W/C ${formatWeeklyHeaderDateKey(isoDate(monday))} 🍊`,''];
+  const sections=[`🍊 ${teamName} - W/C ${formatWeeklyHeaderDateKey(isoDate(monday))} 🍊`];
   // Natural weekly flow: training first, then matches, with clear separators.
   sections.push('━━━━━━━━━━━━━━━━━━━━');
   if(trainingKeys.length) trainingKeys.forEach((k,i)=>{ if(i>0) sections.push('', '────────────'); sections.push(weeklyTrainingSection(k)); });
   else sections.push('🏃 TRAINING','', 'No training scheduled this week.');
-  sections.push('', '━━━━━━━━━━━━━━━━━━━━');
+  sections.push('━━━━━━━━━━━━━━━━━━━━');
   if(matchKeys.length) matchKeys.forEach((k,i)=>{ if(i>0) sections.push('', '────────────'); sections.push(weeklyMatchSection(k)); });
   else sections.push('⚽ MATCH','', 'No match scheduled this week.');
   return sections.join('\n');
