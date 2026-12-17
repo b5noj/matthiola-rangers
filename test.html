@@ -2227,8 +2227,8 @@ function weeklyTrainingSection(dateKey){
   const t = trainingInfo[dateKey] || {};
   const cancelled = isCancelled('training', dateKey);
   const dateTimeLine = `📅 ${formatWeeklyEventDateKey(dateKey)}${t.time ? `  🕒 ${t.time}` : ''}`;
-  if(cancelled) return [`🏃 TRAINING CANCELLED`, dateTimeLine].join('\n');
-  const lines = [`🏃 TRAINING`, dateTimeLine];
+  if(cancelled) return [`🏃 TRAINING CANCELLED 🏃`, dateTimeLine].join('\n');
+  const lines = [`🏃 TRAINING 🏃`, dateTimeLine];
   if(t.location) lines.push(`📍 ${t.location}`);
   if(t.what3words){
     const clean = String(t.what3words).replace(/^\/+/, '').trim();
