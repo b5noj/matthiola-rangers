@@ -442,6 +442,9 @@
   .squad-membership-chevron{grid-column:2;grid-row:1/3;align-self:center;justify-self:center;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--ok-soft);color:var(--brand);font-size:17px;font-weight:700;}
   .squad-membership-last-update{font-size:9px;line-height:1.35;color:var(--ink-soft);min-width:0;overflow-wrap:anywhere;}
   .squad-membership-toggle>.squad-membership-last-update{grid-column:1/-1;padding-right:20px;}
+  .squad-membership-tenure{grid-column:1/-1;min-width:0;padding-right:20px;font-size:9px;line-height:1.35;font-weight:750;overflow-wrap:anywhere;}
+  .squad-membership-tenure.active{color:var(--good);}
+  .squad-membership-tenure.inactive{color:var(--red);}
   .squad-membership-details{width:100%;max-width:100%;min-width:0;padding:10px;border-top:1px solid var(--line);overflow:hidden;}
   .squad-membership-edit-name{width:100%;min-width:0;margin-bottom:9px;}
   .squad-membership-edit-name label,.squad-membership-dates label{display:block;min-width:0;width:100%;font-size:10px;font-weight:700;color:var(--ink-soft);}
@@ -938,6 +941,11 @@ let seasons = [{name:'2026/27',start:'2026-08-01'}];
 let teamName = DEFAULT_TEAM_NAME;
 let playerStartDates = {}; // player -> first date they should be included in attendance
 let playerEndDates = {}; // player -> final date they are part of the squad (inclusive)
+let settingsLoadedFromServer = false;
+let serverDataReady = {
+  availability:false, fixtures:false, results:false, trainingInfo:false,
+  extraDates:false, cancelledDates:false
+};
 let availability = {match:{}, training:{}};
 let availabilityMeta = {match:{}, training:{}}; // type -> name -> {updatedAt, updatedBy}
 let fixtures = {};        // dateKey -> {opponent, koTime, location}
@@ -1175,7 +1183,7 @@ function computeIsAdmin(){
 }
 
 function getMyChild(){
-  if(!currentUser || !parentRecordLoaded) return null;
+  if(!currentUser || !parentRecordLoaded || !settingsLoadedFromServer) return null;
   const email = currentUser.email.trim().toLowerCase();
   const p = parents[email];
   return (p && p.child && roster.includes(p.child)) ? p.child : null;
@@ -1206,6 +1214,27 @@ async function loadCurrentParent(){
   }
 }
 
+function requiredServerDataReady(keys){
+  return keys.every(key=>key==='settings'?settingsLoadedFromServer:!!serverDataReady[key]);
+}
+function showDataLoading(message){
+  const panel=document.getElementById('panel');
+  if(panel) panel.innerHTML=`<div class="loading">${message}</div>`;
+}
+const PAGE_DATA_REQUIREMENTS = {
+  mark:['settings','availability','fixtures','extraDates','cancelledDates'],
+  summary:['settings','availability','fixtures','extraDates','cancelledDates'],
+  stats:['settings','availability','fixtures','results','trainingInfo','extraDates','cancelledDates']
+};
+function currentPageDataReady(pageKey){
+  const required=[...(PAGE_DATA_REQUIREMENTS[pageKey]||[])];
+  if(activeSheet==='training'&&(pageKey==='mark'||pageKey==='summary')) required.push('trainingInfo');
+  // Legacy players without an explicit join date use historical attendance/results
+  // to establish their eligibility start date.
+  if(roster.some(name=>!playerStartDates[name])) required.push('fixtures','results','trainingInfo');
+  return requiredServerDataReady([...new Set(required)]);
+}
+
 // ---- Firestore wiring ----
 
 async function ensureSettingsSeeded(){
@@ -1217,7 +1246,9 @@ async function ensureSettingsSeeded(){
 }
 
 function watchSettings(){
-  onSnapshot(doc(db, 'team_config', 'settings'), (snap) => {
+  onSnapshot(doc(db, 'team_config', 'settings'), {includeMetadataChanges:true}, (snap) => {
+    // Ignore the initial local cache for membership display. Wait for the
+    // server-confirmed settings snapshot so stale cached dates aren't shown.
     if(snap.exists()){
       const data = snap.data();
       teamName = data.teamName || DEFAULT_TEAM_NAME;
@@ -1247,6 +1278,7 @@ function watchSettings(){
       SHEETS.training.dayOfWeek=scheduleConfig.training.dayOfWeek;
       SHEETS.training.slots=scheduleConfig.training.slots.map(s=>({...s}));
     }
+    if(!snap.metadata.fromCache) settingsLoadedFromServer = true;
     if(roster.length && !selectedPlayer) selectedPlayer = roster[0];
     if(roster.length && !roster.includes(selectedPlayer)) selectedPlayer = roster[0];
     render();
@@ -1254,7 +1286,7 @@ function watchSettings(){
 }
 
 function watchAvailability(){
-  onSnapshot(collection(db, 'availability'), (snap) => {
+  onSnapshot(collection(db, 'availability'), {includeMetadataChanges:true}, (snap) => {
     const next = {match:{}, training:{}};
     const metaNext = {match:{}, training:{}};
     snap.forEach(docSnap => {
@@ -1270,15 +1302,17 @@ function watchAvailability(){
     });
     availability = next;
     availabilityMeta = metaNext;
+    if(!snap.metadata.fromCache) serverDataReady.availability=true;
     render();
   }, (err) => { console.error('Availability sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 function watchFixtures(){
-  onSnapshot(collection(db, 'fixtures'), (snap) => {
+  onSnapshot(collection(db, 'fixtures'), {includeMetadataChanges:true}, (snap) => {
     const next = {};
     snap.forEach(docSnap => { next[docSnap.id] = docSnap.data(); });
     fixtures = next;
+    if(!snap.metadata.fromCache) serverDataReady.fixtures=true;
     render();
   }, (err) => { console.error('Fixtures sync error', err); if(currentUser) showConnectionWarning(); });
 }
@@ -1288,22 +1322,24 @@ function showStatsSyncError(err, action='read'){
   if(currentUser) showConnectionWarning(getFriendlyErrorMessage(err, action==='write' ? 'save' : 'load'));
 }
 function watchResults(){
-  onSnapshot(collection(db, 'match_results'), (snap) => {
+  onSnapshot(collection(db, 'match_results'), {includeMetadataChanges:true}, (snap) => {
     const next = {};
     snap.forEach(docSnap => { next[docSnap.id] = docSnap.data(); });
     results = next;
+    if(!snap.metadata.fromCache) serverDataReady.results=true;
     render();
   }, (err) => { showStatsSyncError(err,'read'); });
 }
 
 function watchTrainingInfo(){
-  onSnapshot(collection(db, 'training_info'), (snap) => {
+  onSnapshot(collection(db, 'training_info'), {includeMetadataChanges:true}, (snap) => {
     const next = {};
     snap.forEach(docSnap => { next[docSnap.id] = docSnap.data(); });
     trainingInfo = next;
     const attendance = {};
     Object.entries(next).forEach(([key,data])=>{if(data.attendance?.completed)attendance[key]=data.attendance;});
     trainingAttendance = attendance;
+    if(!snap.metadata.fromCache) serverDataReady.trainingInfo=true;
     render();
   }, (err) => { console.error('Training info sync error', err); if(currentUser) showConnectionWarning(); });
 }
@@ -1312,58 +1348,65 @@ let stopParentsWatcher = null;
 let stopParentAccessWatcher = null;
 let adminParentsLoaded = false;
 let adminParentsLoadError = false;
+let adminParentAccessLoaded = false;
+let adminParentAccessLoadError = false;
 
 function watchParents(expectedUid){
-  return onSnapshot(collection(db, 'parents'), (snap) => {
-    if(!currentUser || currentUser.uid!==expectedUid || !isAdmin) return;
+  return onSnapshot(collection(db, 'parents'), {includeMetadataChanges:true}, (snap) => {
+    if(!currentUser || currentUser.uid!==expectedUid || !isAdmin || snap.metadata.fromCache) return;
     const next = {};
     snap.forEach(docSnap => { const email=docSnap.id.trim().toLowerCase(); next[email]=docSnap.data(); });
     parents = next;
-    parentsLoaded = true; adminParentsLoaded = true; adminParentsLoadError = false;
+    parentsLoaded = true;
+    if(!snap.metadata.fromCache){adminParentsLoaded=true;adminParentsLoadError=false;}
     computeIsAdmin();
     if(currentUser && parents[currentUser.email] && !parents[currentUser.email].name && currentUser.name){ const p=parents[currentUser.email]; saveParent(currentUser.email,currentUser.name,p.child||'',!!p.isAdmin); }
     render();
   }, (err) => { if(!currentUser || currentUser.uid!==expectedUid) return; adminParentsLoadError=true; console.error('Parents sync error',err); showConnectionWarning(); render(); });
 }
 function watchParentAccess(expectedUid){
-  return onSnapshot(collection(db, 'parent_access'), (snap) => {
-    if(!currentUser || currentUser.uid!==expectedUid || !isAdmin) return;
-    const next={}; snap.forEach(docSnap=>{next[docSnap.id]=docSnap.data();}); parentAccess=next; render();
-  }, (err)=>{if(!currentUser || currentUser.uid!==expectedUid)return;console.error('Parent access sync error',err);showConnectionWarning();});
+  return onSnapshot(collection(db, 'parent_access'), {includeMetadataChanges:true}, (snap) => {
+    if(!currentUser || currentUser.uid!==expectedUid || !isAdmin || snap.metadata.fromCache) return;
+    const next={}; snap.forEach(docSnap=>{next[docSnap.id]=docSnap.data();}); parentAccess=next;
+    if(!snap.metadata.fromCache){adminParentAccessLoaded=true;adminParentAccessLoadError=false;}
+    render();
+  }, (err)=>{if(!currentUser || currentUser.uid!==expectedUid)return;adminParentAccessLoadError=true;console.error('Parent access sync error',err);showConnectionWarning();render();});
 }
 function stopAdminWatchers(){
   if(stopParentsWatcher){stopParentsWatcher();stopParentsWatcher=null;}
   if(stopParentAccessWatcher){stopParentAccessWatcher();stopParentAccessWatcher=null;}
-  adminParentsLoaded=false; adminParentsLoadError=false; parentsLoaded=!!parentRecordLoaded; parentAccess={};
+  adminParentsLoaded=false; adminParentsLoadError=false; adminParentAccessLoaded=false; adminParentAccessLoadError=false; parentsLoaded=!!parentRecordLoaded; parentAccess={};
   parents=(currentUser && parentRecordLoaded && parents[currentUser.email])?{[currentUser.email]:parents[currentUser.email]}:{};
 }
 function startAdminWatchers(){
   if(!currentUser || !isAdmin)return;
   const uid=currentUser.uid;
   if(stopParentsWatcher)stopParentsWatcher(); if(stopParentAccessWatcher)stopParentAccessWatcher();
-  adminParentsLoaded=false; adminParentsLoadError=false;
+  adminParentsLoaded=false; adminParentsLoadError=false; adminParentAccessLoaded=false; adminParentAccessLoadError=false;
   stopParentsWatcher=watchParents(uid); stopParentAccessWatcher=watchParentAccess(uid);
 }
 function watchExtraDates(){
-  onSnapshot(collection(db, 'extra_dates'), (snap) => {
+  onSnapshot(collection(db, 'extra_dates'), {includeMetadataChanges:true}, (snap) => {
     const next = {match:{}, training:{}};
     snap.forEach(docSnap => {
       const data = docSnap.data();
       if(next[data.type]) next[data.type][data.date] = data;
     });
     extraDates = next;
+    if(!snap.metadata.fromCache) serverDataReady.extraDates=true;
     render();
   }, (err) => { console.error('Extra dates sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 function watchCancelledDates(){
-  onSnapshot(collection(db, 'cancelled_dates'), (snap) => {
+  onSnapshot(collection(db, 'cancelled_dates'), {includeMetadataChanges:true}, (snap) => {
     const next = {match:{}, training:{}};
     snap.forEach(docSnap => {
       const data = docSnap.data();
       if(next[data.type]) next[data.type][data.date] = true;
     });
     cancelledDates = next;
+    if(!snap.metadata.fromCache) serverDataReady.cancelledDates=true;
     render();
   }, (err) => { console.error('Cancelled dates sync error', err); if(currentUser) showConnectionWarning(); });
 }
@@ -2534,7 +2577,33 @@ function formatAdminDateDisplay(value){
   if(!value) return 'Select date';
   const parts=String(value).split('-');
   if(parts.length!==3) return value;
-  return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  const day=Number(parts[2]),month=Number(parts[1])-1,year=Number(parts[0]);
+  const date=new Date(year,month,day);
+  if(Number.isNaN(date.getTime())) return value;
+  return `${day}${ordinalSuffix(day)} ${date.toLocaleDateString('en-GB',{month:'short'})} ${String(year).slice(-2)}`;
+}
+function membershipElapsed(startKey,endDate=new Date()){
+  if(!startKey) return '';
+  const p=String(startKey).split('-').map(Number);
+  if(p.length!==3||p.some(n=>!Number.isFinite(n))) return '';
+  const start=new Date(p[0],p[1]-1,p[2]);
+  const end=new Date(endDate.getFullYear(),endDate.getMonth(),endDate.getDate());
+  if(start>end) return 'starts in the future';
+  const addMonthsClamped=(date,count)=>{
+    const first=new Date(date.getFullYear(),date.getMonth()+count,1);
+    const lastDay=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+    return new Date(first.getFullYear(),first.getMonth(),Math.min(date.getDate(),lastDay));
+  };
+  let years=end.getFullYear()-start.getFullYear();
+  if(addMonthsClamped(start,years*12)>end) years--;
+  let cursor=addMonthsClamped(start,years*12);
+  let months=(end.getFullYear()-cursor.getFullYear())*12+end.getMonth()-cursor.getMonth();
+  if(addMonthsClamped(cursor,months)>end) months--;
+  cursor=addMonthsClamped(cursor,months);
+  const days=Math.round((end-cursor)/86400000);
+  if(years) return months?`${years}y ${months}m`:`${years}y`;
+  if(months) return days?`${months}m ${days}d`:`${months}m`;
+  return `${days}d`;
 }
 
 function parentEditorMarkup(){
@@ -2570,7 +2639,35 @@ function renderAdminTab(){
      <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
   </div>`;
 
-  if(adminSubTab === 'squad'){
+  const adminRequirements = {
+    squad:['settings','availability','parents'],
+    settings:['settings'],
+    parents:['parents','parentAccess'],
+    extra:['settings','extraDates'],
+    fixtureImport:['settings','fixtures'],
+    weekly:['settings','availability','fixtures','trainingInfo','extraDates','cancelledDates'],
+    bulkTraining:['settings'],
+    attendance:['settings','trainingInfo','extraDates','cancelledDates']
+  };
+  const required=[...(adminRequirements[adminSubTab]||['settings'])];
+  if(adminSubTab==='squad' && roster.some(name=>!playerStartDates[name])) required.push('fixtures','results','trainingInfo','cancelledDates');
+  const adminReady=required.every(key=>{
+    if(key==='settings') return settingsLoadedFromServer;
+    if(key==='parents') return adminParentsLoaded;
+    if(key==='parentAccess') return adminParentAccessLoaded;
+    return !!serverDataReady[key];
+  });
+  if(!adminReady){
+    const failed=(adminSubTab==='parents'&&(adminParentsLoadError||adminParentAccessLoadError));
+    html += `<div class="loading">${failed?'Unable to load the latest information. Check your connection and refresh.':'Loading the latest information…'}</div>`;
+    panel.innerHTML=html;
+    panel.querySelectorAll('.admin-subtab').forEach(el=>el.addEventListener('click',()=>{adminSubTab=el.dataset.subtab;render();}));
+    return;
+  }
+
+  if(adminSubTab === 'squad' && !settingsLoadedFromServer){
+    html += `<div class="loading">Loading the latest squad membership dates…</div>`;
+  } else if(adminSubTab === 'squad'){
     html += `<div class="hint">Add and rename players, and manage when each player belongs to the squad. Membership dates control eligibility for each event; historical records are retained.</div>`;
     const todayKey=isoDate(new Date());
     const activeSquadFilter=squadFilter||'active';
@@ -2600,10 +2697,16 @@ function renderAdminTab(){
       const updatedByName=updatedByEmail?(parents[updatedByEmail]?.name||updatedByEmail):'';
       const lastUpdateText=latest?`${timeAgo(latest.updatedAt)}${updatedByName?` · ${escapeHtml(updatedByName)}`:''}`:'No update yet';
       const membershipText=left?`Joined ${formatAdminDateDisplay(joined)} · Left ${formatAdminDateDisplay(left)}`:`Joined ${formatAdminDateDisplay(joined)} · No leaving date`;
+      const inactiveSince=left?new Date(...left.split('-').map((v,i)=>i===1?Number(v)-1:Number(v))):null;
+      if(inactiveSince) inactiveSince.setDate(inactiveSince.getDate()+1);
+      const tenureStart=active?joined:(inactiveSince?isoDate(inactiveSince):'');
+      const tenureDate=active?joined:(inactiveSince?isoDate(inactiveSince):'');
+      const tenureText=tenureDate?`${formatAdminDateDisplay(tenureDate)} · ${membershipElapsed(tenureStart)}`:'Membership date not set';
       html += `<div class="squad-membership-card ${expanded?'expanded':''}">
         <button type="button" class="squad-membership-toggle" data-expand-player="${escapeAttr(name)}" aria-expanded="${expanded?'true':'false'}">
           <span class="squad-membership-player">${escapeHtml(name)}</span>
           <span class="squad-membership-status ${active?'active':'inactive'}"><span class="squad-status-dot"></span>${statusLabel}</span>
+          <span class="squad-membership-tenure ${active?'active':'inactive'}">${tenureText}</span>
           <span class="squad-membership-last-update">${lastUpdateText}</span>
           <span class="squad-membership-chevron">${expanded?'−':'+'}</span>
         </button>`;
@@ -2693,8 +2796,9 @@ function renderAdminTab(){
       <button class="btn btn-ghost" id="addSeasonBtn" type="button" style="margin-top:8px;">+ Add season</button>
     </div>`;
   } else if(adminSubTab === 'parents'){
-    if(!adminParentsLoaded){
-      html += '<div class="loading" style="color:var(--ink-soft);">'+(adminParentsLoadError ? 'Unable to load parent links. Check your connection and try again.' : 'Loading parent links…')+'</div>';
+    if(!adminParentsLoaded || !adminParentAccessLoaded){
+      const loadFailed=adminParentsLoadError||adminParentAccessLoadError;
+      html += '<div class="loading" style="color:var(--ink-soft);">'+(loadFailed ? 'Unable to load the latest parent information. Check your connection and refresh.' : 'Loading the latest parent information…')+'</div>';
       panel.innerHTML=html;
       panel.querySelectorAll('.admin-subtab').forEach(el=>el.addEventListener('click',()=>{adminSubTab=el.dataset.subtab;render();}));
       return;
@@ -3604,7 +3708,7 @@ function renderVotingTab(){
 function renderTabsBar(){
   const tabsEl = document.getElementById('tabsBar');
   const myChild = getMyChild();
-  const markLabel = !parentsLoaded ? 'Loading…' : (myChild || 'My availability');
+  const markLabel = (!parentsLoaded || !settingsLoadedFromServer) ? 'Loading…' : (myChild || 'My availability');
   const tabsList = [
     {id:'mark', label: markLabel},
     {id:'summary', label:'Squad view'}
@@ -3706,6 +3810,7 @@ function render(){
   }
   if(activeSheet === 'stats'){
     document.getElementById('tabsBar').style.display='none';
+    if(!currentPageDataReady('stats')){showDataLoading('Loading the latest stats and attendance data…');return;}
     renderStats();
     return;
   }
@@ -3715,6 +3820,8 @@ function render(){
     return;
   }
   renderTabsBar();
+  const pageKey=activeTab==='mark'?'mark':'summary';
+  if(!currentPageDataReady(pageKey)){showDataLoading(activeTab==='mark'?'Loading the latest availability and session information…':'Loading the latest squad availability…');return;}
   if(activeTab === 'mark') renderMarkTab();
   else renderSummaryTab();
 
