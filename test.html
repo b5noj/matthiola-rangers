@@ -1998,18 +1998,10 @@ function renderMarkTab(){
   }
 
   const childEventLabel = activeSheet === 'match' ? 'match' : 'training session';
-  const childInstruction = activeSheet === 'match'
-    ? 'Choose the time slot or slots your child can attend. Tap a slot to switch it between available and unavailable. If they cannot attend any part of the match, use the bulk button to mark every slot out.'
-    : 'Let us know whether your child can attend training. Tap the session slot to switch between available and unavailable. If they cannot attend any of the session, use the button to mark all slots out.';
   html += `<div class="child-availability-instructions">
-    <strong>Update ${escapeHtml(myChild)}’s ${childEventLabel} availability</strong>
-    ${childInstruction}
-    <div class="availability-legend">
-      <span><i class="legend-in"></i> Available</span>
-      <span><i class="legend-out"></i> Can’t make it</span>
-      <span><i class="legend-bulk"></i> Mark out all slots</span>
-    </div>
-    <div style="margin-top:6px;">You can change your answers at any time before availability closes for that session. A reason for being unavailable is optional.</div>
+    <strong>${escapeHtml(myChild)}’s ${childEventLabel} availability</strong>
+    All slots start as <b style="color:var(--good);">Available</b>. Tap a slot to mark it <b style="color:var(--red);">Unavailable</b>. If there are multiple slots and your child can’t attend any, use <b style="color:#76520A;">Mark out all slots</b>.
+    <div style="margin-top:4px;">You can change your answers until availability closes. Reasons are optional.</div>
   </div>`;
 
   {
