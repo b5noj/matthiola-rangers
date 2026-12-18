@@ -322,11 +322,11 @@
     border:1.5px solid transparent; cursor:pointer; transition:transform .08s ease;
   }
   .slot-summary:active{ transform:scale(0.97); }
-  .slot-summary-head{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:20px;margin-bottom:3px;padding:0 3px;}
-  .slot-summary .slot-time{font-size:9px;color:var(--ink-soft);font-weight:700;text-transform:uppercase;letter-spacing:0;margin:0;min-width:0;text-align:left;overflow-wrap:anywhere;}
   .slot-summary .squad-membership-chevron{
-    position:static;flex:0 0 18px;width:18px;height:18px;font-size:14px;
-    grid-column:auto;grid-row:auto;align-self:auto;justify-self:auto;
+    position:absolute;top:50%;right:5px;transform:translateY(-50%);
+    grid-column:2;grid-row:1/3;align-self:center;justify-self:center;
+    width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    background:var(--ok-soft);color:var(--brand);font-size:17px;font-weight:700;
   }
   .slot-summary[aria-expanded="true"] .squad-membership-chevron{background:var(--brand);color:#fff;}
   .slot-summary.warn{background:var(--red-soft); border-color:var(--red);}
@@ -2145,11 +2145,9 @@ function renderSummaryTab(){
       const slotKey = `${key}__${s.id}`;
       const isExpanded = expandedSlot === slotKey;
       slotsHtml += `<div class="slot-summary ${warn?'warn':(good?'good':'')}" data-slotkey="${slotKey}" role="button" tabindex="0" aria-expanded="${isExpanded?'true':'false'}" aria-label="${escapeAttr(s.label)}: ${available} available. ${isExpanded?'Collapse':'Expand'} details">
-        <div class="slot-summary-head">
-          ${s.label !== 'Session' ? `<div class="slot-time">${s.label}</div>` : '<span></span>'}
-          <span class="squad-membership-chevron" aria-hidden="true">${isExpanded?'−':'+'}</span>
-        </div>
+        ${s.label !== 'Session' ? `<div class="slot-time">${s.label}</div>` : ''}
         <div class="count-row"><span class="count">${available}</span><span class="avail-suffix">available</span></div>
+        <span class="squad-membership-chevron" aria-hidden="true">${isExpanded?'−':'+'}</span>
       </div>`;
       if(isExpanded){
         const chip = (name, cls) => {
