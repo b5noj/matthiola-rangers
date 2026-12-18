@@ -415,14 +415,13 @@
   .squad-membership-details{width:100%;max-width:100%;min-width:0;padding:10px;border-top:1px solid var(--line);overflow:hidden;}
   .squad-membership-edit-name{width:100%;min-width:0;margin-bottom:9px;}
   .squad-membership-edit-name label,.squad-membership-dates label{display:block;min-width:0;width:100%;font-size:10px;font-weight:700;color:var(--ink-soft);}
-  .squad-membership-edit-name input,.squad-membership-dates input{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:4px 0 0;padding:8px 6px;font-size:12px;}
-  .squad-membership-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;min-width:0;}
+   .squad-membership-edit-name input,.squad-membership-dates input{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:4px 0 0;padding:8px 6px;font-size:12px;appearance:none;-webkit-appearance:none;}
+   .squad-membership-dates{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;width:100%;min-width:0;}
   .squad-membership-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:11px;}
   .squad-membership-actions>div{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;}
   .squad-membership-save{padding:6px 10px;font-size:10px;}
   .squad-empty{grid-column:1/-1;}
   @media(min-width:620px){.squad-membership-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));}}
-  @media(max-width:360px){.squad-membership-dates{grid-template-columns:1fr;}}
   .admin-remove{ padding:5px 12px; font-size:11.5px; flex-shrink:0; }
   .admin-form{
     background:#fff; border:1.5px solid var(--border); border-radius:10px; padding:14px;
@@ -941,6 +940,7 @@ let adminFormOriginalEmail = null; // set when editing an existing parent, null 
 let editingPlayerName = null;
 let squadExpandedPlayers = new Set();
 let squadFilter = 'active';
+let addingSquadPlayer = false;
 let extraDates = {match:{}, training:{}}; // type -> dateKey -> {slots:[...]}
 let cancelledDates = {match:{}, training:{}}; // type -> dateKey -> true
 let adminExtraType = 'match';
@@ -1448,8 +1448,8 @@ async function recordParentAccess(email){
   }
 }
 async function removeParent(email){
-  try{ await deleteDoc(doc(db, 'parents', email)); }
-  catch(e){ console.error('Failed to remove parent', e); showConnectionWarning(); }
+  try{ await deleteDoc(doc(db, 'parents', email)); delete parents[email]; return true; }
+  catch(e){ console.error('Failed to remove parent', e); showConnectionWarning('Could not remove this parent. Please try again.'); return false; }
 }
 async function saveExtraDate(type, dateKey, slots){
   try{ await setDoc(doc(db, 'extra_dates', `${type}__${dateKey}`), { type, date: dateKey, season:getSeasonForDate(dateKey), slots: slots || [] }); }
@@ -2525,7 +2525,9 @@ function renderAdminTab(){
       const statusLabel=active?'Active':'Inactive';
       const matchMeta=availabilityMeta.match[name], trainingMeta=availabilityMeta.training[name];
       const latest=[matchMeta,trainingMeta].filter(m=>m&&m.updatedAt).sort((a,b)=>b.updatedAt-a.updatedAt)[0];
-      const lastUpdateText=latest?`Last availability update: ${timeAgo(latest.updatedAt)}${latest.updatedBy?` · ${escapeHtml(latest.updatedBy)}`:''}`:'No availability update yet';
+      const updatedByEmail=String(latest?.updatedBy||'').trim().toLowerCase();
+      const updatedByName=updatedByEmail?(parents[updatedByEmail]?.name||updatedByEmail):'';
+      const lastUpdateText=latest?`Last availability update: ${timeAgo(latest.updatedAt)}${updatedByName?` · ${escapeHtml(updatedByName)}`:''}`:'No availability update yet';
       const membershipText=left?`Joined ${formatAdminDateDisplay(joined)} · Left ${formatAdminDateDisplay(left)}`:`Joined ${formatAdminDateDisplay(joined)} · No leaving date`;
       html += `<div class="squad-membership-card ${expanded?'expanded':''}">
         <button type="button" class="squad-membership-toggle" data-expand-player="${escapeAttr(name)}" aria-expanded="${expanded?'true':'false'}">
@@ -2556,10 +2558,20 @@ function renderAdminTab(){
     });
     if(!visibleSquad.length) html += `<div class="hint squad-empty">No ${activeSquadFilter==='inactive'?'inactive':'active'} players to show.</div>`;
     html += `</div>`;
-    html += `<div class="add-player-row">
-      <input id="newPlayerInput" placeholder="Add a player to the squad…" maxlength="40"/>
-      <button class="btn btn-amber" id="addPlayerBtn">Add</button>
-    </div>`;
+    if(addingSquadPlayer){
+      html += `<div class="squad-membership-card expanded squad-new-player">
+        <div class="squad-membership-details">
+          <div class="squad-membership-edit-name"><label>Player name<input type="text" class="fx-input" id="newSquadPlayerName" maxlength="40" placeholder="Player name"/></label></div>
+          <div class="squad-membership-dates">
+            <label>Date joined<input type="date" class="fx-input" id="newSquadPlayerJoined" value="${isoDate(new Date())}"/></label>
+            <label>Date left<input type="date" class="fx-input" id="newSquadPlayerLeft" value=""/></label>
+          </div>
+          <div class="squad-membership-actions"><span></span><div><button class="btn btn-ghost admin-remove" type="button" id="cancelAddSquadPlayer">Cancel</button><button class="btn btn-amber squad-membership-save" type="button" id="saveNewSquadPlayer">Save player</button></div></div>
+        </div>
+      </div>`;
+    }else{
+      html += `<div class="add-player-row"><button class="btn btn-amber" id="addPlayerBtn" type="button">+ Add player</button></div>`;
+    }
 
   } else if(adminSubTab === 'settings'){
     html += `<div class="hint">Team-wide settings used by the squad, availability summaries, Weekly Comms and new schedule dates.</div>`;
@@ -2785,9 +2797,22 @@ ${renderTimePicker('extraKoTime',adminExtraKoTime,'Extra fixture kick-off time')
 
   // Squad
   const addBtn = document.getElementById('addPlayerBtn');
-  if(addBtn) addBtn.addEventListener('click', addPlayer);
-  const newInput = document.getElementById('newPlayerInput');
-  if(newInput) newInput.addEventListener('keydown', e => { if(e.key==='Enter') addPlayer(); });
+  if(addBtn) addBtn.addEventListener('click',()=>{addingSquadPlayer=true;render();document.getElementById('newSquadPlayerName')?.focus();});
+  document.getElementById('cancelAddSquadPlayer')?.addEventListener('click',()=>{addingSquadPlayer=false;render();});
+  document.getElementById('saveNewSquadPlayer')?.addEventListener('click',async()=>{
+    const name=document.getElementById('newSquadPlayerName')?.value.trim()||'';
+    const joined=document.getElementById('newSquadPlayerJoined')?.value||'';
+    const left=document.getElementById('newSquadPlayerLeft')?.value||'';
+    if(!name){showConnectionWarning('Please enter a player name.');return;}
+    if(roster.includes(name)){showConnectionWarning('A player with that name is already in the squad.');return;}
+    if(!joined){showConnectionWarning('Please enter a date joined.');return;}
+    if(left&&left<joined){showConnectionWarning('Date left cannot be earlier than date joined.');return;}
+    const save=document.getElementById('saveNewSquadPlayer');if(save)save.disabled=true;
+    roster.push(name);playerStartDates[name]=joined;if(left)playerEndDates[name]=left;else delete playerEndDates[name];
+    availability.match[name]={};availability.training[name]={};
+    try{await saveSettings();addingSquadPlayer=false;squadFilter='all';squadExpandedPlayers.clear();showConnectionSuccess('Player added to the squad.');render();}
+    catch(e){roster=roster.filter(n=>n!==name);delete playerStartDates[name];delete playerEndDates[name];showConnectionWarning('The player could not be saved. Please try again.');render();}
+  });
   document.getElementById('squadFilterSelect')?.addEventListener('change',e=>{
     squadFilter=e.target.value;
     squadExpandedPlayers.clear();
@@ -2902,7 +2927,12 @@ ${renderTimePicker('extraKoTime',adminExtraKoTime,'Extra fixture kick-off time')
     });
   });
   panel.querySelectorAll('[data-removeparent]').forEach(el => {
-    el.addEventListener('click', async () => { await removeParent(el.dataset.removeparent); render(); });
+    el.addEventListener('click', async () => {
+      const email=el.dataset.removeparent;
+      el.disabled=true;
+      const removed=await removeParent(email);
+      if(removed) render(); else el.disabled=false;
+    });
   });
 
   document.getElementById('extraDateInput')?.addEventListener('change',e=>{
