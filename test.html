@@ -402,6 +402,20 @@
   .squad-filter-row select{width:auto;min-width:132px;margin:0;padding:7px 28px 7px 9px;font-size:12px;}
   .squad-membership-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:16px;}
   .squad-membership-card{min-width:0;background:#fff;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;}
+  .parent-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0;}
+  .parent-admin-card{min-width:0;background:#fff;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;}
+  .parent-admin-card.expanded{grid-column:1/-1;border-color:var(--brand-light);box-shadow:0 2px 8px rgba(58,23,7,.07);}
+  .parent-admin-toggle{position:relative;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:5px 6px;padding:10px;background:transparent;border:0;text-align:left;cursor:pointer;color:var(--ink);font-family:inherit;}
+  .parent-admin-name{font-size:13px;font-weight:800;overflow-wrap:anywhere;}
+  .parent-admin-role{justify-self:start;padding:2px 7px;border-radius:20px;background:var(--ok-soft);color:var(--ink-soft);font-size:9px;font-weight:800;}
+  .parent-admin-role.admin{background:var(--brand-light);color:var(--brand);}
+  .parent-admin-email,.parent-admin-meta{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;font-size:10px;line-height:1.35;color:var(--ink-soft);}
+  .parent-admin-toggle .squad-membership-chevron{grid-column:2;grid-row:1/3;}
+  .parent-admin-details{padding:12px;border-top:1px solid var(--line);min-width:0;}
+  .parent-admin-details .squad-membership-edit-name{margin-bottom:10px;}
+  .parent-admin-details .squad-membership-edit-name input{height:42px;min-height:42px;}
+  .parent-admin-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .parent-admin-actions>div{display:flex;gap:7px;}
   .squad-membership-card.expanded{grid-column:1/-1;border-color:var(--brand-light);box-shadow:0 2px 8px rgba(58,23,7,.07);}
   .squad-membership-toggle{position:relative;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:5px 6px;padding:10px;background:transparent;border:0;text-align:left;cursor:pointer;color:var(--ink);font-family:inherit;}
   .squad-membership-player{font-size:13px;font-weight:800;overflow-wrap:anywhere;align-self:center;}
@@ -937,6 +951,8 @@ let adminFormName = '';
 let adminFormChild = '';
 let adminFormIsAdmin = false;
 let adminFormOriginalEmail = null; // set when editing an existing parent, null when adding new
+let parentExpandedEmails = new Set();
+let addingParent = false;
 let editingPlayerName = null;
 let squadExpandedPlayers = new Set();
 let squadFilter = 'active';
@@ -2485,6 +2501,25 @@ function formatAdminDateDisplay(value){
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
+function parentEditorMarkup(){
+  const currentRoster=rosterForDate(isoDate(new Date()));
+  return `<div class="parent-admin-details">
+    <div class="squad-membership-edit-name"><label>Parent name<input type="text" class="fx-input" id="parentNameInput" placeholder="Parent's name" value="${escapeAttr(adminFormName)}"/></label></div>
+    <div class="squad-membership-edit-name"><label>Login email<input type="email" class="fx-input" id="parentEmailInput" placeholder="Parent's login email" value="${escapeAttr(adminFormEmail)}"/></label></div>
+    <div class="admin-label-sm">Linked child</div>
+    <div class="admin-child-picker">
+      <button type="button" class="reason-chip child-chip ${adminFormChild===''?'selected':''}" data-child="">No child</button>
+      ${currentRoster.map(name=>`<button type="button" class="reason-chip child-chip ${adminFormChild===name?'selected':''}" data-child="${escapeAttr(name)}">${escapeHtml(name)}</button>`).join('')}
+    </div>
+    <div class="admin-label-sm">Access</div>
+    <div class="admin-child-picker" style="margin-bottom:12px;"><button type="button" id="parentIsAdminToggle" class="reason-chip ${adminFormIsAdmin?'selected':''}">${adminFormIsAdmin?'✓ Admin rights':'Give admin rights'}</button></div>
+    <div class="parent-admin-actions">
+      ${adminFormOriginalEmail?`<button class="btn btn-ghost admin-remove" type="button" data-removeparent="${escapeAttr(adminFormOriginalEmail)}">Remove parent</button>`:'<span></span>'}
+      <div><button class="btn btn-ghost" type="button" id="cancelParentEditBtn">Cancel</button><button class="btn btn-amber" type="button" id="saveParentBtn">${adminFormOriginalEmail?'Save changes':'Save parent'}</button></div>
+    </div>
+  </div>`;
+}
+
 function renderAdminTab(){
   const panel = document.getElementById('panel');
   let html = `<div class="section-label">Admin</div>`;
@@ -2656,39 +2691,24 @@ function renderAdminTab(){
         </div>`;
       }).join('')}
     </div>`;
-    html += `<div class="admin-list">`;
-    Object.keys(parents).forEach(email => {
-      const p = parents[email];
-      html += `<div class="admin-list-row">
-        <span><b>${p.name ? escapeHtml(p.name) : '<i>(name not set)</i>'}</b> — ${escapeHtml(email)}<br>
-        Child: ${p.child ? escapeHtml(p.child) : '<i>none</i>'} &middot; Admin: ${p.isAdmin ? 'Yes' : 'No'}<br>
-        <span style="font-size:11px; color:var(--ink-soft);">Last seen: ${timeAgo((parentAccess[email] && parentAccess[email].lastSeen) || p.lastSeen)}</span></span>
-        <div style="display:flex; gap:6px; flex-shrink:0;">
-          <button class="btn btn-ghost admin-remove" data-editparent="${escapeAttr(email)}">Edit</button>
-          <button class="btn btn-ghost admin-remove" data-removeparent="${escapeAttr(email)}">Remove</button>
-        </div>
-      </div>`;
+    html += `<div class='parent-card-grid'>`;
+    Object.keys(parents).sort((a,b)=>String(parents[a]?.name||a).localeCompare(String(parents[b]?.name||b))).forEach(email => {
+      const p=parents[email]||{}; const expanded=parentExpandedEmails.has(email);
+      const lastSeen=(parentAccess[email]&&parentAccess[email].lastSeen)||p.lastSeen;
+      html += `<div class='parent-admin-card ${expanded ? "expanded" : ""}'>
+        <button type='button' class='parent-admin-toggle' data-expand-parent='${escapeAttr(email)}' aria-expanded='${expanded ? "true" : "false"}'>
+          <span class='parent-admin-name'>${escapeHtml(p.name||"(name not set)")}</span>
+          <span class='parent-admin-role ${p.isAdmin ? "admin" : ""}'>${p.isAdmin ? "Admin" : "Parent"}</span>
+          <span class='parent-admin-email'>${escapeHtml(email)}</span>
+          <span class='parent-admin-meta'>${p.child ? "Child: "+escapeHtml(p.child) : "No child linked"} · Last seen: ${lastSeen ? timeAgo(lastSeen) : "Never"}</span>
+          <span class='squad-membership-chevron'>${expanded ? "−" : "+"}</span>
+        </button>`;
+      if(expanded) html += parentEditorMarkup();
+      html += `</div>`;
     });
     html += `</div>`;
-    html += `<div class="admin-form">
-      <div class="admin-label-sm">${adminFormOriginalEmail ? `Editing ${escapeHtml(adminFormOriginalEmail)}` : 'Add a new parent'}</div>
-      <input id="parentNameInput" placeholder="Parent's name e.g. Ben Jones" value="${escapeAttr(adminFormName)}"/>
-      <input id="parentEmailInput" placeholder="Parent's login email" type="email" value="${escapeAttr(adminFormEmail)}"/>
-      <div class="admin-label-sm">Child:</div>
-      <div class="admin-child-picker">
-        <button type="button" class="reason-chip child-chip ${adminFormChild===''?'selected':''}" data-child="">No child</button>
-        ${rosterForDate(isoDate(new Date())).map(name => `<button type="button" class="reason-chip child-chip ${adminFormChild===name?'selected':''}" data-child="${escapeAttr(name)}">${escapeHtml(name)}</button>`).join('')}
-      </div>
-      <div class="admin-label-sm">Access:</div>
-      <div class="admin-child-picker" style="margin-bottom:14px;">
-        <button type="button" id="parentIsAdminToggle" class="reason-chip ${adminFormIsAdmin?'selected':''}">${adminFormIsAdmin ? '✓ Admin rights' : 'Give admin rights'}</button>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-amber" id="saveParentBtn" style="flex:1;">Save</button>
-        ${adminFormOriginalEmail ? `<button class="btn btn-ghost" id="cancelParentEditBtn">Cancel</button>` : ''}
-      </div>
-    </div>`;
-  } else if(adminSubTab === 'fixtureImport') {
+    if(addingParent) html += `<div class='parent-admin-card expanded'>${parentEditorMarkup()}</div>`;
+    else if(!parentExpandedEmails.size) html += `<div class='add-player-row'><button class='btn btn-amber' type='button' id='addParentBtn'>+ Add parent</button></div>`;  } else if(adminSubTab === 'fixtureImport') {
     html += `<div class="admin-form" style="margin-bottom:14px;">
       <div class="admin-label-sm">Import opponent names from FA Full-Time</div>
       <div class="hint">Paste the copied FA Full-Time fixture table (including its header), then select Preview import. Check the dates and opponent names in the preview, tick the fixtures you want, and select Save selected. The import updates opponent names only — existing kick-off times, venues, match types, time slots and other fixture details are preserved. If a date already has an opponent name, the imported name will replace it.</div>
@@ -2878,6 +2898,15 @@ ${renderTimePicker('extraKoTime',adminExtraKoTime,'Extra fixture kick-off time')
   });
 
   // Parents
+  document.getElementById('addParentBtn')?.addEventListener('click',()=>{
+    addingParent=true;parentExpandedEmails.clear();adminFormEmail='';adminFormName='';adminFormChild='';adminFormIsAdmin=false;adminFormOriginalEmail=null;render();document.getElementById('parentNameInput')?.focus();
+  });
+  panel.querySelectorAll('[data-expand-parent]').forEach(el=>el.addEventListener('click',()=>{
+    const email=el.dataset.expandParent;
+    if(parentExpandedEmails.has(email)){parentExpandedEmails.clear();adminFormEmail='';adminFormName='';adminFormChild='';adminFormIsAdmin=false;adminFormOriginalEmail=null;}
+    else{parentExpandedEmails.clear();parentExpandedEmails.add(email);const p=parents[email]||{};adminFormEmail=email;adminFormName=p.name||'';adminFormChild=p.child||'';adminFormIsAdmin=!!p.isAdmin;adminFormOriginalEmail=email;addingParent=false;}
+    render();
+  }));
   panel.querySelectorAll('.child-chip').forEach(el => {
     el.addEventListener('click', () => {
       const nameEl = document.getElementById('parentNameInput');
@@ -2901,37 +2930,23 @@ ${renderTimePicker('extraKoTime',adminExtraKoTime,'Extra fixture kick-off time')
   if(saveParentBtn) saveParentBtn.addEventListener('click', async () => {
     const name = document.getElementById('parentNameInput').value.trim();
     const email = document.getElementById('parentEmailInput').value.trim().toLowerCase();
-    if(!email) return;
-    if(adminFormOriginalEmail && adminFormOriginalEmail !== email){
-      await removeParent(adminFormOriginalEmail);
-    }
+    if(!email){showConnectionWarning('Please enter a login email.');return;}
+    if(adminFormOriginalEmail && adminFormOriginalEmail !== email){const removed=await removeParent(adminFormOriginalEmail);if(!removed)return;}
     await saveParent(email, name, adminFormChild, adminFormIsAdmin);
-    adminFormEmail = ''; adminFormName = ''; adminFormChild = ''; adminFormIsAdmin = false; adminFormOriginalEmail = null;
+    adminFormEmail = ''; adminFormName = ''; adminFormChild = ''; adminFormIsAdmin = false; adminFormOriginalEmail = null;addingParent=false;parentExpandedEmails.clear();
     render();
   });
   const cancelParentEditBtn = document.getElementById('cancelParentEditBtn');
   if(cancelParentEditBtn) cancelParentEditBtn.addEventListener('click', () => {
-    adminFormEmail = ''; adminFormName = ''; adminFormChild = ''; adminFormIsAdmin = false; adminFormOriginalEmail = null;
+    adminFormEmail = ''; adminFormName = ''; adminFormChild = ''; adminFormIsAdmin = false; adminFormOriginalEmail = null;addingParent=false;parentExpandedEmails.clear();
     render();
-  });
-  panel.querySelectorAll('[data-editparent]').forEach(el => {
-    el.addEventListener('click', () => {
-      const email = el.dataset.editparent;
-      const p = parents[email] || {};
-      adminFormEmail = email;
-      adminFormName = p.name || '';
-      adminFormChild = p.child || '';
-      adminFormIsAdmin = !!p.isAdmin;
-      adminFormOriginalEmail = email;
-      render();
-    });
   });
   panel.querySelectorAll('[data-removeparent]').forEach(el => {
     el.addEventListener('click', async () => {
       const email=el.dataset.removeparent;
       el.disabled=true;
       const removed=await removeParent(email);
-      if(removed) render(); else el.disabled=false;
+      if(removed){parentExpandedEmails.delete(email);adminFormEmail='';adminFormName='';adminFormChild='';adminFormIsAdmin=false;adminFormOriginalEmail=null;addingParent=false;render();} else el.disabled=false;
     });
   });
 
