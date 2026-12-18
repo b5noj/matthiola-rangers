@@ -262,28 +262,39 @@
   .fx-actions .btn{ flex:1; padding:7px; font-size:12px; }
   .slot-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px;}
   .slot-btn{
-    min-width:0; padding:10px 1px; text-align:center; border-radius:8px; border:1.5px solid var(--border);
-    font-size:11px; font-weight:700; white-space:nowrap; background:#fafaf7; cursor:pointer; color:var(--ink-soft);
+    min-width:0; padding:10px 1px; text-align:center; border-radius:8px; border:1.5px solid var(--good);
+    font-size:11px; font-weight:800; white-space:nowrap; background:var(--good-soft); cursor:pointer; color:var(--good);
     transition:all .12s ease;
   }
   .slot-btn.out{
     background:var(--red-soft); border-color:var(--red); color:var(--red);
   }
   .full-out-btn{
-    margin-top:8px; width:100%; padding:8px; border-radius:8px; border:1.5px dashed var(--border);
-    background:transparent; font-size:12px; font-weight:700; color:var(--ink-soft); cursor:pointer;
+    margin-top:8px; width:100%; padding:9px 10px; border-radius:8px; border:1.5px solid var(--amber-deep);
+    background:#FFF4D6; font-size:12px; font-weight:800; color:#76520A; cursor:pointer;
   }
   .full-out-btn.active{
     border-style:solid; border-color:var(--red); background:var(--red-soft); color:var(--red);
   }
   .single-toggle-btn{
-    width:100%; padding:12px; border-radius:8px; border:1.5px solid var(--border);
-    background:#fafaf7; font-size:13.5px; font-weight:700; color:var(--ink-soft); cursor:pointer;
+    width:100%; padding:12px; border-radius:8px; border:1.5px solid var(--good);
+    background:var(--good-soft); font-size:13.5px; font-weight:800; color:var(--good); cursor:pointer;
     transition:all .12s ease;
   }
   .single-toggle-btn.out{
     background:var(--red-soft); border-color:var(--red); color:var(--red);
   }
+  .child-availability-instructions{
+    margin:2px 0 14px; padding:11px 12px; border:1px solid var(--border); border-radius:9px;
+    background:#fff; color:var(--ink-soft); font-size:12px; line-height:1.5;
+  }
+  .child-availability-instructions strong{display:block;color:var(--ink);font-size:12.5px;margin-bottom:3px;}
+  .availability-legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin-top:7px;font-size:10.5px;font-weight:700;}
+  .availability-legend span{display:inline-flex;align-items:center;gap:5px;}
+  .availability-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;}
+  .availability-legend .legend-in{background:var(--good-soft);border:1px solid var(--good);}
+  .availability-legend .legend-out{background:var(--red-soft);border:1px solid var(--red);}
+  .availability-legend .legend-bulk{background:#FFF4D6;border:1px solid var(--amber-deep);}
   .reason-row{ margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); }
   .reason-label{ font-size:11px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px; }
   .reason-chips{ display:flex; gap:6px; margin-bottom:8px; }
@@ -1986,7 +1997,20 @@ function renderMarkTab(){
     return;
   }
 
-  html += `<div class="hint">Mark the slots/days ${escapeHtml(myChild)} will miss.</div>`;
+  const childEventLabel = activeSheet === 'match' ? 'match' : 'training session';
+  const childInstruction = activeSheet === 'match'
+    ? 'Choose the time slot or slots your child can attend. Tap a slot to switch it between available and unavailable. If they cannot attend any part of the match, use the bulk button to mark every slot out.'
+    : 'Let us know whether your child can attend training. Tap the session slot to switch between available and unavailable. If they cannot attend any of the session, use the button to mark all slots out.';
+  html += `<div class="child-availability-instructions">
+    <strong>Update ${escapeHtml(myChild)}’s ${childEventLabel} availability</strong>
+    ${childInstruction}
+    <div class="availability-legend">
+      <span><i class="legend-in"></i> Available</span>
+      <span><i class="legend-out"></i> Can’t make it</span>
+      <span><i class="legend-bulk"></i> Mark out all slots</span>
+    </div>
+    <div style="margin-top:6px;">You can change your answers at any time before availability closes for that session. A reason for being unavailable is optional.</div>
+  </div>`;
 
   {
     let lastMonth = null;
