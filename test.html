@@ -322,8 +322,10 @@
     border:1.5px solid transparent; cursor:pointer; transition:transform .08s ease;
   }
   .slot-summary:active{ transform:scale(0.97); }
+  .slot-summary-head{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:20px;margin-bottom:3px;padding:0 3px;}
+  .slot-summary .slot-time{font-size:9px;color:var(--ink-soft);font-weight:700;text-transform:uppercase;letter-spacing:0;margin:0;min-width:0;text-align:left;overflow-wrap:anywhere;}
   .slot-summary .squad-membership-chevron{
-    position:absolute;top:5px;right:5px;width:18px;height:18px;font-size:14px;
+    position:static;flex:0 0 18px;width:18px;height:18px;font-size:14px;
     grid-column:auto;grid-row:auto;align-self:auto;justify-self:auto;
   }
   .slot-summary[aria-expanded="true"] .squad-membership-chevron{background:var(--brand);color:#fff;}
@@ -2143,9 +2145,11 @@ function renderSummaryTab(){
       const slotKey = `${key}__${s.id}`;
       const isExpanded = expandedSlot === slotKey;
       slotsHtml += `<div class="slot-summary ${warn?'warn':(good?'good':'')}" data-slotkey="${slotKey}" role="button" tabindex="0" aria-expanded="${isExpanded?'true':'false'}" aria-label="${escapeAttr(s.label)}: ${available} available. ${isExpanded?'Collapse':'Expand'} details">
-        ${s.label !== 'Session' ? `<div class="slot-time">${s.label}</div>` : ''}
+        <div class="slot-summary-head">
+          ${s.label !== 'Session' ? `<div class="slot-time">${s.label}</div>` : '<span></span>'}
+          <span class="squad-membership-chevron" aria-hidden="true">${isExpanded?'−':'+'}</span>
+        </div>
         <div class="count-row"><span class="count">${available}</span><span class="avail-suffix">available</span></div>
-        <span class="squad-membership-chevron" aria-hidden="true">${isExpanded?'−':'+'}</span>
       </div>`;
       if(isExpanded){
         const chip = (name, cls) => {
