@@ -318,10 +318,15 @@
   .slot-summary-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-top:10px;}
   .slot-summary-grid.single{grid-template-columns:1fr;}
   .slot-summary{
-    min-width:0; border-radius:8px; padding:8px 2px; text-align:center; background:var(--ok-soft);
+    position:relative; min-width:0; border-radius:8px; padding:8px 2px; text-align:center; background:var(--ok-soft);
     border:1.5px solid transparent; cursor:pointer; transition:transform .08s ease;
   }
   .slot-summary:active{ transform:scale(0.97); }
+  .slot-summary .squad-membership-chevron{
+    position:absolute;top:5px;right:5px;width:18px;height:18px;font-size:14px;
+    grid-column:auto;grid-row:auto;align-self:auto;justify-self:auto;
+  }
+  .slot-summary[aria-expanded="true"] .squad-membership-chevron{background:var(--brand);color:#fff;}
   .slot-summary.warn{background:var(--red-soft); border-color:var(--red);}
   .slot-summary.good{background:var(--good-soft); border-color:var(--good);}
   .slot-summary .slot-time{font-size:9px; color:var(--ink-soft); font-weight:700; text-transform:uppercase; letter-spacing:0; margin-bottom:2px;}
@@ -2137,9 +2142,10 @@ function renderSummaryTab(){
       if(warn) rowShort = true;
       const slotKey = `${key}__${s.id}`;
       const isExpanded = expandedSlot === slotKey;
-      slotsHtml += `<div class="slot-summary ${warn?'warn':(good?'good':'')}" data-slotkey="${slotKey}">
+      slotsHtml += `<div class="slot-summary ${warn?'warn':(good?'good':'')}" data-slotkey="${slotKey}" role="button" tabindex="0" aria-expanded="${isExpanded?'true':'false'}" aria-label="${escapeAttr(s.label)}: ${available} available. ${isExpanded?'Collapse':'Expand'} details">
         ${s.label !== 'Session' ? `<div class="slot-time">${s.label}</div>` : ''}
         <div class="count-row"><span class="count">${available}</span><span class="avail-suffix">available</span></div>
+        <span class="squad-membership-chevron" aria-hidden="true">${isExpanded?'−':'+'}</span>
       </div>`;
       if(isExpanded){
         const chip = (name, cls) => {
@@ -2204,10 +2210,14 @@ function wireSummaryFilterAndExpand(panel){
     el.addEventListener('click', () => { squadViewFilter = el.dataset.svfilter; render(); });
   });
   panel.querySelectorAll('.slot-summary').forEach(el => {
-    el.addEventListener('click', () => {
+    const toggle = () => {
       const key = el.dataset.slotkey;
       expandedSlot = (expandedSlot === key) ? null : key;
       render();
+    };
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', event => {
+      if(event.key === 'Enter' || event.key === ' '){event.preventDefault();toggle();}
     });
   });
   panel.querySelectorAll('[data-toggleavail]').forEach(el => {
