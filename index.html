@@ -262,28 +262,39 @@
   .fx-actions .btn{ flex:1; padding:7px; font-size:12px; }
   .slot-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px;}
   .slot-btn{
-    min-width:0; padding:10px 1px; text-align:center; border-radius:8px; border:1.5px solid var(--border);
-    font-size:11px; font-weight:700; white-space:nowrap; background:#fafaf7; cursor:pointer; color:var(--ink-soft);
+    min-width:0; padding:10px 1px; text-align:center; border-radius:8px; border:1.5px solid var(--good);
+    font-size:11px; font-weight:800; white-space:nowrap; background:var(--good-soft); cursor:pointer; color:var(--good);
     transition:all .12s ease;
   }
   .slot-btn.out{
     background:var(--red-soft); border-color:var(--red); color:var(--red);
   }
   .full-out-btn{
-    margin-top:8px; width:100%; padding:8px; border-radius:8px; border:1.5px dashed var(--border);
-    background:transparent; font-size:12px; font-weight:700; color:var(--ink-soft); cursor:pointer;
+    margin-top:8px; width:100%; padding:9px 10px; border-radius:8px; border:1.5px solid var(--amber-deep);
+    background:#FFF4D6; font-size:12px; font-weight:800; color:#76520A; cursor:pointer;
   }
   .full-out-btn.active{
     border-style:solid; border-color:var(--red); background:var(--red-soft); color:var(--red);
   }
   .single-toggle-btn{
-    width:100%; padding:12px; border-radius:8px; border:1.5px solid var(--border);
-    background:#fafaf7; font-size:13.5px; font-weight:700; color:var(--ink-soft); cursor:pointer;
+    width:100%; padding:12px; border-radius:8px; border:1.5px solid var(--good);
+    background:var(--good-soft); font-size:13.5px; font-weight:800; color:var(--good); cursor:pointer;
     transition:all .12s ease;
   }
   .single-toggle-btn.out{
     background:var(--red-soft); border-color:var(--red); color:var(--red);
   }
+  .child-availability-instructions{
+    margin:2px 0 14px; padding:11px 12px; border:1px solid var(--border); border-radius:9px;
+    background:#fff; color:var(--ink-soft); font-size:12px; line-height:1.5;
+  }
+  .child-availability-instructions strong{display:block;color:var(--ink);font-size:12.5px;margin-bottom:3px;}
+  .availability-legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin-top:7px;font-size:10.5px;font-weight:700;}
+  .availability-legend span{display:inline-flex;align-items:center;gap:5px;}
+  .availability-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;}
+  .availability-legend .legend-in{background:var(--good-soft);border:1px solid var(--good);}
+  .availability-legend .legend-out{background:var(--red-soft);border:1px solid var(--red);}
+  .availability-legend .legend-bulk{background:#FFF4D6;border:1px solid var(--amber-deep);}
   .reason-row{ margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); }
   .reason-label{ font-size:11px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.03em; margin-bottom:6px; }
   .reason-chips{ display:flex; gap:6px; margin-bottom:8px; }
@@ -307,10 +318,17 @@
   .slot-summary-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin-top:10px;}
   .slot-summary-grid.single{grid-template-columns:1fr;}
   .slot-summary{
-    min-width:0; border-radius:8px; padding:8px 2px; text-align:center; background:var(--ok-soft);
+    position:relative; min-width:0; border-radius:8px; padding:8px 2px; text-align:center; background:var(--ok-soft);
     border:1.5px solid transparent; cursor:pointer; transition:transform .08s ease;
   }
   .slot-summary:active{ transform:scale(0.97); }
+  .slot-summary .squad-membership-chevron{
+    position:absolute;top:50%;right:5px;transform:translateY(-50%);
+    grid-column:2;grid-row:1/3;align-self:center;justify-self:center;
+    width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+    background:var(--ok-soft);color:var(--brand);font-size:17px;font-weight:700;
+  }
+  .slot-summary[aria-expanded="true"] .squad-membership-chevron{background:var(--brand);color:#fff;}
   .slot-summary.warn{background:var(--red-soft); border-color:var(--red);}
   .slot-summary.good{background:var(--good-soft); border-color:var(--good);}
   .slot-summary .slot-time{font-size:9px; color:var(--ink-soft); font-weight:700; text-transform:uppercase; letter-spacing:0; margin-bottom:2px;}
@@ -778,10 +796,14 @@
   .stats-opponent-table th:nth-child(7),.stats-opponent-table td:nth-child(7),.stats-opponent-table th:nth-child(8),.stats-opponent-table td:nth-child(8){width:10%;}
   .stats-total-row td{font-weight:900;background:var(--ok-soft);border-bottom:none;}
   .stats-own-goals-row td{color:var(--red);font-weight:800;}
-  .stats-result-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:9px;cursor:pointer;transition:box-shadow .15s ease,transform .15s ease;}
+  .stats-result-card{position:relative;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:9px;cursor:pointer;transition:box-shadow .15s ease,transform .15s ease;}
   .stats-result-card:hover{box-shadow:0 3px 10px rgba(0,0,0,.07);}
+  .stats-result-card.win{background:#edf6ef;border-color:#c6dfcb;}
+  .stats-result-card.loss{background:#fbefef;border-color:#e8caca;}
+  .stats-result-card.draw{background:#f1f1f1;border-color:#dddddd;}
   .stats-result-card:active{transform:translateY(1px);}
   .stats-result-card .stats-result-actions{cursor:default;}
+  .stats-result-chevron{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--ok-soft);color:var(--brand);font-size:17px;font-weight:700;line-height:1;}
   .stats-result-summary{font-size:10.5px;color:var(--ink-soft);font-weight:700;line-height:1.45;margin-top:5px;overflow-wrap:anywhere;}
   .stats-result-card .stats-result-meta{overflow-wrap:anywhere;}
   .stats-results-section{margin-top:18px;}
@@ -1986,7 +2008,14 @@ function renderMarkTab(){
     return;
   }
 
-  html += `<div class="hint">Mark the slots/days ${escapeHtml(myChild)} will miss.</div>`;
+  const childEventLabel = activeSheet === 'match' ? 'match' : 'training session';
+  const childInstruction = activeSheet === 'match'
+    ? `All slots start as <b style="color:var(--good);">Available</b>. Tap a slot to mark it <b style="color:var(--red);">Unavailable</b>. Use <b style="color:#76520A;">Mark out all slots</b> if unavailable for every time slot.`
+    : `The session starts as <b style="color:var(--good);">Available</b>. Tap the session to mark it <b style="color:var(--red);">Unavailable</b>.`;
+  html += `<div class="child-availability-instructions">
+    <strong>${escapeHtml(myChild)}’s ${childEventLabel} availability</strong>
+    ${childInstruction}
+  </div>`;
 
   {
     let lastMonth = null;
@@ -2119,9 +2148,10 @@ function renderSummaryTab(){
       if(warn) rowShort = true;
       const slotKey = `${key}__${s.id}`;
       const isExpanded = expandedSlot === slotKey;
-      slotsHtml += `<div class="slot-summary ${warn?'warn':(good?'good':'')}" data-slotkey="${slotKey}">
+      slotsHtml += `<div class="slot-summary ${warn?'warn':(good?'good':'')}" data-slotkey="${slotKey}" role="button" tabindex="0" aria-expanded="${isExpanded?'true':'false'}" aria-label="${escapeAttr(s.label)}: ${available} available. ${isExpanded?'Collapse':'Expand'} details">
         ${s.label !== 'Session' ? `<div class="slot-time">${s.label}</div>` : ''}
         <div class="count-row"><span class="count">${available}</span><span class="avail-suffix">available</span></div>
+        <span class="squad-membership-chevron" aria-hidden="true">${isExpanded?'−':'+'}</span>
       </div>`;
       if(isExpanded){
         const chip = (name, cls) => {
@@ -2186,10 +2216,14 @@ function wireSummaryFilterAndExpand(panel){
     el.addEventListener('click', () => { squadViewFilter = el.dataset.svfilter; render(); });
   });
   panel.querySelectorAll('.slot-summary').forEach(el => {
-    el.addEventListener('click', () => {
+    const toggle = () => {
       const key = el.dataset.slotkey;
       expandedSlot = (expandedSlot === key) ? null : key;
       render();
+    };
+    el.addEventListener('click', toggle);
+    el.addEventListener('keydown', event => {
+      if(event.key === 'Enter' || event.key === ' '){event.preventDefault();toggle();}
     });
   });
   panel.querySelectorAll('[data-toggleavail]').forEach(el => {
@@ -3298,7 +3332,7 @@ function bindStatsCommon(){
 }
 function statsResultCard(key){
   const f=fixtures[key]||{}, r=results[key]||{}, status=statsFixtureStatus(key);
-  const score=(status==='completed') ? `${Number(r.homeScore)||0} – ${Number(r.awayScore)||0}` : '—';
+  const score=(status==='completed') ? `${Number(r.homeScore)||0} – ${Number(r.awayScore)||0}` : '';
   const date=new Date(key+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   let badgeClass=status, badgeText=status;
   if(status==='completed'){
@@ -3306,7 +3340,7 @@ function statsResultCard(key){
     badgeClass = hs>as?'win':hs<as?'loss':'draw';
     badgeText = hs>as?'W':hs<as?'L':'D';
   }
-  return `<div class="stats-result-card" data-stats-result-detail="${escapeAttr(key)}" tabindex="0" role="button" aria-label="View result details for ${escapeAttr(f.opponent||'Unknown opponent')}"><div class="stats-result-head"><div style="min-width:0"><div class="stats-result-opponent">${escapeHtml(f.opponent||'Unknown opponent')}</div><div class="stats-result-meta">${date}${f.matchType?' · '+escapeHtml(f.matchType):''}${f.location?' · '+escapeHtml(f.location):''}</div></div><div style="text-align:right"><div class="stats-result-score">${score}</div><span class="stats-status-badge ${badgeClass}">${badgeText}</span></div></div>${isAdmin ? `<div class="stats-result-actions">${status==='cancelled'?'':status==='completed'?`<button class="btn btn-ghost" data-edit-stats-result="${key}">Edit Result</button>`:`<button class="btn btn-amber" data-enter-stats-result="${key}">Enter Result</button>`}${status!=='cancelled'?`<button class="btn btn-ghost" data-cancel-stats-result="${key}">Cancel Fixture</button>`:''}</div>`:''}</div>`;
+  return `<div class="stats-result-card ${badgeClass}" data-stats-result-detail="${escapeAttr(key)}" tabindex="0" role="button" aria-label="View result details for ${escapeAttr(f.opponent||'Unknown opponent')}"><div class="stats-result-head"><div style="min-width:0"><div class="stats-result-opponent">${escapeHtml(f.opponent||'Unknown opponent')}</div><div class="stats-result-meta">${date}${f.matchType?' · '+escapeHtml(f.matchType):''}${f.location?' · '+escapeHtml(f.location):''}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto"><div style="display:flex;align-items:center;justify-content:flex-end;gap:5px"><span class="stats-status-badge ${badgeClass}">${badgeText}</span><div class="stats-result-score">${score}</div></div><span class="stats-result-chevron" aria-hidden="true">+</span></div></div>${isAdmin ? `<div class="stats-result-actions">${status==='cancelled'?'':status==='completed'?`<button class="btn btn-ghost" data-edit-stats-result="${key}">Edit Result</button>`:`<button class="btn btn-amber" data-enter-stats-result="${key}">Enter Result</button>`}${status!=='cancelled'?`<button class="btn btn-ghost" data-cancel-stats-result="${key}">Cancel Fixture</button>`:''}</div>`:''}</div>`;
 }
 function openStatsResultDetail(key){
   const f=fixtures[key]||{}, r=results[key]||{}, status=statsFixtureStatus(key);
@@ -3368,6 +3402,7 @@ function renderStatsTeam(){
   const keys=statsSeasonKeys();
   const q=statsSearch.trim().toLowerCase();
   const filtered=keys.filter(k=>{const st=statsFixtureStatus(k);const pass=statsFilter==='all'||st===statsFilter;return pass && (!q || String(fixtures[k]?.opponent||'').toLowerCase().includes(q));});
+  if(statsFilter==='completed') filtered.sort((a,b)=>b.localeCompare(a));
   const completed=keys.filter(k=>statsFixtureStatus(k)==='completed');
   let played=0,wins=0,losses=0,draws=0,gf=0,ga=0,cleanSheets=0;
   completed.forEach(k=>{const r=results[k]||{};const a=Number(r.homeScore)||0,b=Number(r.awayScore)||0;played++;gf+=a;ga+=b;if(a>b)wins++;else if(a<b)losses++;else draws++;if(b===0)cleanSheets++;});
