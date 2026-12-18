@@ -1285,7 +1285,7 @@ function watchParents(expectedUid){
     if(!currentUser || currentUser.uid!==expectedUid || !isAdmin) return;
     const next = {};
     snap.forEach(docSnap => { const email=docSnap.id.trim().toLowerCase(); next[email]=docSnap.data(); });
-    parents = { ...parents, ...next };
+    parents = next;
     parentsLoaded = true; adminParentsLoaded = true; adminParentsLoadError = false;
     computeIsAdmin();
     if(currentUser && parents[currentUser.email] && !parents[currentUser.email].name && currentUser.name){ const p=parents[currentUser.email]; saveParent(currentUser.email,currentUser.name,p.child||'',!!p.isAdmin); }
