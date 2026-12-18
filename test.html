@@ -798,6 +798,9 @@
   .stats-own-goals-row td{color:var(--red);font-weight:800;}
   .stats-result-card{position:relative;background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:9px;cursor:pointer;transition:box-shadow .15s ease,transform .15s ease;}
   .stats-result-card:hover{box-shadow:0 3px 10px rgba(0,0,0,.07);}
+  .stats-result-card.win{background:#edf6ef;border-color:#c6dfcb;}
+  .stats-result-card.loss{background:#fbefef;border-color:#e8caca;}
+  .stats-result-card.draw{background:#f1f1f1;border-color:#dddddd;}
   .stats-result-card:active{transform:translateY(1px);}
   .stats-result-card .stats-result-actions{cursor:default;}
   .stats-result-chevron{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--ok-soft);color:var(--brand);font-size:17px;font-weight:700;line-height:1;}
@@ -3337,7 +3340,7 @@ function statsResultCard(key){
     badgeClass = hs>as?'win':hs<as?'loss':'draw';
     badgeText = hs>as?'W':hs<as?'L':'D';
   }
-  return `<div class="stats-result-card" data-stats-result-detail="${escapeAttr(key)}" tabindex="0" role="button" aria-label="View result details for ${escapeAttr(f.opponent||'Unknown opponent')}"><div class="stats-result-head"><div style="min-width:0"><div class="stats-result-opponent">${escapeHtml(f.opponent||'Unknown opponent')}</div><div class="stats-result-meta">${date}${f.matchType?' · '+escapeHtml(f.matchType):''}${f.location?' · '+escapeHtml(f.location):''}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto"><div style="display:flex;align-items:center;justify-content:flex-end;gap:5px"><span class="stats-status-badge ${badgeClass}">${badgeText}</span><div class="stats-result-score">${score}</div></div><span class="stats-result-chevron" aria-hidden="true">+</span></div></div>${isAdmin ? `<div class="stats-result-actions">${status==='cancelled'?'':status==='completed'?`<button class="btn btn-ghost" data-edit-stats-result="${key}">Edit Result</button>`:`<button class="btn btn-amber" data-enter-stats-result="${key}">Enter Result</button>`}${status!=='cancelled'?`<button class="btn btn-ghost" data-cancel-stats-result="${key}">Cancel Fixture</button>`:''}</div>`:''}</div>`;
+  return `<div class="stats-result-card ${badgeClass}" data-stats-result-detail="${escapeAttr(key)}" tabindex="0" role="button" aria-label="View result details for ${escapeAttr(f.opponent||'Unknown opponent')}"><div class="stats-result-head"><div style="min-width:0"><div class="stats-result-opponent">${escapeHtml(f.opponent||'Unknown opponent')}</div><div class="stats-result-meta">${date}${f.matchType?' · '+escapeHtml(f.matchType):''}${f.location?' · '+escapeHtml(f.location):''}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto"><div style="display:flex;align-items:center;justify-content:flex-end;gap:5px"><span class="stats-status-badge ${badgeClass}">${badgeText}</span><div class="stats-result-score">${score}</div></div><span class="stats-result-chevron" aria-hidden="true">+</span></div></div>${isAdmin ? `<div class="stats-result-actions">${status==='cancelled'?'':status==='completed'?`<button class="btn btn-ghost" data-edit-stats-result="${key}">Edit Result</button>`:`<button class="btn btn-amber" data-enter-stats-result="${key}">Enter Result</button>`}${status!=='cancelled'?`<button class="btn btn-ghost" data-cancel-stats-result="${key}">Cancel Fixture</button>`:''}</div>`:''}</div>`;
 }
 function openStatsResultDetail(key){
   const f=fixtures[key]||{}, r=results[key]||{}, status=statsFixtureStatus(key);
