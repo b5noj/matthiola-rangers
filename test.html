@@ -1469,11 +1469,30 @@ async function saveParent(email, name, child, isAdminFlag){
   catch(e){ console.error('Failed to save parent', e); showConnectionWarning(); }
 }
 
+function getAccessDeviceInfo(){
+  const ua=navigator.userAgent||'';
+  let device='Device unknown', os='OS unknown', browser='Browser unknown';
+  if(/iPhone/i.test(ua)){device='iPhone';os='iOS';}
+  else if(/iPad/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)){device='iPad';os='iPadOS';}
+  else if(/Android/i.test(ua)){os='Android';device=/Mobile/i.test(ua)?'Android phone':'Android tablet';}
+  else if(/Windows/i.test(ua)){device='Windows PC';os='Windows';}
+  else if(/Mac OS X|Macintosh/i.test(ua)){device='Mac';os='macOS';}
+  else if(/CrOS/i.test(ua)){device='Chromebook';os='ChromeOS';}
+  else if(/Linux/i.test(ua)){device='Linux PC';os='Linux';}
+  if(/Edg\//i.test(ua)) browser='Edge';
+  else if(/OPR\//i.test(ua)||/Opera/i.test(ua)) browser='Opera';
+  else if(/SamsungBrowser/i.test(ua)) browser='Samsung Internet';
+  else if(/FxiOS|Firefox/i.test(ua)) browser='Firefox';
+  else if(/CriOS/i.test(ua)) browser='Chrome';
+  else if(/Chrome\//i.test(ua)) browser='Chrome';
+  else if(/Safari\//i.test(ua)) browser='Safari';
+  return {device,browser,os};
+}
 async function recordParentAccess(email){
   try{
-    await setDoc(doc(db, 'parent_access', email), { lastSeen: Date.now() }, { merge: true });
+    await setDoc(doc(db, 'parent_access', email), { lastSeen: Date.now(), ...getAccessDeviceInfo() }, { merge: true });
   }catch(e){
-    console.error('Failed to record last-seen', e);
+    console.error('Failed to record last-seen/device info', e);
   }
 }
 async function removeParent(email){
@@ -2708,11 +2727,13 @@ function renderAdminTab(){
     html += `<div class='parent-card-grid'>`;
     Object.keys(parents).sort((a,b)=>String(parents[a]?.name||a).localeCompare(String(parents[b]?.name||b))).forEach(email => {
       const p=parents[email]||{}; const expanded=parentExpandedEmails.has(email);
-      const lastSeen=(parentAccess[email]&&parentAccess[email].lastSeen)||p.lastSeen;
+      const access=parentAccess[email]||{};
+      const lastSeen=access.lastSeen||p.lastSeen;
+      const deviceInfo=[access.device,access.browser,access.os].filter(Boolean).join(' · ');
       html += `<div class='parent-admin-card ${p.isAdmin ? "admin" : "parent"} ${expanded ? "expanded" : ""}'>
         <button type='button' class='parent-admin-toggle' data-expand-parent='${escapeAttr(email)}' aria-expanded='${expanded ? "true" : "false"}'>
           <span class='parent-admin-name-row'><span class='parent-admin-name'>${escapeHtml(p.name||"(name not set)")}</span><span class='parent-admin-child'>Child: ${p.child ? escapeHtml(p.child) : "None linked"}</span></span>
-          <span class='parent-admin-meta'>Last online: ${lastSeen ? timeAgo(lastSeen) : "Never"}</span>
+          <span class='parent-admin-meta'>Last online: ${lastSeen ? timeAgo(lastSeen) : "Never"}${deviceInfo ? " · "+escapeHtml(deviceInfo) : (lastSeen ? " · Device not recorded yet" : "")}</span>
           <span class='squad-membership-chevron'>${expanded ? "−" : "+"}</span>
         </button>`;
       if(expanded) html += parentEditorMarkup();
