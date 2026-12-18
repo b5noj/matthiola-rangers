@@ -2810,7 +2810,8 @@ ${renderTimePicker('extraKoTime',adminExtraKoTime,'Extra fixture kick-off time')
   panel.querySelectorAll('[data-save-membership]').forEach(el=>{
     el.addEventListener('click',async()=>{
       const oldName=el.dataset.saveMembership;
-      const newName=panel.querySelector('[data-player-name="'+CSS.escape(oldName)+'"]')?.value.trim()||oldName;
+      const nameInput=panel.querySelector('[data-player-name="'+CSS.escape(oldName)+'"]');
+      const newName=nameInput?nameInput.value.trim():oldName;
       const joined=panel.querySelector('[data-player-joined="'+CSS.escape(oldName)+'"]')?.value||'';
       const left=panel.querySelector('[data-player-left="'+CSS.escape(oldName)+'"]')?.value||'';
       if(!newName){showConnectionWarning('Please enter a player name.');return;}
