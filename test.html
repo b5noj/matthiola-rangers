@@ -2109,7 +2109,7 @@ function renderSummaryTab(){
   const squadSize = squadForView.length;
 
   let html = `<div class="child-availability-instructions">
-    <strong>Squad availability out of ${squadSize}</strong>
+    <strong>${activeSheet === 'match' ? 'Match' : 'Training'} squad availability out of ${squadSize}</strong>
     Tap a session to expand the squad’s availability details.
   </div>`;
 
