@@ -407,8 +407,8 @@
   .parent-admin-card.expanded{grid-column:1/-1;border-color:var(--brand-light);box-shadow:0 2px 8px rgba(58,23,7,.07);}
   .parent-admin-toggle{position:relative;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:5px 6px;padding:10px;background:transparent;border:0;text-align:left;cursor:pointer;color:var(--ink);font-family:inherit;}
   .parent-admin-name{font-size:13px;font-weight:800;overflow-wrap:anywhere;}
-  .parent-admin-role{justify-self:start;padding:2px 7px;border-radius:20px;background:var(--ok-soft);color:var(--ink-soft);font-size:9px;font-weight:800;}
-  .parent-admin-role.admin{background:var(--brand-light);color:var(--brand);}
+  .parent-admin-role{justify-self:start;padding:3px 8px;border-radius:20px;background:#eee8df;color:#514236;font-size:10px;font-weight:800;}
+  .parent-admin-role.admin{background:#5b321f;color:#fff;}
   .parent-admin-email,.parent-admin-meta{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;font-size:10px;line-height:1.35;color:var(--ink-soft);}
   .parent-admin-toggle .squad-membership-chevron{grid-column:2;grid-row:1/3;}
   .parent-admin-details{padding:12px;border-top:1px solid var(--line);min-width:0;}
@@ -2699,7 +2699,6 @@ function renderAdminTab(){
         <button type='button' class='parent-admin-toggle' data-expand-parent='${escapeAttr(email)}' aria-expanded='${expanded ? "true" : "false"}'>
           <span class='parent-admin-name'>${escapeHtml(p.name||"(name not set)")}</span>
           <span class='parent-admin-role ${p.isAdmin ? "admin" : ""}'>${p.isAdmin ? "Admin" : "Parent"}</span>
-          <span class='parent-admin-email'>${escapeHtml(email)}</span>
           <span class='parent-admin-meta'>${p.child ? "Child: "+escapeHtml(p.child) : "No child linked"} · Last seen: ${lastSeen ? timeAgo(lastSeen) : "Never"}</span>
           <span class='squad-membership-chevron'>${expanded ? "−" : "+"}</span>
         </button>`;
