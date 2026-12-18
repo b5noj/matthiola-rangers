@@ -3332,7 +3332,7 @@ function bindStatsCommon(){
 }
 function statsResultCard(key){
   const f=fixtures[key]||{}, r=results[key]||{}, status=statsFixtureStatus(key);
-  const score=(status==='completed') ? `${Number(r.homeScore)||0} – ${Number(r.awayScore)||0}` : '—';
+  const score=(status==='completed') ? `${Number(r.homeScore)||0} – ${Number(r.awayScore)||0}` : '';
   const date=new Date(key+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   let badgeClass=status, badgeText=status;
   if(status==='completed'){
@@ -3401,7 +3401,7 @@ function openStatsResultDetail(key){
 function renderStatsTeam(){
   const keys=statsSeasonKeys();
   const q=statsSearch.trim().toLowerCase();
-  const filtered=keys.filter(k=>{const st=statsFixtureStatus(k);const pass=statsFilter==='all'||st===statsFilter;return pass && (!q || String(fixtures[k]?.opponent||'').toLowerCase().includes(q));});
+  const filtered=keys.filter(k=>{const st=statsFixtureStatus(k);const pass=statsFilter==='all'||st===statsFilter;return pass && (!q || String(fixtures[k]?.opponent||'').toLowerCase().includes(q));}).sort((a,b)=>b.localeCompare(a));
   const completed=keys.filter(k=>statsFixtureStatus(k)==='completed');
   let played=0,wins=0,losses=0,draws=0,gf=0,ga=0,cleanSheets=0;
   completed.forEach(k=>{const r=results[k]||{};const a=Number(r.homeScore)||0,b=Number(r.awayScore)||0;played++;gf+=a;ga+=b;if(a>b)wins++;else if(a<b)losses++;else draws++;if(b===0)cleanSheets++;});
