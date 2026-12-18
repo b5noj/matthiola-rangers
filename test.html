@@ -1227,8 +1227,12 @@ const PAGE_DATA_REQUIREMENTS = {
   stats:['settings','availability','fixtures','results','trainingInfo','extraDates','cancelledDates']
 };
 function currentPageDataReady(pageKey){
-  const required=PAGE_DATA_REQUIREMENTS[pageKey]||[];
-  return requiredServerDataReady(activeSheet==='training'&&(pageKey==='mark'||pageKey==='summary')?[...required,'trainingInfo']:required);
+  const required=[...(PAGE_DATA_REQUIREMENTS[pageKey]||[])];
+  if(activeSheet==='training'&&(pageKey==='mark'||pageKey==='summary')) required.push('trainingInfo');
+  // Legacy players without an explicit join date use historical attendance/results
+  // to establish their eligibility start date.
+  if(roster.some(name=>!playerStartDates[name])) required.push('fixtures','results','trainingInfo');
+  return requiredServerDataReady([...new Set(required)]);
 }
 
 // ---- Firestore wiring ----
@@ -2645,7 +2649,8 @@ function renderAdminTab(){
     bulkTraining:['settings'],
     attendance:['settings','trainingInfo','extraDates','cancelledDates']
   };
-  const required=adminRequirements[adminSubTab]||['settings'];
+  const required=[...(adminRequirements[adminSubTab]||['settings'])];
+  if(adminSubTab==='squad' && roster.some(name=>!playerStartDates[name])) required.push('fixtures','results','trainingInfo','cancelledDates');
   const adminReady=required.every(key=>{
     if(key==='settings') return settingsLoadedFromServer;
     if(key==='parents') return adminParentsLoaded;
