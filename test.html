@@ -2549,17 +2549,17 @@ function membershipElapsed(startKey,endDate=new Date()){
   const start=new Date(p[0],p[1]-1,p[2]);
   const end=new Date(endDate.getFullYear(),endDate.getMonth(),endDate.getDate());
   if(start>end) return 'starts in the future';
-  let cursor=new Date(start),years=0,months=0;
-  while(true){
-    const next=new Date(cursor.getFullYear()+1,cursor.getMonth(),cursor.getDate());
-    if(next>end) break;
-    cursor=next;years++;
-  }
-  while(true){
-    const next=new Date(cursor.getFullYear(),cursor.getMonth()+1,cursor.getDate());
-    if(next>end) break;
-    cursor=next;months++;
-  }
+  const addMonthsClamped=(date,count)=>{
+    const first=new Date(date.getFullYear(),date.getMonth()+count,1);
+    const lastDay=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+    return new Date(first.getFullYear(),first.getMonth(),Math.min(date.getDate(),lastDay));
+  };
+  let years=end.getFullYear()-start.getFullYear();
+  if(addMonthsClamped(start,years*12)>end) years--;
+  let cursor=addMonthsClamped(start,years*12);
+  let months=(end.getFullYear()-cursor.getFullYear())*12+end.getMonth()-cursor.getMonth();
+  if(addMonthsClamped(cursor,months)>end) months--;
+  cursor=addMonthsClamped(cursor,months);
   const days=Math.round((end-cursor)/86400000);
   if(years) return months?`${years}y ${months}m`:`${years}y`;
   if(months) return days?`${months}m ${days}d`:`${months}m`;
