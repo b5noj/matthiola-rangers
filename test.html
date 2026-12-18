@@ -2633,7 +2633,7 @@ function renderAdminTab(){
       if(inactiveSince) inactiveSince.setDate(inactiveSince.getDate()+1);
       const tenureStart=active?joined:(inactiveSince?isoDate(inactiveSince):'');
       const tenureDate=active?joined:(inactiveSince?isoDate(inactiveSince):'');
-      const tenureText=tenureDate?`Since ${formatAdminDateDisplay(tenureDate)} · ${membershipElapsed(tenureStart)}`:'Membership date not set';
+      const tenureText=tenureDate?`${formatAdminDateDisplay(tenureDate)} · ${membershipElapsed(tenureStart)}`:'Membership date not set';
       html += `<div class="squad-membership-card ${expanded?'expanded':''}">
         <button type="button" class="squad-membership-toggle" data-expand-player="${escapeAttr(name)}" aria-expanded="${expanded?'true':'false'}">
           <span class="squad-membership-player">${escapeHtml(name)}</span>
