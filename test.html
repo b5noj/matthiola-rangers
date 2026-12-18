@@ -419,6 +419,10 @@
   .parent-admin-name{font-size:13px;font-weight:850;color:var(--ink);overflow-wrap:anywhere;}
   .parent-admin-child{font-size:10px;font-weight:700;color:#66513f;background:#f3eee7;border:1px solid #e5d9cb;border-radius:5px;padding:2px 5px;overflow-wrap:anywhere;}
   .parent-admin-email,.parent-admin-meta{grid-column:1/-1;min-width:0;overflow-wrap:anywhere;font-size:10px;line-height:1.35;color:var(--ink-soft);}
+  .parent-admin-meta{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;row-gap:2px;}
+  .parent-admin-access-time,.parent-admin-device{min-width:0;}
+  .parent-admin-access-time{white-space:nowrap;}
+  .parent-admin-device{overflow-wrap:anywhere;}
   .parent-admin-toggle .squad-membership-chevron{grid-column:2;grid-row:1/3;}
   .parent-admin-details{padding:12px;border-top:1px solid var(--line);min-width:0;}
   .parent-admin-details .squad-membership-edit-name{margin-bottom:10px;}
@@ -2733,7 +2737,7 @@ function renderAdminTab(){
       html += `<div class='parent-admin-card ${p.isAdmin ? "admin" : "parent"} ${expanded ? "expanded" : ""}'>
         <button type='button' class='parent-admin-toggle' data-expand-parent='${escapeAttr(email)}' aria-expanded='${expanded ? "true" : "false"}'>
           <span class='parent-admin-name-row'><span class='parent-admin-name'>${escapeHtml(p.name||"(name not set)")}</span><span class='parent-admin-child'>Child: ${p.child ? escapeHtml(p.child) : "None linked"}</span></span>
-          <span class='parent-admin-meta'>Last online: ${lastSeen ? timeAgo(lastSeen) : "Never"}${deviceInfo ? " · "+escapeHtml(deviceInfo) : (lastSeen ? " · Device not recorded yet" : "")}</span>
+          <span class='parent-admin-meta'><span class='parent-admin-access-time'>Last online: ${lastSeen ? timeAgo(lastSeen) : "Never"}</span>${deviceInfo ? `<span class='parent-admin-device'>${escapeHtml(deviceInfo)}</span>` : (lastSeen ? `<span class='parent-admin-device'>Device not recorded yet</span>` : '')}</span>
           <span class='squad-membership-chevron'>${expanded ? "−" : "+"}</span>
         </button>`;
       if(expanded) html += parentEditorMarkup();
