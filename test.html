@@ -1957,7 +1957,7 @@ function renderSummaryTab(){
   const squadSize = squadForView.length;
 
   let html = `<div class="section-label">Squad availability — ${cfg.label}</div>`;
-  html += `<div class="roster-count">Full squad: <b>${squadSize}</b> — ${roster.join(', ') || 'no players added yet'}</div>`;
+  html += `<div class="roster-count">Full squad: <b>${squadSize}</b> — ${squadForView.join(', ') || 'no players added yet'}</div>`;
 
   if(squadSize === 0){
     html += `<div class="empty-state">No players added yet.</div>`;
@@ -2567,21 +2567,22 @@ function renderAdminTab(){
       return;
     }
     const childParentMap = {};
-    roster.forEach(child => { childParentMap[child] = []; });
+    const currentRoster=rosterForDate(isoDate(new Date()));
+     currentRoster.forEach(child => { childParentMap[child] = []; });
     Object.keys(parents).forEach(email => {
       const p = parents[email] || {};
       if(p.child && childParentMap[p.child]) childParentMap[p.child].push(p.name || email);
     });
-    const linkedChildren = roster.filter(child => childParentMap[child].length > 0).length;
-    const allChildrenLinked = linkedChildren === roster.length && roster.length > 0;
+    const linkedChildren = currentRoster.filter(child => childParentMap[child].length > 0).length;
+    const allChildrenLinked = linkedChildren === currentRoster.length && currentRoster.length > 0;
 
     html += `<div class="hint">Link each parent's login email to their child, and mark which parents are admins. A parent only ever sees and updates their own child's availability.</div>`;
     html += `<div class="parent-link-summary">
       <div class="parent-link-summary-head">
         <div class="parent-link-summary-title">Parent Link Check</div>
-        <div class="parent-link-summary-count ${allChildrenLinked ? 'good' : 'warn'}">${linkedChildren}/${roster.length} children linked</div>
+        <div class="parent-link-summary-count ${allChildrenLinked ? 'good' : 'warn'}">${linkedChildren}/${currentRoster.length} children linked</div>
       </div>
-      ${roster.map(child => {
+      ${currentRoster.map(child => {
         const linked = childParentMap[child] || [];
         const hasParent = linked.length > 0;
         return `<div class="parent-link-child">
@@ -2614,7 +2615,7 @@ function renderAdminTab(){
       <div class="admin-label-sm">Child:</div>
       <div class="admin-child-picker">
         <button type="button" class="reason-chip child-chip ${adminFormChild===''?'selected':''}" data-child="">No child</button>
-        ${roster.map(name => `<button type="button" class="reason-chip child-chip ${adminFormChild===name?'selected':''}" data-child="${escapeAttr(name)}">${escapeHtml(name)}</button>`).join('')}
+        ${rosterForDate(isoDate(new Date())).map(name => `<button type="button" class="reason-chip child-chip ${adminFormChild===name?'selected':''}" data-child="${escapeAttr(name)}">${escapeHtml(name)}</button>`).join('')}
       </div>
       <div class="admin-label-sm">Access:</div>
       <div class="admin-child-picker" style="margin-bottom:14px;">
@@ -3045,7 +3046,7 @@ function openStatsResultDetail(key){
   const recordedPlayers=r.players||[];
   const motm=r.motm||[],ppotm=r.ppotm||[];
   const ownGoals=Number(r.ownGoals)||0;
-  const baseRows=roster.map(name=>{
+  const baseRows=rosterForDate(key).map(name=>{
     const p=recordedPlayers.find(x=>x&&x.name===name)||{};
     const played=p.played===true;
     const goals=Number(p.goals)||0, assists=Number(p.assists)||0;
