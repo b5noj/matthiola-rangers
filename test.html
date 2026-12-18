@@ -1346,7 +1346,7 @@ let adminParentAccessLoadError = false;
 
 function watchParents(expectedUid){
   return onSnapshot(collection(db, 'parents'), {includeMetadataChanges:true}, (snap) => {
-    if(!currentUser || currentUser.uid!==expectedUid || !isAdmin) return;
+    if(!currentUser || currentUser.uid!==expectedUid || !isAdmin || snap.metadata.fromCache) return;
     const next = {};
     snap.forEach(docSnap => { const email=docSnap.id.trim().toLowerCase(); next[email]=docSnap.data(); });
     parents = next;
@@ -1359,7 +1359,7 @@ function watchParents(expectedUid){
 }
 function watchParentAccess(expectedUid){
   return onSnapshot(collection(db, 'parent_access'), {includeMetadataChanges:true}, (snap) => {
-    if(!currentUser || currentUser.uid!==expectedUid || !isAdmin) return;
+    if(!currentUser || currentUser.uid!==expectedUid || !isAdmin || snap.metadata.fromCache) return;
     const next={}; snap.forEach(docSnap=>{next[docSnap.id]=docSnap.data();}); parentAccess=next;
     if(!snap.metadata.fromCache){adminParentAccessLoaded=true;adminParentAccessLoadError=false;}
     render();
