@@ -2108,11 +2108,9 @@ function renderSummaryTab(){
   const squadForView=rosterForDate(todayKey);
   const squadSize = squadForView.length;
 
-  let html = `<div class="section-label">Squad availability — ${cfg.label}</div>`;
-  html += `<div class="roster-count">Full squad: <b>${squadSize}</b> — ${squadForView.join(', ') || 'no players added yet'}</div>`;
-  html += `<div class="child-availability-instructions">
+  let html = `<div class="child-availability-instructions">
     <strong>Squad availability</strong>
-    Tap a session to expand the availability details. Admins can tap a player’s name to update their availability.
+    Tap a session to expand the availability details.${isAdmin ? ' Admins can tap a player’s name to update their availability.' : ''}
   </div>`;
 
   if(squadSize === 0){
@@ -2154,7 +2152,7 @@ function renderSummaryTab(){
       const isExpanded = expandedSlot === slotKey;
       slotsHtml += `<div class="slot-summary ${warn?'warn':(good?'good':'')}" data-slotkey="${slotKey}" role="button" tabindex="0" aria-expanded="${isExpanded?'true':'false'}" aria-label="${escapeAttr(s.label)}: ${available} available. ${isExpanded?'Collapse':'Expand'} details">
         ${s.label !== 'Session' ? `<div class="slot-time">${s.label}</div>` : ''}
-        <div class="count-row"><span class="count">${available}</span><span class="avail-suffix">available</span></div>
+        <div class="count-row"><span class="count">${available}</span><span class="avail-suffix">available out of ${eventRoster.length}</span></div>
         <span class="squad-membership-chevron" aria-hidden="true">${isExpanded?'−':'+'}</span>
       </div>`;
       if(isExpanded){
