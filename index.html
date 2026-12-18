@@ -643,13 +643,17 @@
   .stats-season-wrap label{display:block;font-size:9px;font-weight:800;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px;letter-spacing:.04em;}
   .stats-season-select{width:100%;padding:7px 8px;border:1.5px solid var(--border);border-radius:7px;background:#fff;font:700 12px Inter,sans-serif;color:var(--ink);}
   .stats-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px;} .stats-nav-btn{font-size:11px;padding:9px 2px;}
-   .squad-filter-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;margin-bottom:14px;}
-  .squad-filter-group{padding:10px 12px 1px;border:1px solid var(--border);border-radius:10px;margin:0 0 10px;background:#f8fafc;}
-  .squad-date-filter{border-left:4px solid #3978b8;}
-  .squad-session-filter{border-left:4px solid #b17a2b;background:#fffaf2;}
-  .squad-filter-pair .admin-child-picker{display:flex;flex-wrap:wrap;gap:6px;}
-  .squad-filter-pair .reason-chip{font-size:11px;padding:7px 9px;}\n  @media(max-width:520px){.squad-filter-pair{grid-template-columns:1fr 1fr;gap:7px}.squad-filter-group{padding:8px 7px 1px}.squad-filter-pair .reason-chip{font-size:10px;padding:6px 7px}}
-  .squad-filter-label{font-size:10px;font-weight:900;letter-spacing:.09em;color:var(--ink-soft);margin:0 0 8px;}
+   .squad-filter-intro{margin:0 0 3px;padding:0 0 5px;}
+  .squad-filter-intro strong{display:block;font-size:12px;font-weight:700;color:var(--ink);margin-bottom:2px;}
+  .squad-filter-intro span{display:block;font-size:11px;line-height:1.35;color:var(--ink-soft);}
+  .squad-filter-pair{display:flex;flex-direction:column;gap:0;margin:0 0 14px;}
+  .squad-filter-group{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin:0;padding:9px 0;border:0;border-bottom:1px solid var(--border);background:transparent;}
+  .squad-filter-group:last-child{border-bottom:0;}
+  .squad-filter-label{flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:0;color:var(--ink);margin:0;}
+  .squad-filter-pair .admin-child-picker{display:flex;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin:0;}
+  .squad-filter-pair .reason-chip{flex:0 0 auto;min-width:0;margin:0;padding:6px 10px;border:0;border-radius:999px;background:#f1f2f3;color:#555e67;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;}
+  .squad-filter-pair .reason-chip.selected{background:#e5f3e9;color:#247343;box-shadow:none;}
+  @media(max-width:380px){.squad-filter-group{gap:6px}.squad-filter-label{font-size:11px}.squad-filter-pair .admin-child-picker{gap:4px}.squad-filter-pair .reason-chip{font-size:10.5px;padding:6px 7px}}
   .attendance-stats-table{min-width:0;width:100%;table-layout:fixed;}
   .attendance-stats-table th:first-child,.attendance-stats-table td:first-child{width:22%;}
   .attendance-stats-table th:not(:first-child),.attendance-stats-table td:not(:first-child){width:13%;}
@@ -2108,8 +2112,10 @@ function renderSummaryTab(){
   const squadForView=rosterForDate(todayKey);
   const squadSize = squadForView.length;
 
-  let html = `<div class="section-label">Squad availability — ${cfg.label}</div>`;
-  html += `<div class="roster-count">Full squad: <b>${squadSize}</b> — ${squadForView.join(', ') || 'no players added yet'}</div>`;
+  let html = `<div class="child-availability-instructions">
+    <strong>${activeSheet === 'match' ? 'Match' : 'Training'} squad availability out of ${squadSize}</strong>
+    Tap a session to expand the squad’s availability details.
+  </div>`;
 
   if(squadSize === 0){
     html += `<div class="empty-state">No players added yet.</div>`;
@@ -2117,14 +2123,17 @@ function renderSummaryTab(){
     return;
   }
 
-  html += `<div class="squad-filter-pair"><div class="squad-filter-group squad-date-filter"><div class="squad-filter-label">DATE RANGE</div><div class="admin-child-picker" style="margin-bottom:10px;">
-    <button type="button" class="reason-chip svdate-chip ${squadDateView==='current'?'selected':''}" data-svdate="current">Current &amp; future</button>
-    <button type="button" class="reason-chip svdate-chip ${squadDateView==='history'?'selected':''}" data-svdate="history">Past sessions</button>
-  </div></div>`;
-  html += `<div class="squad-filter-group squad-session-filter"><div class="squad-filter-label">SESSION FILTER</div><div class="admin-child-picker" style="margin-bottom:16px;">
-    <button type="button" class="reason-chip svfilter-chip ${squadViewFilter==='all'?'selected':''}" data-svfilter="all">All sessions</button>
-    <button type="button" class="reason-chip svfilter-chip ${squadViewFilter==='problem'?'selected':''}" data-svfilter="problem">Problem sessions (below ${cfg.threshold} or cancelled)</button>
-  </div></div></div>`;
+  html += `<div class="squad-filter-intro"><strong>Filters</strong><span>Use the options below to change the sessions displayed.</span></div>
+  <div class="squad-filter-pair">
+    <div class="squad-filter-group squad-date-filter"><div class="squad-filter-label">Date range</div><div class="admin-child-picker">
+      <button type="button" class="reason-chip svdate-chip ${squadDateView==='current'?'selected':''}" data-svdate="current">Current &amp; future</button>
+      <button type="button" class="reason-chip svdate-chip ${squadDateView==='history'?'selected':''}" data-svdate="history">Past</button>
+    </div></div>
+    <div class="squad-filter-group squad-session-filter"><div class="squad-filter-label">Sessions</div><div class="admin-child-picker">
+      <button type="button" class="reason-chip svfilter-chip ${squadViewFilter==='all'?'selected':''}" data-svfilter="all">All</button>
+      <button type="button" class="reason-chip svfilter-chip ${squadViewFilter==='problem'?'selected':''}" data-svfilter="problem">Problem</button>
+    </div></div>
+  </div>`;
 
   // Pass 1: build a row entry per date
   const entries = dates.map((d) => {
