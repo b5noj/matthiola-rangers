@@ -1222,11 +1222,14 @@ function showDataLoading(message){
   if(panel) panel.innerHTML=`<div class="loading">${message}</div>`;
 }
 const PAGE_DATA_REQUIREMENTS = {
-  mark:['settings','availability','fixtures','trainingInfo','extraDates','cancelledDates'],
-  summary:['settings','availability','fixtures','trainingInfo','extraDates','cancelledDates'],
-  stats:['settings','fixtures','results','trainingInfo','extraDates','cancelledDates'],
-  voting:['settings','fixtures','results','extraDates','cancelledDates']
+  mark:['settings','availability','fixtures','extraDates','cancelledDates'],
+  summary:['settings','availability','fixtures','extraDates','cancelledDates'],
+  stats:['settings','availability','fixtures','results','trainingInfo','extraDates','cancelledDates']
 };
+function currentPageDataReady(pageKey){
+  const required=PAGE_DATA_REQUIREMENTS[pageKey]||[];
+  return requiredServerDataReady(activeSheet==='training'&&(pageKey==='mark'||pageKey==='summary')?[...required,'trainingInfo']:required);
+}
 
 // ---- Firestore wiring ----
 
@@ -2639,8 +2642,8 @@ function renderAdminTab(){
     extra:['settings','extraDates'],
     fixtureImport:['settings','fixtures'],
     weekly:['settings','availability','fixtures','trainingInfo','extraDates','cancelledDates'],
-    bulkTraining:['settings','trainingInfo','extraDates'],
-    attendance:['settings','trainingInfo','extraDates']
+    bulkTraining:['settings'],
+    attendance:['settings','trainingInfo','extraDates','cancelledDates']
   };
   const required=adminRequirements[adminSubTab]||['settings'];
   const adminReady=required.every(key=>{
@@ -3802,19 +3805,18 @@ function render(){
   }
   if(activeSheet === 'stats'){
     document.getElementById('tabsBar').style.display='none';
-    if(!requiredServerDataReady(PAGE_DATA_REQUIREMENTS.stats)){showDataLoading('Loading the latest stats and attendance data…');return;}
+    if(!currentPageDataReady('stats')){showDataLoading('Loading the latest stats and attendance data…');return;}
     renderStats();
     return;
   }
   if(activeSheet === 'voting'){
     document.getElementById('tabsBar').style.display='none';
-    if(!requiredServerDataReady(PAGE_DATA_REQUIREMENTS.voting)){showDataLoading('Loading the latest fixture and voting information…');return;}
     renderVotingTab();
     return;
   }
   renderTabsBar();
   const pageKey=activeTab==='mark'?'mark':'summary';
-  if(!requiredServerDataReady(PAGE_DATA_REQUIREMENTS[pageKey])){showDataLoading(activeTab==='mark'?'Loading the latest availability and session information…':'Loading the latest squad availability…');return;}
+  if(!currentPageDataReady(pageKey)){showDataLoading(activeTab==='mark'?'Loading the latest availability and session information…':'Loading the latest squad availability…');return;}
   if(activeTab === 'mark') renderMarkTab();
   else renderSummaryTab();
 
