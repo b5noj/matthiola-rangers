@@ -1183,7 +1183,7 @@ function computeIsAdmin(){
 }
 
 function getMyChild(){
-  if(!currentUser || !parentRecordLoaded) return null;
+  if(!currentUser || !parentRecordLoaded || !settingsLoadedFromServer) return null;
   const email = currentUser.email.trim().toLowerCase();
   const p = parents[email];
   return (p && p.child && roster.includes(p.child)) ? p.child : null;
@@ -3700,7 +3700,7 @@ function renderVotingTab(){
 function renderTabsBar(){
   const tabsEl = document.getElementById('tabsBar');
   const myChild = getMyChild();
-  const markLabel = !parentsLoaded ? 'Loading…' : (myChild || 'My availability');
+  const markLabel = (!parentsLoaded || !settingsLoadedFromServer) ? 'Loading…' : (myChild || 'My availability');
   const tabsList = [
     {id:'mark', label: markLabel},
     {id:'summary', label:'Squad view'}
