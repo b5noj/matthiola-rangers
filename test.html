@@ -942,6 +942,10 @@ let teamName = DEFAULT_TEAM_NAME;
 let playerStartDates = {}; // player -> first date they should be included in attendance
 let playerEndDates = {}; // player -> final date they are part of the squad (inclusive)
 let settingsLoadedFromServer = false;
+let serverDataReady = {
+  availability:false, fixtures:false, results:false, trainingInfo:false,
+  extraDates:false, cancelledDates:false
+};
 let availability = {match:{}, training:{}};
 let availabilityMeta = {match:{}, training:{}}; // type -> name -> {updatedAt, updatedBy}
 let fixtures = {};        // dateKey -> {opponent, koTime, location}
@@ -1210,6 +1214,20 @@ async function loadCurrentParent(){
   }
 }
 
+function requiredServerDataReady(keys){
+  return keys.every(key=>key==='settings'?settingsLoadedFromServer:!!serverDataReady[key]);
+}
+function showDataLoading(message){
+  const panel=document.getElementById('panel');
+  if(panel) panel.innerHTML=`<div class="loading">${message}</div>`;
+}
+const PAGE_DATA_REQUIREMENTS = {
+  mark:['settings','availability','fixtures','trainingInfo','extraDates','cancelledDates'],
+  summary:['settings','availability','fixtures','trainingInfo','extraDates','cancelledDates'],
+  stats:['settings','fixtures','results','trainingInfo','extraDates','cancelledDates'],
+  voting:['settings','fixtures','results','extraDates','cancelledDates']
+};
+
 // ---- Firestore wiring ----
 
 async function ensureSettingsSeeded(){
@@ -1261,7 +1279,7 @@ function watchSettings(){
 }
 
 function watchAvailability(){
-  onSnapshot(collection(db, 'availability'), (snap) => {
+  onSnapshot(collection(db, 'availability'), {includeMetadataChanges:true}, (snap) => {
     const next = {match:{}, training:{}};
     const metaNext = {match:{}, training:{}};
     snap.forEach(docSnap => {
@@ -1277,15 +1295,17 @@ function watchAvailability(){
     });
     availability = next;
     availabilityMeta = metaNext;
+    if(!snap.metadata.fromCache) serverDataReady.availability=true;
     render();
   }, (err) => { console.error('Availability sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 function watchFixtures(){
-  onSnapshot(collection(db, 'fixtures'), (snap) => {
+  onSnapshot(collection(db, 'fixtures'), {includeMetadataChanges:true}, (snap) => {
     const next = {};
     snap.forEach(docSnap => { next[docSnap.id] = docSnap.data(); });
     fixtures = next;
+    if(!snap.metadata.fromCache) serverDataReady.fixtures=true;
     render();
   }, (err) => { console.error('Fixtures sync error', err); if(currentUser) showConnectionWarning(); });
 }
@@ -1295,22 +1315,24 @@ function showStatsSyncError(err, action='read'){
   if(currentUser) showConnectionWarning(getFriendlyErrorMessage(err, action==='write' ? 'save' : 'load'));
 }
 function watchResults(){
-  onSnapshot(collection(db, 'match_results'), (snap) => {
+  onSnapshot(collection(db, 'match_results'), {includeMetadataChanges:true}, (snap) => {
     const next = {};
     snap.forEach(docSnap => { next[docSnap.id] = docSnap.data(); });
     results = next;
+    if(!snap.metadata.fromCache) serverDataReady.results=true;
     render();
   }, (err) => { showStatsSyncError(err,'read'); });
 }
 
 function watchTrainingInfo(){
-  onSnapshot(collection(db, 'training_info'), (snap) => {
+  onSnapshot(collection(db, 'training_info'), {includeMetadataChanges:true}, (snap) => {
     const next = {};
     snap.forEach(docSnap => { next[docSnap.id] = docSnap.data(); });
     trainingInfo = next;
     const attendance = {};
     Object.entries(next).forEach(([key,data])=>{if(data.attendance?.completed)attendance[key]=data.attendance;});
     trainingAttendance = attendance;
+    if(!snap.metadata.fromCache) serverDataReady.trainingInfo=true;
     render();
   }, (err) => { console.error('Training info sync error', err); if(currentUser) showConnectionWarning(); });
 }
@@ -1319,58 +1341,65 @@ let stopParentsWatcher = null;
 let stopParentAccessWatcher = null;
 let adminParentsLoaded = false;
 let adminParentsLoadError = false;
+let adminParentAccessLoaded = false;
+let adminParentAccessLoadError = false;
 
 function watchParents(expectedUid){
-  return onSnapshot(collection(db, 'parents'), (snap) => {
+  return onSnapshot(collection(db, 'parents'), {includeMetadataChanges:true}, (snap) => {
     if(!currentUser || currentUser.uid!==expectedUid || !isAdmin) return;
     const next = {};
     snap.forEach(docSnap => { const email=docSnap.id.trim().toLowerCase(); next[email]=docSnap.data(); });
     parents = next;
-    parentsLoaded = true; adminParentsLoaded = true; adminParentsLoadError = false;
+    parentsLoaded = true;
+    if(!snap.metadata.fromCache){adminParentsLoaded=true;adminParentsLoadError=false;}
     computeIsAdmin();
     if(currentUser && parents[currentUser.email] && !parents[currentUser.email].name && currentUser.name){ const p=parents[currentUser.email]; saveParent(currentUser.email,currentUser.name,p.child||'',!!p.isAdmin); }
     render();
   }, (err) => { if(!currentUser || currentUser.uid!==expectedUid) return; adminParentsLoadError=true; console.error('Parents sync error',err); showConnectionWarning(); render(); });
 }
 function watchParentAccess(expectedUid){
-  return onSnapshot(collection(db, 'parent_access'), (snap) => {
+  return onSnapshot(collection(db, 'parent_access'), {includeMetadataChanges:true}, (snap) => {
     if(!currentUser || currentUser.uid!==expectedUid || !isAdmin) return;
-    const next={}; snap.forEach(docSnap=>{next[docSnap.id]=docSnap.data();}); parentAccess=next; render();
-  }, (err)=>{if(!currentUser || currentUser.uid!==expectedUid)return;console.error('Parent access sync error',err);showConnectionWarning();});
+    const next={}; snap.forEach(docSnap=>{next[docSnap.id]=docSnap.data();}); parentAccess=next;
+    if(!snap.metadata.fromCache){adminParentAccessLoaded=true;adminParentAccessLoadError=false;}
+    render();
+  }, (err)=>{if(!currentUser || currentUser.uid!==expectedUid)return;adminParentAccessLoadError=true;console.error('Parent access sync error',err);showConnectionWarning();render();});
 }
 function stopAdminWatchers(){
   if(stopParentsWatcher){stopParentsWatcher();stopParentsWatcher=null;}
   if(stopParentAccessWatcher){stopParentAccessWatcher();stopParentAccessWatcher=null;}
-  adminParentsLoaded=false; adminParentsLoadError=false; parentsLoaded=!!parentRecordLoaded; parentAccess={};
+  adminParentsLoaded=false; adminParentsLoadError=false; adminParentAccessLoaded=false; adminParentAccessLoadError=false; parentsLoaded=!!parentRecordLoaded; parentAccess={};
   parents=(currentUser && parentRecordLoaded && parents[currentUser.email])?{[currentUser.email]:parents[currentUser.email]}:{};
 }
 function startAdminWatchers(){
   if(!currentUser || !isAdmin)return;
   const uid=currentUser.uid;
   if(stopParentsWatcher)stopParentsWatcher(); if(stopParentAccessWatcher)stopParentAccessWatcher();
-  adminParentsLoaded=false; adminParentsLoadError=false;
+  adminParentsLoaded=false; adminParentsLoadError=false; adminParentAccessLoaded=false; adminParentAccessLoadError=false;
   stopParentsWatcher=watchParents(uid); stopParentAccessWatcher=watchParentAccess(uid);
 }
 function watchExtraDates(){
-  onSnapshot(collection(db, 'extra_dates'), (snap) => {
+  onSnapshot(collection(db, 'extra_dates'), {includeMetadataChanges:true}, (snap) => {
     const next = {match:{}, training:{}};
     snap.forEach(docSnap => {
       const data = docSnap.data();
       if(next[data.type]) next[data.type][data.date] = data;
     });
     extraDates = next;
+    if(!snap.metadata.fromCache) serverDataReady.extraDates=true;
     render();
   }, (err) => { console.error('Extra dates sync error', err); if(currentUser) showConnectionWarning(); });
 }
 
 function watchCancelledDates(){
-  onSnapshot(collection(db, 'cancelled_dates'), (snap) => {
+  onSnapshot(collection(db, 'cancelled_dates'), {includeMetadataChanges:true}, (snap) => {
     const next = {match:{}, training:{}};
     snap.forEach(docSnap => {
       const data = docSnap.data();
       if(next[data.type]) next[data.type][data.date] = true;
     });
     cancelledDates = next;
+    if(!snap.metadata.fromCache) serverDataReady.cancelledDates=true;
     render();
   }, (err) => { console.error('Cancelled dates sync error', err); if(currentUser) showConnectionWarning(); });
 }
@@ -2603,6 +2632,31 @@ function renderAdminTab(){
      <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
   </div>`;
 
+  const adminRequirements = {
+    squad:['settings','availability','parents'],
+    settings:['settings'],
+    parents:['parents','parentAccess'],
+    extra:['settings','extraDates'],
+    fixtureImport:['settings','fixtures'],
+    weekly:['settings','availability','fixtures','trainingInfo','extraDates','cancelledDates'],
+    bulkTraining:['settings','trainingInfo','extraDates'],
+    attendance:['settings','trainingInfo','extraDates']
+  };
+  const required=adminRequirements[adminSubTab]||['settings'];
+  const adminReady=required.every(key=>{
+    if(key==='settings') return settingsLoadedFromServer;
+    if(key==='parents') return adminParentsLoaded;
+    if(key==='parentAccess') return adminParentAccessLoaded;
+    return !!serverDataReady[key];
+  });
+  if(!adminReady){
+    const failed=(adminSubTab==='parents'&&(adminParentsLoadError||adminParentAccessLoadError));
+    html += `<div class="loading">${failed?'Unable to load the latest information. Check your connection and refresh.':'Loading the latest information…'}</div>`;
+    panel.innerHTML=html;
+    panel.querySelectorAll('.admin-subtab').forEach(el=>el.addEventListener('click',()=>{adminSubTab=el.dataset.subtab;render();}));
+    return;
+  }
+
   if(adminSubTab === 'squad' && !settingsLoadedFromServer){
     html += `<div class="loading">Loading the latest squad membership dates…</div>`;
   } else if(adminSubTab === 'squad'){
@@ -2734,8 +2788,9 @@ function renderAdminTab(){
       <button class="btn btn-ghost" id="addSeasonBtn" type="button" style="margin-top:8px;">+ Add season</button>
     </div>`;
   } else if(adminSubTab === 'parents'){
-    if(!adminParentsLoaded){
-      html += '<div class="loading" style="color:var(--ink-soft);">'+(adminParentsLoadError ? 'Unable to load parent links. Check your connection and try again.' : 'Loading parent links…')+'</div>';
+    if(!adminParentsLoaded || !adminParentAccessLoaded){
+      const loadFailed=adminParentsLoadError||adminParentAccessLoadError;
+      html += '<div class="loading" style="color:var(--ink-soft);">'+(loadFailed ? 'Unable to load the latest parent information. Check your connection and refresh.' : 'Loading the latest parent information…')+'</div>';
       panel.innerHTML=html;
       panel.querySelectorAll('.admin-subtab').forEach(el=>el.addEventListener('click',()=>{adminSubTab=el.dataset.subtab;render();}));
       return;
@@ -3747,15 +3802,19 @@ function render(){
   }
   if(activeSheet === 'stats'){
     document.getElementById('tabsBar').style.display='none';
+    if(!requiredServerDataReady(PAGE_DATA_REQUIREMENTS.stats)){showDataLoading('Loading the latest stats and attendance data…');return;}
     renderStats();
     return;
   }
   if(activeSheet === 'voting'){
     document.getElementById('tabsBar').style.display='none';
+    if(!requiredServerDataReady(PAGE_DATA_REQUIREMENTS.voting)){showDataLoading('Loading the latest fixture and voting information…');return;}
     renderVotingTab();
     return;
   }
   renderTabsBar();
+  const pageKey=activeTab==='mark'?'mark':'summary';
+  if(!requiredServerDataReady(PAGE_DATA_REQUIREMENTS[pageKey])){showDataLoading(activeTab==='mark'?'Loading the latest availability and session information…':'Loading the latest squad availability…');return;}
   if(activeTab === 'mark') renderMarkTab();
   else renderSummaryTab();
 
