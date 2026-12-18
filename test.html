@@ -1999,7 +1999,7 @@ function renderMarkTab(){
 
   const childEventLabel = activeSheet === 'match' ? 'match' : 'training session';
   const childInstruction = activeSheet === 'match'
-    ? `All slots start as <b style="color:var(--good);">Available</b>. Tap a slot to mark it <b style="color:var(--red);">Unavailable</b>. If your child can’t attend any part of the match, use <b style="color:#76520A;">Mark out all slots</b>.`
+    ? `All slots start as <b style="color:var(--good);">Available</b>. Tap a slot to mark it <b style="color:var(--red);">Unavailable</b>. Use <b style="color:#76520A;">Mark out all slots</b> if unavailable for every time slot.`
     : `The session starts as <b style="color:var(--good);">Available</b>. Tap the session to mark it <b style="color:var(--red);">Unavailable</b>.`;
   html += `<div class="child-availability-instructions">
     <strong>${escapeHtml(myChild)}’s ${childEventLabel} availability</strong>
