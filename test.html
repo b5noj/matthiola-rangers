@@ -397,6 +397,23 @@
     padding:9px 12px; margin-bottom:8px; font-size:13px;
   }
   .admin-list-row span{ word-break:break-word; }
+  .squad-membership-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px;margin-bottom:16px;}
+  .squad-membership-card{min-width:0;background:#fff;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;}
+  .squad-membership-card.expanded{border-color:var(--brand-light);box-shadow:0 2px 8px rgba(58,23,7,.07);}
+  .squad-membership-toggle{width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:3px 6px;padding:10px;background:transparent;border:0;text-align:left;cursor:pointer;color:var(--ink);font-family:inherit;}
+  .squad-membership-player{font-size:13px;font-weight:800;overflow-wrap:anywhere;align-self:center;}
+  .squad-membership-chevron{grid-column:2;grid-row:1/3;align-self:center;justify-self:center;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:var(--ok-soft);color:var(--brand);font-size:17px;font-weight:700;}
+  .squad-membership-summary{font-size:10px;line-height:1.35;color:var(--ink-soft);grid-column:1;}
+  .squad-membership-details{padding:0 10px 10px;border-top:1px solid var(--line);}
+  .squad-membership-dates{display:grid;grid-template-columns:1fr;gap:7px;padding-top:9px;}
+  .squad-membership-dates label{display:block;min-width:0;font-size:10px;font-weight:700;color:var(--ink-soft);}
+  .squad-membership-dates input{display:block;width:100%;min-width:0;margin-top:3px;padding:7px 5px;font-size:11px;}
+  .squad-membership-actions{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:9px;}
+  .squad-membership-actions>div{display:flex;gap:5px;flex-shrink:0;}
+  .squad-membership-last-update{font-size:9px;line-height:1.3;color:var(--ink-soft);min-width:0;}
+  .squad-membership-save{padding:5px 9px;font-size:10px;}
+  .squad-membership-edit{display:flex;flex-wrap:wrap;gap:6px;padding:9px;border-top:1px solid var(--line);}
+  @media(min-width:560px){.squad-membership-grid{grid-template-columns:repeat(auto-fit,minmax(205px,1fr));}.squad-membership-dates{grid-template-columns:1fr 1fr;}}
   .admin-remove{ padding:5px 12px; font-size:11.5px; flex-shrink:0; }
   .admin-form{
     background:#fff; border:1.5px solid var(--border); border-radius:10px; padding:14px;
@@ -913,6 +930,7 @@ let adminFormChild = '';
 let adminFormIsAdmin = false;
 let adminFormOriginalEmail = null; // set when editing an existing parent, null when adding new
 let editingPlayerName = null;
+let squadExpandedPlayers = new Set();
 let extraDates = {match:{}, training:{}}; // type -> dateKey -> {slots:[...]}
 let cancelledDates = {match:{}, training:{}}; // type -> dateKey -> true
 let adminExtraType = 'match';
@@ -2473,37 +2491,45 @@ function renderAdminTab(){
 
   if(adminSubTab === 'squad'){
     html += `<div class="hint">Add and rename players, and manage when each player belongs to the squad. Membership dates control eligibility for each event; historical records are retained.</div>`;
-    html += `<div class="admin-list">`;
+    html += `<div class="squad-membership-grid">`;
     roster.forEach(name => {
-      if(editingPlayerName === name){
-        html += `<div class="admin-list-row">
-          <input class="fx-input" id="renamePlayerInput" style="margin:0; flex:1;" value="${escapeAttr(name)}" maxlength="40"/>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button class="btn btn-amber admin-remove" data-saverename="${escapeAttr(name)}">Save</button>
+      const joined=playerStartDates[name]||playerAttendanceStartDate(name)||'';
+      const left=playerEndDates[name]||'';
+      const expanded=squadExpandedPlayers.has(name)||editingPlayerName===name;
+      const matchMeta=availabilityMeta.match[name], trainingMeta=availabilityMeta.training[name];
+      const latest=[matchMeta,trainingMeta].filter(m=>m&&m.updatedAt).sort((a,b)=>b.updatedAt-a.updatedAt)[0];
+      const lastUpdateText=latest?`Last updated ${timeAgo(latest.updatedAt)}${latest.updatedBy?` by ${escapeHtml(latest.updatedBy)}`:''}`:'No availability marked yet';
+      const membershipText=left?`Joined ${formatAdminDateDisplay(joined)} · Left ${formatAdminDateDisplay(left)}`:`Joined ${formatAdminDateDisplay(joined)} · Current squad`;
+      html += `<div class="squad-membership-card ${expanded?'expanded':''}">
+        <button type="button" class="squad-membership-toggle" data-expand-player="${escapeAttr(name)}" aria-expanded="${expanded?'true':'false'}">
+          <span class="squad-membership-player">${escapeHtml(name)}</span>
+          <span class="squad-membership-chevron">${expanded?'−':'+'}</span>
+          <span class="squad-membership-summary">${membershipText}</span>
+        </button>`;
+      if(expanded){
+        if(editingPlayerName===name){
+          html += `<div class="squad-membership-edit">
+            <input class="fx-input" id="renamePlayerInput" style="margin:0;min-width:0;flex:1;" value="${escapeAttr(name)}" maxlength="40"/>
+            <button class="btn btn-amber admin-remove" data-saverename="${escapeAttr(name)}">Save name</button>
             <button class="btn btn-ghost admin-remove" data-cancelrename="1">Cancel</button>
-          </div>
-        </div>`;
-      } else {
-        const joined=playerStartDates[name]||playerAttendanceStartDate(name);
-        const left=playerEndDates[name]||'';
-        const matchMeta = availabilityMeta.match[name];
-        const trainingMeta = availabilityMeta.training[name];
-        const latest = [matchMeta, trainingMeta]
-          .filter(m => m && m.updatedAt)
-          .sort((a,b) => b.updatedAt - a.updatedAt)[0];
-        const lastUpdateText = latest
-          ? `Last updated ${timeAgo(latest.updatedAt)}${latest.updatedBy ? ` by ${escapeHtml(latest.updatedBy)}` : ''}`
-          : 'No availability marked yet';
-        html += `<div class="admin-list-row" style="align-items:flex-start;flex-wrap:wrap;">
-          <span style="min-width:100px;flex:1;">${escapeHtml(name)}<br><span style="font-size:11px;color:var(--ink-soft);font-weight:500;">${lastUpdateText}</span></span>
-          <button class="btn btn-ghost admin-remove" data-editplayer="${escapeAttr(name)}">Rename</button>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;">
-            <label style="font-size:11px;color:var(--ink-soft);">Date joined<input type="date" class="fx-input" data-player-joined="${escapeAttr(name)}" value="${escapeAttr(joined||'')}" style="width:100%;box-sizing:border-box;margin-top:4px;"/></label>
-            <label style="font-size:11px;color:var(--ink-soft);">Date left<input type="date" class="fx-input" data-player-left="${escapeAttr(name)}" value="${escapeAttr(left)}" style="width:100%;box-sizing:border-box;margin-top:4px;"/></label>
-          </div>
-          <button class="btn btn-amber" data-save-membership="${escapeAttr(name)}" style="width:100%;">Save membership dates</button>
-        </div>`;
+          </div>`;
+        }else{
+          html += `<div class="squad-membership-details">
+            <div class="squad-membership-dates">
+              <label>Date joined<input type="date" class="fx-input" data-player-joined="${escapeAttr(name)}" value="${escapeAttr(joined)}"/></label>
+              <label>Date left<input type="date" class="fx-input" data-player-left="${escapeAttr(name)}" value="${escapeAttr(left)}"/></label>
+            </div>
+            <div class="squad-membership-actions">
+              <span class="squad-membership-last-update">${lastUpdateText}</span>
+              <div>
+                <button class="btn btn-ghost admin-remove" data-editplayer="${escapeAttr(name)}">Rename</button>
+                <button class="btn btn-amber squad-membership-save" data-save-membership="${escapeAttr(name)}" aria-label="Save membership dates for ${escapeAttr(name)}">Save</button>
+              </div>
+            </div>
+          </div>`;
+        }
       }
+      html += `</div>`;
     });
     html += `</div>`;
     html += `<div class="add-player-row">
@@ -2738,7 +2764,15 @@ ${renderTimePicker('extraKoTime',adminExtraKoTime,'Extra fixture kick-off time')
   if(addBtn) addBtn.addEventListener('click', addPlayer);
   const newInput = document.getElementById('newPlayerInput');
   if(newInput) newInput.addEventListener('keydown', e => { if(e.key==='Enter') addPlayer(); });
-panel.querySelectorAll('[data-save-membership]').forEach(el=>{
+panel.querySelectorAll('[data-expand-player]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const name=el.dataset.expandPlayer;
+      if(squadExpandedPlayers.has(name)) squadExpandedPlayers.delete(name);
+      else squadExpandedPlayers.add(name);
+      render();
+    });
+  });
+  panel.querySelectorAll('[data-save-membership]').forEach(el=>{
     el.addEventListener('click',async()=>{
       const name=el.dataset.saveMembership;
       const joined=panel.querySelector('[data-player-joined="'+CSS.escape(name)+'"]')?.value||'';
