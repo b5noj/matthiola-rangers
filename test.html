@@ -2110,6 +2110,10 @@ function renderSummaryTab(){
 
   let html = `<div class="section-label">Squad availability — ${cfg.label}</div>`;
   html += `<div class="roster-count">Full squad: <b>${squadSize}</b> — ${squadForView.join(', ') || 'no players added yet'}</div>`;
+  html += `<div class="child-availability-instructions">
+    <strong>Squad availability</strong>
+    Tap a session to expand the availability details. Admins can tap a player’s name to update their availability.
+  </div>`;
 
   if(squadSize === 0){
     html += `<div class="empty-state">No players added yet.</div>`;
