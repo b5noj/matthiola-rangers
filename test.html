@@ -643,13 +643,14 @@
   .stats-season-wrap label{display:block;font-size:9px;font-weight:800;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px;letter-spacing:.04em;}
   .stats-season-select{width:100%;padding:7px 8px;border:1.5px solid var(--border);border-radius:7px;background:#fff;font:700 12px Inter,sans-serif;color:var(--ink);}
   .stats-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px;} .stats-nav-btn{font-size:11px;padding:9px 2px;}
-   .squad-filter-pair{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 14px;}
-  .squad-filter-group{min-width:0;margin:0;padding:0;border:0;background:transparent;}
-  .squad-filter-label{font-size:12px;font-weight:700;letter-spacing:0;color:var(--ink-soft);margin:0 0 5px;}
-  .squad-filter-pair .admin-child-picker{display:flex;flex-wrap:nowrap;gap:3px;padding:3px;border-radius:9px;background:#eef1f4;}
-  .squad-filter-pair .reason-chip{flex:1 1 0;min-width:0;margin:0;padding:8px 6px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink-soft);font-size:12px;font-weight:600;line-height:1.2;white-space:normal;}
-  .squad-filter-pair .reason-chip.selected{background:#fff;border-color:#dce1e6;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08);}
-  @media(max-width:520px){.squad-filter-pair{gap:9px}.squad-filter-label{font-size:11.5px}.squad-filter-pair .reason-chip{font-size:11px;padding:8px 4px}}
+   .squad-filter-pair{display:flex;flex-direction:column;gap:0;margin:0 0 14px;}
+  .squad-filter-group{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;margin:0;padding:9px 0;border:0;border-bottom:1px solid var(--border);background:transparent;}
+  .squad-filter-group:last-child{border-bottom:0;}
+  .squad-filter-label{flex:0 0 auto;font-size:12px;font-weight:700;letter-spacing:0;color:var(--ink);margin:0;}
+  .squad-filter-pair .admin-child-picker{display:flex;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin:0;}
+  .squad-filter-pair .reason-chip{flex:0 0 auto;min-width:0;margin:0;padding:6px 10px;border:1px solid #dfe3e7;border-radius:999px;background:#f2f4f6;color:#59636e;font-size:11.5px;font-weight:600;line-height:1.2;white-space:nowrap;}
+  .squad-filter-pair .reason-chip.selected{background:var(--good-soft);border-color:var(--good);color:var(--good);box-shadow:none;}
+  @media(max-width:380px){.squad-filter-group{gap:6px}.squad-filter-label{font-size:11px}.squad-filter-pair .admin-child-picker{gap:4px}.squad-filter-pair .reason-chip{font-size:10.5px;padding:6px 7px}}
   .attendance-stats-table{min-width:0;width:100%;table-layout:fixed;}
   .attendance-stats-table th:first-child,.attendance-stats-table td:first-child{width:22%;}
   .attendance-stats-table th:not(:first-child),.attendance-stats-table td:not(:first-child){width:13%;}
@@ -2122,11 +2123,11 @@ function renderSummaryTab(){
   html += `<div class="squad-filter-pair">
     <div class="squad-filter-group squad-date-filter"><div class="squad-filter-label">Date range</div><div class="admin-child-picker">
       <button type="button" class="reason-chip svdate-chip ${squadDateView==='current'?'selected':''}" data-svdate="current">Current &amp; future</button>
-      <button type="button" class="reason-chip svdate-chip ${squadDateView==='history'?'selected':''}" data-svdate="history">Past sessions</button>
+      <button type="button" class="reason-chip svdate-chip ${squadDateView==='history'?'selected':''}" data-svdate="history">Past</button>
     </div></div>
     <div class="squad-filter-group squad-session-filter"><div class="squad-filter-label">Sessions</div><div class="admin-child-picker">
-      <button type="button" class="reason-chip svfilter-chip ${squadViewFilter==='all'?'selected':''}" data-svfilter="all">All sessions</button>
-      <button type="button" class="reason-chip svfilter-chip ${squadViewFilter==='problem'?'selected':''}" data-svfilter="problem">Problem sessions</button>
+      <button type="button" class="reason-chip svfilter-chip ${squadViewFilter==='all'?'selected':''}" data-svfilter="all">All</button>
+      <button type="button" class="reason-chip svfilter-chip ${squadViewFilter==='problem'?'selected':''}" data-svfilter="problem">Problem</button>
     </div></div>
   </div>`;
 
