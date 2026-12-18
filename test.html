@@ -2598,7 +2598,7 @@ function renderAdminTab(){
       const latest=[matchMeta,trainingMeta].filter(m=>m&&m.updatedAt).sort((a,b)=>b.updatedAt-a.updatedAt)[0];
       const updatedByEmail=String(latest?.updatedBy||'').trim().toLowerCase();
       const updatedByName=updatedByEmail?(parents[updatedByEmail]?.name||updatedByEmail):'';
-      const lastUpdateText=latest?`Last availability update: ${timeAgo(latest.updatedAt)}${updatedByName?` · ${escapeHtml(updatedByName)}`:''}`:'No availability update yet';
+      const lastUpdateText=latest?`${timeAgo(latest.updatedAt)}${updatedByName?` · ${escapeHtml(updatedByName)}`:''}`:'No update yet';
       const membershipText=left?`Joined ${formatAdminDateDisplay(joined)} · Left ${formatAdminDateDisplay(left)}`:`Joined ${formatAdminDateDisplay(joined)} · No leaving date`;
       html += `<div class="squad-membership-card ${expanded?'expanded':''}">
         <button type="button" class="squad-membership-toggle" data-expand-player="${escapeAttr(name)}" aria-expanded="${expanded?'true':'false'}">
