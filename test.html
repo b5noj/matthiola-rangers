@@ -2708,7 +2708,8 @@ function renderAdminTab(){
     });
     html += `</div>`;
     if(addingParent) html += `<div class='parent-admin-card expanded'>${parentEditorMarkup()}</div>`;
-    else if(!parentExpandedEmails.size) html += `<div class='add-player-row'><button class='btn btn-amber' type='button' id='addParentBtn'>+ Add parent</button></div>`;  } else if(adminSubTab === 'fixtureImport') {
+    else if(!parentExpandedEmails.size) html += `<div class='add-player-row'><button class='btn btn-amber' type='button' id='addParentBtn'>+ Add parent</button></div>`;
+  } else if(adminSubTab === 'fixtureImport') {
     html += `<div class="admin-form" style="margin-bottom:14px;">
       <div class="admin-label-sm">Import opponent names from FA Full-Time</div>
       <div class="hint">Paste the copied FA Full-Time fixture table (including its header), then select Preview import. Check the dates and opponent names in the preview, tick the fixtures you want, and select Save selected. The import updates opponent names only — existing kick-off times, venues, match types, time slots and other fixture details are preserved. If a date already has an opponent name, the imported name will replace it.</div>
