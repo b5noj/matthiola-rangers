@@ -941,6 +941,7 @@ let seasons = [{name:'2026/27',start:'2026-08-01'}];
 let teamName = DEFAULT_TEAM_NAME;
 let playerStartDates = {}; // player -> first date they should be included in attendance
 let playerEndDates = {}; // player -> final date they are part of the squad (inclusive)
+let settingsLoadedFromServer = false;
 let availability = {match:{}, training:{}};
 let availabilityMeta = {match:{}, training:{}}; // type -> name -> {updatedAt, updatedBy}
 let fixtures = {};        // dateKey -> {opponent, koTime, location}
@@ -1220,7 +1221,9 @@ async function ensureSettingsSeeded(){
 }
 
 function watchSettings(){
-  onSnapshot(doc(db, 'team_config', 'settings'), (snap) => {
+  onSnapshot(doc(db, 'team_config', 'settings'), {includeMetadataChanges:true}, (snap) => {
+    // Ignore the initial local cache for membership display. Wait for the
+    // server-confirmed settings snapshot so stale cached dates aren't shown.
     if(snap.exists()){
       const data = snap.data();
       teamName = data.teamName || DEFAULT_TEAM_NAME;
@@ -1250,6 +1253,7 @@ function watchSettings(){
       SHEETS.training.dayOfWeek=scheduleConfig.training.dayOfWeek;
       SHEETS.training.slots=scheduleConfig.training.slots.map(s=>({...s}));
     }
+    if(!snap.metadata.fromCache) settingsLoadedFromServer = true;
     if(roster.length && !selectedPlayer) selectedPlayer = roster[0];
     if(roster.length && !roster.includes(selectedPlayer)) selectedPlayer = roster[0];
     render();
@@ -2599,7 +2603,9 @@ function renderAdminTab(){
      <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
   </div>`;
 
-  if(adminSubTab === 'squad'){
+  if(adminSubTab === 'squad' && !settingsLoadedFromServer){
+    html += `<div class="loading">Loading the latest squad membership dates…</div>`;
+  } else if(adminSubTab === 'squad'){
     html += `<div class="hint">Add and rename players, and manage when each player belongs to the squad. Membership dates control eligibility for each event; historical records are retained.</div>`;
     const todayKey=isoDate(new Date());
     const activeSquadFilter=squadFilter||'active';
