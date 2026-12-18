@@ -882,6 +882,7 @@ let scheduleConfig = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
 let seasons = [{name:'2026/27',start:'2026-08-01'}];
 let teamName = DEFAULT_TEAM_NAME;
 let playerStartDates = {}; // player -> first date they should be included in attendance
+let playerEndDates = {}; // player -> final date they are part of the squad (inclusive)
 let availability = {match:{}, training:{}};
 let availabilityMeta = {match:{}, training:{}}; // type -> name -> {updatedAt, updatedBy}
 let fixtures = {};        // dateKey -> {opponent, koTime, location}
@@ -1164,6 +1165,7 @@ function watchSettings(){
       statsSeason = getDashboardSeason();
       roster = Array.isArray(data.roster) && data.roster.length ? data.roster : DEFAULT_ROSTER.slice();
       playerStartDates = data.playerStartDates && typeof data.playerStartDates==='object' ? data.playerStartDates : {};
+      playerEndDates = data.playerEndDates && typeof data.playerEndDates==='object' ? data.playerEndDates : {};
       const matchMin = Number(data.matchMinPlayers);
       const trainingMin = Number(data.trainingMinPlayers);
       SHEETS.match.threshold = Number.isFinite(matchMin) && matchMin >= 1 ? matchMin : 7;
@@ -1317,7 +1319,7 @@ async function removeCancelledDate(type, dateKey){
 }
 
 async function saveSettings(){
-  try{ await setDoc(doc(db, 'team_config', 'settings'), { teamName, roster, playerStartDates, matchMinPlayers: SHEETS.match.threshold, trainingMinPlayers: SHEETS.training.threshold }, {merge:true}); }
+  try{ await setDoc(doc(db, 'team_config', 'settings'), { teamName, roster, playerStartDates, playerEndDates, matchMinPlayers: SHEETS.match.threshold, trainingMinPlayers: SHEETS.training.threshold }, {merge:true}); }
   catch(e){ console.error('Failed to save settings', e); showConnectionWarning(); }
 }
 
@@ -1478,6 +1480,13 @@ function showConnectionSuccess(message='Saved successfully.', duration=3000){
 
 // ---- Local state helpers ----
 
+function playerEligibleOnDate(name,dateKey){
+  if(!name||!dateKey)return false;
+  const joined=playerStartDates[name]||playerAttendanceStartDate(name)||normaliseSeasons(seasons)[0]?.start||'0000-01-01';
+  const left=playerEndDates[name]||'';
+  return dateKey>=joined&&(!left||dateKey<=left);
+}
+function rosterForDate(dateKey){ return roster.filter(name=>playerEligibleOnDate(name,dateKey)); }
 function ensurePlayerSlot(type, name, dateKey){
   if(!availability[type]) availability[type] = {};
   if(!availability[type][name]) availability[type][name] = {};
@@ -1557,6 +1566,7 @@ async function addPlayer(){
   if(roster.includes(name)){ input.value=''; return; }
   roster.push(name);
   playerStartDates[name] = isoDate(new Date());
+  delete playerEndDates[name];
   availability.match[name] = {};
   availability.training[name] = {};
   await saveSettings();
@@ -1575,6 +1585,8 @@ async function renamePlayer(oldName, newName){
   if(roster.includes(newName)) return; // name clash, silently ignore
 
   roster = roster.map(n => n === oldName ? newName : n);
+  if(playerStartDates[oldName]){playerStartDates[newName]=playerStartDates[oldName];delete playerStartDates[oldName];}
+  if(playerEndDates[oldName]){playerEndDates[newName]=playerEndDates[oldName];delete playerEndDates[oldName];}
   await saveSettings();
 
   for(const type of ['match','training']){
@@ -1835,8 +1847,8 @@ function renderLoginScreen(){
 function renderMarkTab(){
   const panel = document.getElementById('panel');
   const cfg = SHEETS[activeSheet];
-  const dates = getDatesForSheet(activeSheet);
   const myChild = getMyChild();
+  const dates = getDatesForSheet(activeSheet).filter(d=>playerEligibleOnDate(myChild,isoDate(d)));
   selectedPlayer = myChild;
 
   let html = '';
@@ -1941,7 +1953,8 @@ function renderSummaryTab(){
   const dates = getDatesForSheet(activeSheet,true).filter(d=>squadDateView==='history'?isoDate(d)<todayKey:isoDate(d)>=todayKey);
   // Past sessions should read newest-first; current and future remain chronological.
   if(squadDateView==='history') dates.sort((a,b)=>isoDate(b).localeCompare(isoDate(a)));
-  const squadSize = roster.length;
+  const squadForView=rosterForDate(todayKey);
+  const squadSize = squadForView.length;
 
   let html = `<div class="section-label">Squad availability — ${cfg.label}</div>`;
   html += `<div class="roster-count">Full squad: <b>${squadSize}</b> — ${roster.join(', ') || 'no players added yet'}</div>`;
@@ -1971,11 +1984,12 @@ function renderSummaryTab(){
     let slotsHtml = '';
     let detailHtml = '';
     dateSlots.forEach(s => {
-      const missing = roster.filter(name => {
+      const eventRoster=rosterForDate(key);
+      const missing = eventRoster.filter(name => {
         const slot = (availability[activeSheet][name] && availability[activeSheet][name][key]) || {};
         return !!slot[s.id];
       });
-      const availableNames = roster.filter(name => !missing.includes(name));
+      const availableNames = eventRoster.filter(name => !missing.includes(name));
       const available = availableNames.length;
       const warn = cfg.threshold !== null && available < cfg.threshold;
       const good = cfg.threshold !== null && available >= cfg.threshold;
@@ -2164,7 +2178,7 @@ function getRelevantMatchSlot(dateKey){
 function namesForSlot(type, dateKey, slotId){
   const availableNames = [];
   const unavailableNames = [];
-  roster.forEach(name => {
+  rosterForDate(dateKey).forEach(name => {
     const slot = (availability[type][name] && availability[type][name][dateKey]) || {};
     if(slot[slotId]) unavailableNames.push(name);
     else availableNames.push(name);
@@ -2172,7 +2186,7 @@ function namesForSlot(type, dateKey, slotId){
   return {availableNames, unavailableNames};
 }
 function weeklyPlayerGrid(type, dateKey, slotId){
-  const names = roster.map(name => {
+  const names = rosterForDate(dateKey).map(name => {
     const slot = (availability[type][name] && availability[type][name][dateKey]) || {};
     const unavailable = !!slot[slotId];
     return `${unavailable ? '❌' : '✅'} ${name}`;
@@ -2186,11 +2200,12 @@ function weeklyPlayerGrid(type, dateKey, slotId){
 }
 function weeklyAvailabilitySummary(type, dateKey, slotId){
   let available = 0;
-  roster.forEach(name => {
+  const eventRoster=rosterForDate(dateKey);
+  eventRoster.forEach(name => {
     const slot = (availability[type][name] && availability[type][name][dateKey]) || {};
     if(!slot[slotId]) available++;
   });
-  const total = roster.length;
+  const total = eventRoster.length;
   const threshold = SHEETS[type]?.threshold ?? 7;
   const traffic = available >= threshold ? '🟢' : '🔴';
   return {available, total, traffic};
@@ -2457,7 +2472,7 @@ function renderAdminTab(){
   </div>`;
 
   if(adminSubTab === 'squad'){
-    html += `<div class="hint">Add, rename, or remove players. Renaming carries their availability history across automatically; removing does not delete it.</div>`;
+    html += `<div class="hint">Add and rename players, and manage when each player belongs to the squad. Membership dates control eligibility for each event; historical records are retained.</div>`;
     html += `<div class="admin-list">`;
     roster.forEach(name => {
       if(editingPlayerName === name){
@@ -2469,6 +2484,8 @@ function renderAdminTab(){
           </div>
         </div>`;
       } else {
+        const joined=playerStartDates[name]||playerAttendanceStartDate(name);
+        const left=playerEndDates[name]||'';
         const matchMeta = availabilityMeta.match[name];
         const trainingMeta = availabilityMeta.training[name];
         const latest = [matchMeta, trainingMeta]
@@ -2477,12 +2494,14 @@ function renderAdminTab(){
         const lastUpdateText = latest
           ? `Last updated ${timeAgo(latest.updatedAt)}${latest.updatedBy ? ` by ${escapeHtml(latest.updatedBy)}` : ''}`
           : 'No availability marked yet';
-        html += `<div class="admin-list-row">
-          <span>${escapeHtml(name)}<br><span style="font-size:11px; color:var(--ink-soft); font-weight:500;">${lastUpdateText}</span></span>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button class="btn btn-ghost admin-remove" data-editplayer="${escapeAttr(name)}">Rename</button>
-            <button class="btn btn-ghost admin-remove" data-removeplayer="${escapeAttr(name)}">Remove</button>
+        html += `<div class="admin-list-row" style="align-items:flex-start;flex-wrap:wrap;">
+          <span style="min-width:100px;flex:1;">${escapeHtml(name)}<br><span style="font-size:11px;color:var(--ink-soft);font-weight:500;">${lastUpdateText}</span></span>
+          <button class="btn btn-ghost admin-remove" data-editplayer="${escapeAttr(name)}">Rename</button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;">
+            <label style="font-size:11px;color:var(--ink-soft);">Date joined<input type="date" class="fx-input" data-player-joined="${escapeAttr(name)}" value="${escapeAttr(joined||'')}" style="width:100%;box-sizing:border-box;margin-top:4px;"/></label>
+            <label style="font-size:11px;color:var(--ink-soft);">Date left<input type="date" class="fx-input" data-player-left="${escapeAttr(name)}" value="${escapeAttr(left)}" style="width:100%;box-sizing:border-box;margin-top:4px;"/></label>
           </div>
+          <button class="btn btn-amber" data-save-membership="${escapeAttr(name)}" style="width:100%;">Save membership dates</button>
         </div>`;
       }
     });
@@ -2718,7 +2737,21 @@ ${renderTimePicker('extraKoTime',adminExtraKoTime,'Extra fixture kick-off time')
   if(addBtn) addBtn.addEventListener('click', addPlayer);
   const newInput = document.getElementById('newPlayerInput');
   if(newInput) newInput.addEventListener('keydown', e => { if(e.key==='Enter') addPlayer(); });
-panel.querySelectorAll('[data-removeplayer]').forEach(el => {
+panel.querySelectorAll('[data-save-membership]').forEach(el=>{
+    el.addEventListener('click',async()=>{
+      const name=el.dataset.saveMembership;
+      const joined=panel.querySelector('[data-player-joined="'+CSS.escape(name)+'"]')?.value||'';
+      const left=panel.querySelector('[data-player-left="'+CSS.escape(name)+'"]')?.value||'';
+      if(!joined){showConnectionWarning('Please enter a date joined.');return;}
+      if(left&&left<joined){showConnectionWarning('Date left cannot be earlier than date joined.');return;}
+      playerStartDates[name]=joined;
+      if(left)playerEndDates[name]=left;else delete playerEndDates[name];
+      await saveSettings();
+      showConnectionSuccess('Squad membership dates saved.');
+      render();
+    });
+  });
+  panel.querySelectorAll('[data-removeplayer]').forEach(el => {
     el.addEventListener('click', () => removePlayer(el.dataset.removeplayer));
   });
   panel.querySelectorAll('[data-editplayer]').forEach(el => {
@@ -3129,8 +3162,9 @@ function renderTrainingRegisterTab(){
   const panel=document.getElementById('panel'), dates=trainingAttendanceDates();
   if(!attendanceDate||!dates.includes(attendanceDate))attendanceDate=dates.find(k=>!trainingAttendance[k]?.completed)||dates[0]||'';
   const old=trainingAttendance[attendanceDate]||{};
-  if(attendanceDraft.__date!==attendanceDate){attendanceDraft=old.completed?{...(old.players||{}),__date:attendanceDate}:Object.fromEntries([...roster.map(n=>[n,true]),['__date',attendanceDate]]);}
-  const states=roster.map(n=>({name:n,status:typeof attendanceDraft[n]==='boolean'?attendanceDraft[n]:null}));
+  const eventRoster=rosterForDate(attendanceDate);
+  if(attendanceDraft.__date!==attendanceDate){attendanceDraft=old.completed?{...(old.players||{}),__date:attendanceDate}:Object.fromEntries([...eventRoster.map(n=>[n,true]),['__date',attendanceDate]]);}
+  const states=eventRoster.map(n=>({name:n,status:typeof attendanceDraft[n]==='boolean'?attendanceDraft[n]:null}));
   const present=states.filter(x=>x.status===true).length, absent=states.filter(x=>x.status===false).length;
   const opts=dates.map(k=>'<option value="'+k+'" '+(k===attendanceDate?'selected':'')+'>'+new Date(k+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(trainingAttendance[k]?.completed?' ✓':'')+'</option>').join('');
   const people=states.map(x=>'<div class="admin-list-row"><b>'+escapeHtml(x.name)+'</b><div style="display:flex;gap:6px;"><button class="btn '+(x.status===true?'btn-amber':'btn-ghost')+'" data-att-player="'+escapeAttr(x.name)+'" data-att-value="1">Present</button><button class="btn '+(x.status===false?'btn-amber':'btn-ghost')+'" data-att-player="'+escapeAttr(x.name)+'" data-att-value="0">Absent</button></div></div>').join('');
@@ -3138,12 +3172,12 @@ function renderTrainingRegisterTab(){
     (attendanceDate?'<div class="admin-form"><b>'+new Date(attendanceDate+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</b><div class="fx-hint">'+present+' present · '+absent+' absent · '+(states.length-present-absent)+' unmarked</div><div style="display:flex;gap:8px;margin:12px 0;"><button class="btn btn-ghost" id="attAllPresent">Mark all present</button><button class="btn btn-ghost" id="attClear">Mark all absent</button></div><div class="admin-list">'+people+'</div><button class="btn btn-amber" id="attSave" style="width:100%;margin-top:14px;" '+(states.some(x=>x.status===null)?'disabled':'')+'>Save training register</button>'+(old.completed?'<div class="fx-hint">Saved register — you can amend it and save again.</div>':'')+'</div>':'<div class="empty-state">No past training dates found for this season.</div>');
   panel.querySelectorAll('[data-reg-subtab]').forEach(el=>el.addEventListener('click',()=>{adminSubTab=el.dataset.regSubtab;render();}));
   document.getElementById('attendanceDateSelect')?.addEventListener('change',e=>{attendanceDate=e.target.value;attendanceDraft={};renderTrainingRegisterTab();});
-  document.getElementById('attAllPresent')?.addEventListener('click',()=>{roster.forEach(n=>attendanceDraft[n]=true);attendanceDraft.__date=attendanceDate;renderTrainingRegisterTab();});
-  document.getElementById('attClear')?.addEventListener('click',()=>{roster.forEach(n=>attendanceDraft[n]=false);attendanceDraft.__date=attendanceDate;renderTrainingRegisterTab();});
+  document.getElementById('attAllPresent')?.addEventListener('click',()=>{rosterForDate(attendanceDate).forEach(n=>attendanceDraft[n]=true);attendanceDraft.__date=attendanceDate;renderTrainingRegisterTab();});
+  document.getElementById('attClear')?.addEventListener('click',()=>{rosterForDate(attendanceDate).forEach(n=>attendanceDraft[n]=false);attendanceDraft.__date=attendanceDate;renderTrainingRegisterTab();});
   panel.querySelectorAll('[data-att-player]').forEach(el=>el.addEventListener('click',()=>{attendanceDraft[el.dataset.attPlayer]=el.dataset.attValue==='1';attendanceDraft.__date=attendanceDate;renderTrainingRegisterTab();}));
   document.getElementById('attSave')?.addEventListener('click',async()=>{
     if(!isAdmin||states.some(x=>x.status===null))return;
-    const data={completed:true,season:getSeasonForDate(attendanceDate)||statsSeason,players:Object.fromEntries(roster.map(n=>[n,attendanceDraft[n]===true])),updatedAt:Date.now(),updatedBy:currentUser?.email||''};
+    const data={completed:true,season:getSeasonForDate(attendanceDate)||statsSeason,players:Object.fromEntries(rosterForDate(attendanceDate).map(n=>[n,attendanceDraft[n]===true])),updatedAt:Date.now(),updatedBy:currentUser?.email||''};
     try{await setDoc(doc(db,'training_info',attendanceDate),{...(trainingInfo[attendanceDate]||{}),attendance:data},{merge:true});trainingAttendance[attendanceDate]=data;showConnectionSuccess('Training attendance saved.',3000);renderTrainingRegisterTab();}
     catch(e){showStatsSyncError(e,'write');}
   });
@@ -3166,8 +3200,8 @@ function attendancePlayerRows(){
   return roster.map(name=>{
     const x={name,trainingAvailable:0,trainingAttended:0,trainingNoShows:0,matchAvailable:0,matchAttended:0,matchNoShows:0};
     const startDate=playerAttendanceStartDate(name);
-    trainKeys.filter(k=>k>=startDate).forEach(k=>{const available=isRecordedAvailableForAttendance('training',name,k),attended=trainingAttendance[k]?.players?.[name]===true;if(available)x.trainingAvailable++;if(attended)x.trainingAttended++;if(available&&!attended)x.trainingNoShows++;});
-    matchKeys.filter(k=>k>=startDate).forEach(k=>{const available=isRecordedAvailableForAttendance('match',name,k),played=(results[k]?.players||[]).some(p=>p.name===name&&p.played);if(available)x.matchAvailable++;if(played)x.matchAttended++;if(available&&!played)x.matchNoShows++;});
+    trainKeys.filter(k=>k>=startDate&&(!playerEndDates[name]||k<=playerEndDates[name])).forEach(k=>{const available=isRecordedAvailableForAttendance('training',name,k),attended=trainingAttendance[k]?.players?.[name]===true;if(available)x.trainingAvailable++;if(attended)x.trainingAttended++;if(available&&!attended)x.trainingNoShows++;});
+    matchKeys.filter(k=>k>=startDate&&(!playerEndDates[name]||k<=playerEndDates[name])).forEach(k=>{const available=isRecordedAvailableForAttendance('match',name,k),played=(results[k]?.players||[]).some(p=>p.name===name&&p.played);if(available)x.matchAvailable++;if(played)x.matchAttended++;if(available&&!played)x.matchNoShows++;});
     return x;
   });
 }
@@ -3183,12 +3217,12 @@ function setAttendanceSort(key){
   else{attendanceSortKey=key;attendanceSortDir=-1;}
 }
 function attendanceDetailEvents(name){
-  const startDate=playerAttendanceStartDate(name);
-  const training=trainingAttendanceDates().filter(k=>k>=startDate&&trainingAttendance[k]?.completed).map(k=>{
+  const startDate=playerAttendanceStartDate(name),endDate=playerEndDates[name]||'9999-12-31';
+  const training=trainingAttendanceDates().filter(k=>k>=startDate&&k<=endDate&&trainingAttendance[k]?.completed).map(k=>{
     const available=isRecordedAvailableForAttendance('training',name,k),attended=trainingAttendance[k]?.players?.[name]===true;
     return {date:k,type:'Training',available,attended,show:attended?'Attended':available?'No show':'Unavailable'};
   });
-  const matches=statsSeasonKeys().filter(k=>k>=startDate&&statsFixtureStatus(k)==='completed').map(k=>{
+  const matches=statsSeasonKeys().filter(k=>k>=startDate&&k<=(playerEndDates[name]||'9999-12-31')&&statsFixtureStatus(k)==='completed').map(k=>{
     const available=isRecordedAvailableForAttendance('match',name,k),played=(results[k]?.players||[]).some(p=>p.name===name&&p.played);
     return {date:k,type:'Match',available,attended:played,show:played?'Played':available?'No show':'Unavailable',opponent:fixtures[k]?.opponent||''};
   });
@@ -3251,7 +3285,7 @@ function openStatsResultEntry(key){
   if(!isAdmin)return;
   if(statsFixtureStatus(key)==='cancelled'){showConnectionWarning('This fixture is cancelled. A result cannot be entered against it.');return;}
   const f={...(fixtures[key]||{})}, r={...(results[key]||{})};
-  const players=roster.map(name=>{const old=(r.players||[]).find(x=>x.name===name);return{name,goals:Number(old?.goals)||0,assists:Number(old?.assists)||0,played:old ? old.played!==false : r.status!=='completed'};});
+  const players=rosterForDate(key).map(name=>{const old=(r.players||[]).find(x=>x.name===name);return{name,goals:Number(old?.goals)||0,assists:Number(old?.assists)||0,played:old ? old.played!==false : r.status!=='completed'};});
   const motm=new Set(r.motm||[]),ppotm=new Set(r.ppotm||[]);let ownGoals=Number(r.ownGoals)||0;
   const panel=document.getElementById('panel');
   panel.innerHTML=`<div class="stats-entry"><div class="stats-entry-title">${r.status==='completed'?'Edit':'Enter'} result · ${escapeHtml(f.opponent||'Fixture')}</div><div class="stats-entry-note">${escapeHtml(key)}${f.koTime?' · '+escapeHtml(f.koTime):''}. Enter the final score, then record player goals/assists and the award winners.</div><div class="stats-score-section"><div class="stats-score-section-title">MATCH RESULT</div><div class="stats-score-row"><div class="stats-score-team"><div class="stats-score-team-label">${escapeHtml(teamName)}</div><input id="statsHomeScore" type="number" min="0" step="1" value="${Number(r.homeScore)||0}" aria-label="${escapeAttr(teamName)} score"></div><div class="stats-score-team"><div class="stats-score-team-label">${escapeHtml(f.opponent||'Opponent')}</div><input id="statsAwayScore" type="number" min="0" step="1" value="${Number(r.awayScore)||0}" aria-label="${escapeAttr(f.opponent||'Opponent')} score"></div></div></div><div class="stats-table-wrap"><table class="stats-entry-table"><thead><tr><th>Player</th><th>Played</th><th>⚽ Goals</th><th>🅰 Assists</th><th>Awards</th></tr></thead><tbody>${players.map((p,i)=>`<tr><td>${escapeHtml(p.name)}</td><td><input class="stats-check" type="checkbox" data-played="${i}" ${p.played?'checked':''}></td><td><div class="stats-stepper"><button type="button" data-goal-minus="${i}">−</button><span id="goalVal${i}">${p.goals}</span><button type="button" data-goal-plus="${i}">+</button></div></td><td><div class="stats-stepper"><button type="button" data-assist-minus="${i}">−</button><span id="assistVal${i}">${p.assists}</span><button type="button" data-assist-plus="${i}">+</button></div></td><td style="text-align:left"><label class="stats-award-player"><input class="stats-check" type="checkbox" data-motm="${i}" ${motm.has(p.name)?'checked':''}>MOTM</label><label class="stats-award-player"><input class="stats-check" type="checkbox" data-ppotm="${i}" ${ppotm.has(p.name)?'checked':''}>PPOTM</label></td></tr>`).join('')}</tbody></table></div><div class="stats-own-goal"><span>Own Goals</span><div class="stats-stepper"><button type="button" id="ownGoalMinus">−</button><span id="ownGoalVal">${ownGoals}</span><button type="button" id="ownGoalPlus">+</button></div></div><div class="stats-actions-row"><button class="btn btn-amber" id="saveStatsResultBtn">Save Result</button><button class="btn btn-ghost" id="cancelStatsEntryBtn">Back</button></div></div>`;
@@ -3362,7 +3396,7 @@ function renderVotingTab(){
   const key=votingFixtureKey, f=fixtures[key]||{}, setting=votingSettings[key]|| (key===votingLoadKey?votingSettings:{}), status=votingStatus(key,setting);
   const date=new Date(key+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
   const ownChild=getMyChild();
-  const candidates=roster.filter(name=>name!==ownChild);
+  const candidates=rosterForDate(key).filter(name=>name!==ownChild);
   const selected=key===votingLoadKey?votingOwnVote:'';
   const result=results[key]||{};
   const pp=result.ppotm||[];
@@ -3383,7 +3417,7 @@ function renderVotingTab(){
   if(isAdmin){
     const votedEmails=new Set(votingVotes.map(v=>String(v.voterEmail||'').trim().toLowerCase()).filter(Boolean));
     const registeredParents=Object.entries(parents).filter(([email,p])=>!!email&&!!p);
-    const rankedPlayers=roster.map((name,index)=>({name,index,voters:votingVotes.filter(v=>v.player===name)})).map(item=>({...item,count:item.voters.length})).sort((a,b)=>b.count-a.count||a.index-b.index);
+    const rankedPlayers=rosterForDate(key).map((name,index)=>({name,index,voters:votingVotes.filter(v=>v.player===name)})).map(item=>({...item,count:item.voters.length})).sort((a,b)=>b.count-a.count||a.index-b.index);
     const pendingParents=registeredParents.filter(([email])=>!votedEmails.has(email.toLowerCase())).sort((a,b)=>String(a[1].name||a[0]).localeCompare(String(b[1].name||b[0])));
     const participation=registeredParents.length?Math.round(votingVotes.length/registeredParents.length*100):0;
     html+='<div class="voting-admin">';
