@@ -3651,9 +3651,9 @@ function votingStatus(dateKey,setting){
   const f=fixtures[dateKey]||{}, stamp=f.koAt;
   const ko=stamp?.toDate ? stamp.toDate() : (stamp instanceof Date ? stamp : null);
   if(!ko || Number.isNaN(ko.getTime())) return {open:false,label:'Closed',reason:'No kick-off time is set. An admin can open voting manually.'};
-  const now=new Date(),end=new Date(ko.getTime()+2*60*60*1000);
+  const now=new Date(),end=new Date(ko.getTime()+3*60*60*1000);
   if(now<ko) return {open:false,label:'Closed',reason:'Voting opens at kick-off.'};
-  if(now>=end) return {open:false,label:'Closed',reason:'The two-hour voting window has ended.'};
+  if(now>=end) return {open:false,label:'Closed',reason:'The three-hour voting window has ended.'};
   return {open:true,label:'Open',reason:'Voting is open.'};
 }
 function votingFixtureKeys(){
