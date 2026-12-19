@@ -563,10 +563,10 @@
     .stats-hero-icon svg{width:19px;height:19px;}
     .stats-filter-btn{padding:6px 9px;font-size:10px;}
     .stats-performance-main{grid-template-columns:1fr 1fr;gap:5px;padding-top:1px;padding-bottom:5px;}
-    .stats-donut{width:118px;height:118px;}
-    .stats-donut::before{inset:11px;}
-    .stats-donut-value{font-size:28px;}
-    .stats-donut-label{font-size:8px;}
+    .stats-donut{width:88px;height:88px;}
+    .stats-donut::before{inset:8px;}
+    .stats-donut-value{font-size:23px;}
+    .stats-donut-label{font-size:7px;}
     .stats-outcome-row{grid-template-columns:18px 1fr auto;padding:4px 1px;gap:6px;}
     .stats-outcome-dot{width:10px;height:10px;}
     .stats-outcome-label{font-size:8.5px;}
@@ -635,19 +635,12 @@
   }
 
   /* Stats */
-  .team-form-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:13px 14px;margin:0 0 14px;}
-  .team-form-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:11px;}
-  .team-form-title{font-size:12px;font-weight:900;color:var(--ink);}
-  .team-form-caption{font-size:10px;color:var(--ink-soft);}
-  .team-form-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
-  .team-form-item{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:2px;border:0;background:transparent;cursor:pointer;color:var(--ink);}
-  .team-form-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff;}
+  .team-form-list{display:flex;justify-content:center;align-items:center;gap:5px;width:100%;min-height:16px;margin-top:7px;}
+  .team-form-item{display:block;flex:0 0 15px;width:15px;height:15px;min-width:15px;padding:0;border:0;border-radius:50%;cursor:pointer;background:transparent;}
+  .team-form-dot{display:block;width:15px;height:15px;border-radius:50%;font-size:0;line-height:0;}
   .team-form-dot.win{background:#2e7d46;}
   .team-form-dot.loss{background:#a62639;}
   .team-form-dot.draw{background:#8a929b;}
-  .team-form-opponent{width:100%;font-size:9px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .team-form-score{font-size:9px;color:var(--ink-soft);font-weight:600;}
-  .team-form-empty{font-size:11px;color:var(--ink-soft);padding:4px 0;}
   .stats-page{width:100%;max-width:100%;min-width:0;overflow:hidden;}
   .stats-page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
   .stats-page-title{font-family:'Bebas Neue';font-size:25px;color:var(--brand-deep);line-height:1;}
@@ -761,10 +754,10 @@
   .stats-hero-title{font-family:'Bebas Neue';font-size:20px;letter-spacing:.03em;color:var(--ink);line-height:1;}
   .stats-performance-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:9px;padding:2px 2px 6px;}
   .stats-donut-wrap{display:flex;justify-content:center;align-items:center;min-width:0;}
-  .stats-donut{width:142px;height:142px;border-radius:50%;position:relative;display:grid;place-items:center;background:conic-gradient(var(--good) 0deg var(--win-angle), #9b9b9b var(--win-angle) var(--draw-angle), var(--red) var(--draw-angle) 360deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.03);}
+  .stats-donut{width:108px;height:108px;border-radius:50%;position:relative;display:grid;place-items:center;background:conic-gradient(var(--good) 0deg var(--win-angle), #9b9b9b var(--win-angle) var(--draw-angle), var(--red) var(--draw-angle) 360deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.03);}
   .stats-donut::before{content:'';position:absolute;inset:14px;border-radius:50%;background:#fff;}
   .stats-donut-center{position:relative;z-index:1;text-align:center;}
-  .stats-donut-value{font-family:'Bebas Neue';font-size:34px;line-height:.9;color:var(--brand);}
+  .stats-donut-value{font-family:'Bebas Neue';font-size:29px;line-height:.9;color:var(--brand);}
   .stats-donut-label{font-size:9px;text-transform:uppercase;letter-spacing:.06em;font-weight:900;color:var(--ink);margin-top:5px;}
   .stats-outcome-list{min-width:0;}
   .stats-outcome-row{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:7px;padding:5px 2px;border-bottom:1px solid var(--line);}
@@ -3426,18 +3419,13 @@ function renderStatsTeamForm(){
     const r=results[key]||{},f=fixtures[key]||{};
     const hs=Number(r.homeScore)||0,as=Number(r.awayScore)||0;
     const outcome=hs>as?'win':hs<as?'loss':'draw';
-    const letter=outcome==='win'?'W':outcome==='loss'?'L':'D';
-    const opponent=f.opponent||'Opponent';
-    return `<button type="button" class="team-form-item" data-team-form-result="${escapeAttr(key)}" aria-label="View ${escapeAttr(opponent)} result: ${hs} to ${as}, ${letter}">
-      <span class="team-form-dot ${outcome}">${letter}</span>
-      <span class="team-form-opponent">${escapeHtml(opponent)}</span>
-      <span class="team-form-score">${hs}–${as}</span>
+    const label=outcome==='win'?'Win':outcome==='loss'?'Loss':'Draw';
+    const opponent=f.opponent||'opponent';
+    return `<button type="button" class="team-form-item" data-team-form-result="${escapeAttr(key)}" aria-label="${label} against ${escapeAttr(opponent)}, ${hs} to ${as}" title="${label} · ${escapeAttr(opponent)} · ${hs}–${as}">
+      <span class="team-form-dot ${outcome}" aria-hidden="true"></span>
     </button>`;
   });
-  return `<div class="team-form-card">
-    <div class="team-form-head"><span class="team-form-title">Last five games</span><span class="team-form-caption">Oldest to newest · tap for details</span></div>
-    ${items.length?`<div class="team-form-list">${items.join('')}</div>`:'<div class="team-form-empty">No completed matches recorded for this season yet.</div>'}
-  </div>`;
+  return items.length?`<div class="team-form-list" aria-label="Last five results, oldest to newest">${items.join('')}</div>`:'';
 }
 function renderStatsTeam(){
   const keys=statsSeasonKeys();
@@ -3451,7 +3439,7 @@ function renderStatsTeam(){
   const winAngle=played?wins/played*360:0;
   const drawAngle=played?(wins+draws)/played*360:0;
   const filters=`<div class="stats-filters">${['all','completed','pending'].map(x=>`<button class="stats-filter-btn ${statsFilter===x?'active':''}" data-stats-filter="${x}">${x==='completed'?'Completed':x==='pending'?'Pending':'All'}</button>`).join('')}</div>`;
-  return `<div class="stats-page"><div class="stats-nav"><button class="stats-nav-btn active" data-stats-view="team">Team</button><button class="stats-nav-btn" data-stats-view="players">Players</button><button class="stats-nav-btn" data-stats-view="opponents">Opponents</button><button class="stats-nav-btn" data-stats-view="attendance">Attendance</button></div><div class="stats-page-head"><div><div class="stats-page-title">Team stats</div><div class="stats-page-sub">Team performance and match results</div></div>${statsSeasonControl()}</div><div class="stats-hero"><div class="stats-hero-top"><div class="stats-hero-title-wrap"><div class="stats-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3M10 13v3h4v-3M8 20h8M9 16h6"/></svg></div><div class="stats-hero-title">Season performance</div></div></div><div class="stats-performance-main"><div class="stats-donut-wrap"><div class="stats-donut" style="--win-angle:${winAngle}deg;--draw-angle:${drawAngle}deg;"><div class="stats-donut-center"><div class="stats-donut-value">${winPct}%</div><div class="stats-donut-label">Win rate</div></div></div></div><div class="stats-outcome-list"><div class="stats-outcome-row"><span class="stats-played-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><line x1="12" y1="3" x2="12" y2="21"/><circle cx="12" cy="12" r="2.7"/><path d="M4 8h3.2a2 2 0 0 1 0 4H4M20 8h-3.2a2 2 0 0 0 0 4H20"/></svg></span><span class="stats-outcome-label">Played</span><span class="stats-outcome-value">${played}</span></div><div class="stats-outcome-row win"><span class="stats-outcome-dot win"></span><span class="stats-outcome-label">Won</span><span class="stats-outcome-value">${wins}</span></div><div class="stats-outcome-row draw"><span class="stats-outcome-dot draw"></span><span class="stats-outcome-label">Drawn</span><span class="stats-outcome-value">${draws}</span></div><div class="stats-outcome-row loss"><span class="stats-outcome-dot loss"></span><span class="stats-outcome-label">Lost</span><span class="stats-outcome-value">${losses}</span></div></div></div><div class="stats-metric-grid"><div class="stats-metric"><div class="stats-metric-value">${gf}</div><div class="stats-metric-label">Goals For</div></div><div class="stats-metric"><div class="stats-metric-value">${ga}</div><div class="stats-metric-label">Goals Against</div></div><div class="stats-metric"><div class="stats-metric-value ${gf-ga>=0?'positive':'negative'}">${gf-ga>=0?'+':''}${gf-ga}</div><div class="stats-metric-label">Goal Diff</div></div><div class="stats-metric"><div class="stats-metric-value">${avg}</div><div class="stats-metric-label">Avg Goals For</div></div><div class="stats-metric"><div class="stats-metric-value">${avgAgainst}</div><div class="stats-metric-label">Avg Goals Against</div></div><div class="stats-metric"><div class="stats-metric-value positive">${cleanSheets}</div><div class="stats-metric-label">Clean Sheets</div></div></div></div>${renderStatsTeamForm()}<div class="stats-results-section"><div class="stats-results-title">Match results</div><div class="fx-hint">Tap a match result to expand and view the details.</div>${statsSearchBox()}${filters}<div>${filtered.length?filtered.map(statsResultCard).join(''):`<div class="empty-state">No ${statsFilter==='all'?'fixtures':statsFilter+' fixtures'}${q?' matching your search':''} for ${escapeHtml(statsSeason)}.</div>`}</div></div></div>`;
+  return `<div class="stats-page"><div class="stats-nav"><button class="stats-nav-btn active" data-stats-view="team">Team</button><button class="stats-nav-btn" data-stats-view="players">Players</button><button class="stats-nav-btn" data-stats-view="opponents">Opponents</button><button class="stats-nav-btn" data-stats-view="attendance">Attendance</button></div><div class="stats-page-head"><div><div class="stats-page-title">Team stats</div><div class="stats-page-sub">Team performance and match results</div></div>${statsSeasonControl()}</div><div class="stats-hero"><div class="stats-hero-top"><div class="stats-hero-title-wrap"><div class="stats-hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v2a3 3 0 0 0 3 3M16 6h3v2a3 3 0 0 1-3 3M10 13v3h4v-3M8 20h8M9 16h6"/></svg></div><div class="stats-hero-title">Season performance</div></div></div><div class="stats-performance-main"><div class="stats-donut-wrap"><div class="stats-donut" style="--win-angle:${winAngle}deg;--draw-angle:${drawAngle}deg;"><div class="stats-donut-center"><div class="stats-donut-value">${winPct}%</div><div class="stats-donut-label">Win rate</div></div></div>${renderStatsTeamForm()}</div><div class="stats-outcome-list"><div class="stats-outcome-row"><span class="stats-played-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><line x1="12" y1="3" x2="12" y2="21"/><circle cx="12" cy="12" r="2.7"/><path d="M4 8h3.2a2 2 0 0 1 0 4H4M20 8h-3.2a2 2 0 0 0 0 4H20"/></svg></span><span class="stats-outcome-label">Played</span><span class="stats-outcome-value">${played}</span></div><div class="stats-outcome-row win"><span class="stats-outcome-dot win"></span><span class="stats-outcome-label">Won</span><span class="stats-outcome-value">${wins}</span></div><div class="stats-outcome-row draw"><span class="stats-outcome-dot draw"></span><span class="stats-outcome-label">Drawn</span><span class="stats-outcome-value">${draws}</span></div><div class="stats-outcome-row loss"><span class="stats-outcome-dot loss"></span><span class="stats-outcome-label">Lost</span><span class="stats-outcome-value">${losses}</span></div></div></div><div class="stats-metric-grid"><div class="stats-metric"><div class="stats-metric-value">${gf}</div><div class="stats-metric-label">Goals For</div></div><div class="stats-metric"><div class="stats-metric-value">${ga}</div><div class="stats-metric-label">Goals Against</div></div><div class="stats-metric"><div class="stats-metric-value ${gf-ga>=0?'positive':'negative'}">${gf-ga>=0?'+':''}${gf-ga}</div><div class="stats-metric-label">Goal Diff</div></div><div class="stats-metric"><div class="stats-metric-value">${avg}</div><div class="stats-metric-label">Avg Goals For</div></div><div class="stats-metric"><div class="stats-metric-value">${avgAgainst}</div><div class="stats-metric-label">Avg Goals Against</div></div><div class="stats-metric"><div class="stats-metric-value positive">${cleanSheets}</div><div class="stats-metric-label">Clean Sheets</div></div></div></div><div class="stats-results-section"><div class="stats-results-title">Match results</div><div class="fx-hint">Tap a match result to expand and view the details.</div>${statsSearchBox()}${filters}<div>${filtered.length?filtered.map(statsResultCard).join(''):`<div class="empty-state">No ${statsFilter==='all'?'fixtures':statsFilter+' fixtures'}${q?' matching your search':''} for ${escapeHtml(statsSeason)}.</div>`}</div></div></div>`;
 }
 
 function statsPlayerRows(){
