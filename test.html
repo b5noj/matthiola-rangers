@@ -638,7 +638,7 @@
   .team-form-label{font-size:9px;line-height:1;text-transform:uppercase;letter-spacing:.06em;font-weight:900;color:var(--ink);margin-top:6px;}
   .team-form-list{display:flex;justify-content:center;align-items:center;gap:5px;width:100%;min-height:16px;margin:5px 0 0;}
   .team-form-item{display:block;flex:0 0 16px;width:16px;height:16px;min-width:16px;padding:0;border:0;border-radius:50%;cursor:pointer;background:transparent;}
-  .team-form-dot{display:block;width:16px;height:16px;border-radius:50%;font-size:0;line-height:0;}
+  .team-form-dot{display:flex;width:16px;height:16px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-size:9px;font-weight:900;line-height:1;}
   .team-form-dot.win{background:#2e7d46;}
   .team-form-dot.loss{background:#a62639;}
   .team-form-dot.draw{background:#8a929b;}
@@ -3423,7 +3423,7 @@ function renderStatsTeamForm(){
     const label=outcome==='win'?'Win':outcome==='loss'?'Loss':'Draw';
     const opponent=f.opponent||'opponent';
     return `<button type="button" class="team-form-item" data-team-form-result="${escapeAttr(key)}" aria-label="${label} against ${escapeAttr(opponent)}, ${hs} to ${as}" title="${label} · ${escapeAttr(opponent)} · ${hs}–${as}">
-      <span class="team-form-dot ${outcome}" aria-hidden="true"></span>
+      <span class="team-form-dot ${outcome}" aria-hidden="true">${outcome==='win'?'W':outcome==='draw'?'D':'L'}</span>
     </button>`;
   });
   return items.length?`<div class="team-form-list" aria-label="Last five results, oldest to newest">${items.join('')}</div>`:'';
