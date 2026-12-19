@@ -3692,19 +3692,39 @@ async function submitPlayerVote(key,player){
     }
     if(isAdmin) await loadVotingFixture(key); else renderVotingTab();
   }catch(e){
-    console.error('Vote save failed',e);
     const code=e?.code||'';
+    const fixture=fixtures[key]||{};
+    const setting=votingSettings||{};
+    const ko=fixture.koAt?.toDate ? fixture.koAt.toDate() : (fixture.koAt instanceof Date ? fixture.koAt : null);
+    const status=votingStatus(key,setting);
+    const diagnostic={
+      code:code||'unknown',
+      message:e?.message||String(e),
+      fixtureKey:key,
+      selectedPlayer:player,
+      removingVote:removing,
+      signedInEmail:currentUser?.email||null,
+      userUid:currentUser?.uid||null,
+      isAdmin:!!isAdmin,
+      votingStatus:status,
+      votingMode:setting.mode||'automatic',
+      closedByResult:setting.closedByResult===true,
+      kickOffTimestamp:ko?ko.toISOString():null,
+      currentTime:new Date().toISOString(),
+      votingWindowHours:3
+    };
+    console.error('Vote save failed — diagnostic details:',diagnostic,e);
     let message=removing?'Your vote could not be removed. ':'Your vote was not saved. ';
     if(code==='permission-denied'){
-      message+='Firebase rejected the change. Check that the latest Firestore rules allow you to '+(removing?'delete your own vote.':'vote for an eligible player while voting is open.');
+      message+='Firebase rejected the change. Check the diagnostic details in the browser console.';
     }else if(code==='unavailable'||code==='deadline-exceeded'){
       message+='Firebase could not be reached. Check your internet connection and try again.';
     }else if(code==='unauthenticated'){
       message+='Your sign-in has expired. Please sign out and sign in again.';
     }else{
-      message+='Please try again. If it continues, share this error code with the admin: '+(code||'unknown')+'.';
+      message+='Please try again. Error: '+(code||'unknown')+'.';
     }
-    alert(message);
+    alert(message+'\\n\\nFixture: '+key+'\\nPlayer: '+player+'\\nVoting status: '+status.label+'\\nMode: '+(setting.mode||'automatic')+'\\nError code: '+(code||'unknown'));
     buttons.forEach(button=>button.disabled=false);
   }
 }
