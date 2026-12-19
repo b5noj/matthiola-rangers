@@ -3724,7 +3724,7 @@ async function submitPlayerVote(key,player){
     }else{
       message+='Please try again. Error: '+(code||'unknown')+'.';
     }
-    alert(message+'\\n\\nFixture: '+key+'\\nPlayer: '+player+'\\nVoting status: '+status.label+'\\nMode: '+(setting.mode||'automatic')+'\\nError code: '+(code||'unknown'));
+    alert(message+'\\n\\nFULL VOTE DIAGNOSTIC\\n'+JSON.stringify(diagnostic,null,2));
     buttons.forEach(button=>button.disabled=false);
   }
 }
