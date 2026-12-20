@@ -936,7 +936,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
 import {
-  getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection, Timestamp, getDocs, writeBatch
+  getFirestore, doc, setDoc, getDoc, deleteDoc, onSnapshot, collection, Timestamp, getDocs, writeBatch, addDoc
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut
@@ -977,7 +977,7 @@ let playerEndDates = {}; // player -> final date they are part of the squad (inc
 let settingsLoadedFromServer = false;
 let serverDataReady = {
   availability:false, fixtures:false, results:false, trainingInfo:false,
-  extraDates:false, cancelledDates:false
+  extraDates:false, cancelledDates:false, changeLog:false
 };
 let availability = {match:{}, training:{}};
 let availabilityMeta = {match:{}, training:{}}; // type -> name -> {updatedAt, updatedBy}
@@ -1379,6 +1379,10 @@ function watchTrainingInfo(){
 
 let stopParentsWatcher = null;
 let stopParentAccessWatcher = null;
+let stopAvailabilityChangeLogWatcher = null;
+let availabilityChangeLog = [];
+let availabilityChangeLogLoadError = false;
+let changeLogFilter = 'all';
 let adminParentsLoaded = false;
 let adminParentsLoadError = false;
 let adminParentAccessLoaded = false;
@@ -1405,7 +1409,31 @@ function watchParentAccess(expectedUid){
     render();
   }, (err)=>{if(!currentUser || currentUser.uid!==expectedUid)return;adminParentAccessLoadError=true;console.error('Parent access sync error',err);showConnectionWarning();render();});
 }
+function watchAvailabilityChangeLog(){
+  if(stopAvailabilityChangeLogWatcher) stopAvailabilityChangeLogWatcher();
+  availabilityChangeLogLoadError=false;
+  stopAvailabilityChangeLogWatcher = onSnapshot(collection(db, 'availability_change_log'), {includeMetadataChanges:true}, (snap) => {
+    if(!currentUser || !isAdmin) return;
+    if(snap.metadata.fromCache) return;
+    availabilityChangeLog = [];
+    snap.forEach(docSnap => availabilityChangeLog.push({id:docSnap.id, ...docSnap.data()}));
+    availabilityChangeLog.sort((a,b) => {
+      const at=a.changedAt?.toMillis?.() || 0, bt=b.changedAt?.toMillis?.() || 0;
+      return bt-at;
+    });
+    serverDataReady.changeLog=true;
+    availabilityChangeLogLoadError=false;
+    if(showAdminSection && adminSubTab==='changeLog') render();
+  }, (err) => {
+    if(!currentUser || !isAdmin) return;
+    availabilityChangeLogLoadError=true;
+    console.error('Availability change log sync error',err);
+    if(showAdminSection && adminSubTab==='changeLog') render();
+  });
+}
 function stopAdminWatchers(){
+  if(stopAvailabilityChangeLogWatcher){stopAvailabilityChangeLogWatcher();stopAvailabilityChangeLogWatcher=null;}
+  availabilityChangeLog=[]; serverDataReady.changeLog=false; availabilityChangeLogLoadError=false;
   if(stopParentsWatcher){stopParentsWatcher();stopParentsWatcher=null;}
   if(stopParentAccessWatcher){stopParentAccessWatcher();stopParentAccessWatcher=null;}
   adminParentsLoaded=false; adminParentsLoadError=false; adminParentAccessLoaded=false; adminParentAccessLoadError=false; parentsLoaded=!!parentRecordLoaded; parentAccess={};
@@ -1417,6 +1445,7 @@ function startAdminWatchers(){
   if(stopParentsWatcher)stopParentsWatcher(); if(stopParentAccessWatcher)stopParentAccessWatcher();
   adminParentsLoaded=false; adminParentsLoadError=false; adminParentAccessLoaded=false; adminParentAccessLoadError=false;
   stopParentsWatcher=watchParents(uid); stopParentAccessWatcher=watchParentAccess(uid);
+  watchAvailabilityChangeLog();
 }
 function watchExtraDates(){
   onSnapshot(collection(db, 'extra_dates'), {includeMetadataChanges:true}, (snap) => {
@@ -1535,14 +1564,42 @@ async function saveTrainingInfo(dateKey, data){
   }
   catch(e){ console.error('Failed to save training info', e); showConnectionWarning(); }
 }
-async function savePlayerAvailability(type, name){
+function cloneAvailabilityEntry(value){
+  return value && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : {};
+}
+async function savePlayerAvailability(type, name, changeContext=null){
   try{
     await setDoc(doc(db, 'availability', `${type}__${name}`), {
       dates: (availability[type] && availability[type][name]) || {},
       updatedAt: Date.now(),
       updatedBy: currentUser ? currentUser.email : ''
     });
-  }catch(e){ console.error('Failed to save availability', e); showConnectionWarning(); }
+  }catch(e){ console.error('Failed to save availability', e); showConnectionWarning(); return; }
+
+  // Log only a genuine change to one session entry. Keep this separate from
+  // the availability save so a missing log permission can never block parents
+  // from updating their availability.
+  if(changeContext && changeContext.dateKey){
+    const previous = cloneAvailabilityEntry(changeContext.previousEntry);
+    const next = cloneAvailabilityEntry((availability[type] && availability[type][name] && availability[type][name][changeContext.dateKey]) || {});
+    if(JSON.stringify(previous) !== JSON.stringify(next)){
+      try{
+        await addDoc(collection(db, 'availability_change_log'), {
+          type,
+          dateKey: changeContext.dateKey,
+          player: name,
+          previous,
+          next,
+          changedBy: currentUser ? currentUser.email : '',
+          changedAt: Timestamp.now()
+        });
+      }catch(e){
+        // Deliberately do not interrupt or report failure of the successful
+        // availability save. Log permissions will be enabled separately.
+        console.error('Availability saved, but change-log entry could not be written.', e);
+      }
+    }
+  }
 }
 async function saveParent(email, name, child, isAdminFlag){
   try{ await setDoc(doc(db, 'parents', email), { name: name || '', child: child || '', isAdmin: !!isAdminFlag }, { merge: true }); }
@@ -1671,9 +1728,10 @@ function getAvailabilityLock(type, dateKey){
 }
 function toggleSlot(type, name, dateKey, slotId){
   if(getAvailabilityLock(type,dateKey).locked){showConnectionWarning('Availability is locked because the scheduled start time has passed.',5000);render();return;}
+  const previousEntry = cloneAvailabilityEntry(availability[type]?.[name]?.[dateKey]);
   const slot = ensurePlayerSlot(type, name, dateKey);
   slot[slotId] = !slot[slotId];
-  savePlayerAvailability(type, name);
+  savePlayerAvailability(type, name, {dateKey, previousEntry});
   render();
 }
 function isFullOut(type, name, dateKey, slots){
@@ -1682,14 +1740,16 @@ function isFullOut(type, name, dateKey, slots){
 }
 function toggleFullOut(type, name, dateKey, slots){
   if(getAvailabilityLock(type,dateKey).locked){showConnectionWarning('Availability is locked because the scheduled start time has passed.',5000);render();return;}
+  const previousEntry = cloneAvailabilityEntry(availability[type]?.[name]?.[dateKey]);
   const slot = ensurePlayerSlot(type, name, dateKey);
   const makeOut = !isFullOut(type, name, dateKey, slots);
   slots.forEach(s => slot[s.id] = makeOut);
-  savePlayerAvailability(type, name);
+  savePlayerAvailability(type, name, {dateKey, previousEntry});
   render();
 }
 function toggleReason(type, name, dateKey, preset){
   if(getAvailabilityLock(type,dateKey).locked){showConnectionWarning('Availability is locked because the scheduled start time has passed.',5000);render();return;}
+  const previousEntry = cloneAvailabilityEntry(availability[type]?.[name]?.[dateKey]);
   const slot = ensurePlayerSlot(type, name, dateKey);
   if(!slot.reason) slot.reason = {preset:'', note:''};
   if(slot.reason.preset === preset){
@@ -1697,15 +1757,16 @@ function toggleReason(type, name, dateKey, preset){
   } else {
     slot.reason = {preset, note: preset === 'Other' ? (slot.reason.note || '') : ''};
   }
-  savePlayerAvailability(type, name);
+  savePlayerAvailability(type, name, {dateKey, previousEntry});
   render();
 }
 function updateReasonNote(type, name, dateKey, note){
   if(getAvailabilityLock(type,dateKey).locked)return;
+  const previousEntry = cloneAvailabilityEntry(availability[type]?.[name]?.[dateKey]);
   const slot = ensurePlayerSlot(type, name, dateKey);
   if(!slot.reason) slot.reason = {preset:'Other', note:''};
   slot.reason.note = note;
-  savePlayerAvailability(type, name);
+  savePlayerAvailability(type, name, {dateKey, previousEntry});
 }
 function reasonText(type, name, dateKey){
   const slot = (availability[type][name] && availability[type][name][dateKey]) || {};
@@ -2687,6 +2748,7 @@ function renderAdminTab(){
     <div class="admin-subtab ${adminSubTab==='weekly'?'active':''}" data-subtab="weekly">Weekly Comms</div>
      <div class="admin-subtab ${adminSubTab==='bulkTraining'?'active':''}" data-subtab="bulkTraining">Bulk Training</div>
      <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
+    <div class="admin-subtab ${adminSubTab==='changeLog'?'active':''}" data-subtab="changeLog">Change Log</div>
   </div>`;
 
   const adminRequirements = {
@@ -2697,7 +2759,8 @@ function renderAdminTab(){
     fixtureImport:['settings','fixtures'],
     weekly:['settings','availability','fixtures','trainingInfo','extraDates','cancelledDates'],
     bulkTraining:['settings'],
-    attendance:['settings','trainingInfo','extraDates','cancelledDates']
+    attendance:['settings','trainingInfo','extraDates','cancelledDates'],
+    changeLog:['changeLog']
   };
   const required=[...(adminRequirements[adminSubTab]||['settings'])];
   if(adminSubTab==='squad' && roster.some(name=>!playerStartDates[name])) required.push('fixtures','results','trainingInfo','cancelledDates');
@@ -2970,6 +3033,7 @@ ${renderTimePicker('extraKoTime',adminExtraKoTime,'Extra fixture kick-off time')
     </div>`;
   }
 
+  if(adminSubTab === 'changeLog') { renderAvailabilityChangeLogTab(); return; }
   if(adminSubTab === 'attendance') { renderTrainingRegisterTab(); return; }
   if(adminSubTab === 'bulkTraining') {
     renderBulkTrainingTab();
@@ -3492,6 +3556,57 @@ function trainingAttendanceDates(){
   Object.keys(extraDates.training||{}).forEach(k=>{if(k>=start&&k<=today)keys.add(k);});
   Object.keys(trainingInfo||{}).forEach(k=>{if(k>=start&&k<=today)keys.add(k);});
   return [...keys].filter(k=>!isCancelled('training',k)).sort((a,b)=>b.localeCompare(a));
+}
+function availabilityChangeSummary(entry, type, dateKey){
+  const slots = (extraDates[type]?.[dateKey]?.slots || scheduleConfig[type]?.slots || []);
+  const changed = slots.filter(slot => !!entry.previous?.[slot.id] !== !!entry.next?.[slot.id]);
+  const parts = changed.map(slot => `${slot.label}: ${entry.previous?.[slot.id] ? 'Unavailable' : 'Available'} → ${entry.next?.[slot.id] ? 'Unavailable' : 'Available'}`);
+  const oldReason = entry.previous?.reason || {};
+  const newReason = entry.next?.reason || {};
+  if((oldReason.preset||'') !== (newReason.preset||'') || (oldReason.note||'') !== (newReason.note||'')){
+    const before = oldReason.preset ? (oldReason.preset==='Other' ? (oldReason.note||'Other') : oldReason.preset) : 'No reason';
+    const after = newReason.preset ? (newReason.preset==='Other' ? (newReason.note||'Other') : newReason.preset) : 'No reason';
+    parts.push(`Reason: ${before} → ${after}`);
+  }
+  return parts.length ? parts.join(' · ') : 'Availability details updated';
+}
+function renderAvailabilityChangeLogTab(){
+  const panel=document.getElementById('panel');
+  const nav=`<div class="section-label">Admin</div><div class="admin-subtabs">
+    <div class="admin-subtab" data-log-subtab="squad">Squad</div><div class="admin-subtab" data-log-subtab="settings">Team Settings</div>
+    <div class="admin-subtab" data-log-subtab="parents">Parents &amp; Admins</div><div class="admin-subtab" data-log-subtab="extra">Extra Fixtures</div>
+    <div class="admin-subtab" data-log-subtab="fixtureImport">Fixture Import</div><div class="admin-subtab" data-log-subtab="weekly">Weekly Comms</div>
+    <div class="admin-subtab" data-log-subtab="bulkTraining">Bulk Training</div><div class="admin-subtab" data-log-subtab="attendance">Training Register</div>
+    <div class="admin-subtab active" data-log-subtab="changeLog">Change Log</div></div>`;
+  const filtered=availabilityChangeLog.filter(x=>changeLogFilter==='all'||x.type===changeLogFilter);
+  let body=`<div class="squad-filter-row"><label for="changeLogFilter">Show changes</label><select id="changeLogFilter" class="fx-input"><option value="all" ${changeLogFilter==='all'?'selected':''}>All</option><option value="match" ${changeLogFilter==='match'?'selected':''}>Matches</option><option value="training" ${changeLogFilter==='training'?'selected':''}>Training</option></select></div>`;
+  if(availabilityChangeLogLoadError){
+    body+='<div class="hint">The change log could not be loaded. Check the Firestore permissions and refresh.</div>';
+  }else if(!filtered.length){
+    body+='<div class="hint">No availability changes have been recorded yet. New changes will appear here.</div>';
+  }else{
+    let lastDate='';
+    filtered.forEach(entry=>{
+      const d=entry.dateKey||'';
+      if(d!==lastDate){
+        const dateLabel=d?new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'Unknown session date';
+        body+=`<div style="font-weight:800;font-size:14px;margin:16px 0 8px;">${escapeHtml(dateLabel)}</div>`;
+        lastDate=d;
+      }
+      const eventLabel=entry.type==='match'?'Match':'Training';
+      const when=entry.changedAt?.toDate?entry.changedAt.toDate().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Time unavailable';
+      const actor=String(entry.changedBy||'').trim().toLowerCase();
+      const actorName=parents[actor]?.name||actor||'Unknown';
+      body+=`<div class="admin-list-row" style="display:block;">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;"><b>${escapeHtml(entry.player||'Unknown player')}</b><span style="font-size:11px;color:var(--ink-soft);font-weight:700;">${eventLabel}</span></div>
+        <div style="font-size:12px;line-height:1.5;margin-top:5px;">${escapeHtml(availabilityChangeSummary(entry,entry.type,entry.dateKey))}</div>
+        <div style="font-size:11px;color:var(--ink-soft);margin-top:5px;">${escapeHtml(when)} · Changed by ${escapeHtml(actorName)}</div>
+      </div>`;
+    });
+  }
+  panel.innerHTML=nav+body;
+  panel.querySelectorAll('[data-log-subtab]').forEach(el=>el.addEventListener('click',()=>{adminSubTab=el.dataset.logSubtab;render();}));
+  document.getElementById('changeLogFilter')?.addEventListener('change',e=>{changeLogFilter=e.target.value;renderAvailabilityChangeLogTab();});
 }
 function renderTrainingRegisterTab(){
   const panel=document.getElementById('panel'), dates=trainingAttendanceDates();
