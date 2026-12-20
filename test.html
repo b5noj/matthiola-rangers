@@ -1383,6 +1383,7 @@ let stopAvailabilityChangeLogWatcher = null;
 let availabilityChangeLog = [];
 let availabilityChangeLogLoadError = false;
 let changeLogFilter = 'all';
+let changeLogPeriod = 'future';
 let adminParentsLoaded = false;
 let adminParentsLoadError = false;
 let adminParentAccessLoaded = false;
@@ -3560,7 +3561,14 @@ function trainingAttendanceDates(){
 function availabilityChangeSummary(entry, type, dateKey){
   const slots = (extraDates[type]?.[dateKey]?.slots || scheduleConfig[type]?.slots || []);
   const changed = slots.filter(slot => !!entry.previous?.[slot.id] !== !!entry.next?.[slot.id]);
-  const parts = changed.map(slot => `${slot.label}: ${entry.previous?.[slot.id] ? 'Unavailable' : 'Available'} → ${entry.next?.[slot.id] ? 'Unavailable' : 'Available'}`);
+  const parts = [];
+  if(changed.length && slots.length && changed.length===slots.length){
+    const allBefore=changed.every(slot=>!!entry.previous?.[slot.id]);
+    const allAfter=changed.every(slot=>!!entry.next?.[slot.id]);
+    parts.push(`All sessions: ${allBefore?'Unavailable':'Available'} → ${allAfter?'Unavailable':'Available'}`);
+  }else if(changed.length){
+    parts.push(...changed.map(slot => `${slot.label}: ${entry.previous?.[slot.id] ? 'Unavailable' : 'Available'} → ${entry.next?.[slot.id] ? 'Unavailable' : 'Available'}`));
+  }
   const oldReason = entry.previous?.reason || {};
   const newReason = entry.next?.reason || {};
   if((oldReason.preset||'') !== (newReason.preset||'') || (oldReason.note||'') !== (newReason.note||'')){
@@ -3578,31 +3586,52 @@ function renderAvailabilityChangeLogTab(){
     <div class="admin-subtab" data-log-subtab="fixtureImport">Fixture Import</div><div class="admin-subtab" data-log-subtab="weekly">Weekly Comms</div>
     <div class="admin-subtab" data-log-subtab="bulkTraining">Bulk Training</div><div class="admin-subtab" data-log-subtab="attendance">Training Register</div>
     <div class="admin-subtab active" data-log-subtab="changeLog">Change Log</div></div>`;
-  const filtered=availabilityChangeLog.filter(x=>changeLogFilter==='all'||x.type===changeLogFilter);
-  let body=`<div class="squad-filter-row"><label for="changeLogFilter">Show changes</label><select id="changeLogFilter" class="fx-input"><option value="all" ${changeLogFilter==='all'?'selected':''}>All</option><option value="match" ${changeLogFilter==='match'?'selected':''}>Matches</option><option value="training" ${changeLogFilter==='training'?'selected':''}>Training</option></select></div>`;
+  const today=isoDate(new Date());
+  const byType=availabilityChangeLog.filter(x=>changeLogFilter==='all'||x.type===changeLogFilter);
+  const filtered=byType.filter(x=>{
+    const d=x.dateKey||'';
+    return changeLogPeriod==='all'||(changeLogPeriod==='future'?d>=today:d<today);
+  });
+  const groups=new Map();
+  filtered.forEach(entry=>{
+    const key=`${entry.type||'training'}__${entry.dateKey||'unknown'}`;
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(entry);
+  });
+  const groupList=[...groups.entries()].map(([key,entries])=>({key,entries,type:entries[0].type||'training',dateKey:entries[0].dateKey||''}));
+  groupList.sort((a,b)=>{
+    if(changeLogPeriod==='past') return b.dateKey.localeCompare(a.dateKey);
+    if(changeLogPeriod==='all'){
+      const af=a.dateKey>=today, bf=b.dateKey>=today;
+      if(af!==bf) return af?-1:1;
+      return af?a.dateKey.localeCompare(b.dateKey):b.dateKey.localeCompare(a.dateKey);
+    }
+    return a.dateKey.localeCompare(b.dateKey);
+  });
+  let body=`<div class="squad-filter-row"><label for="changeLogFilter">Session type</label><select id="changeLogFilter" class="fx-input"><option value="all" ${changeLogFilter==='all'?'selected':''}>All</option><option value="match" ${changeLogFilter==='match'?'selected':''}>Matches</option><option value="training" ${changeLogFilter==='training'?'selected':''}>Training</option></select></div>
+  <div class="squad-filter-row"><label for="changeLogPeriod">Date range</label><select id="changeLogPeriod" class="fx-input"><option value="future" ${changeLogPeriod==='future'?'selected':''}>Upcoming</option><option value="past" ${changeLogPeriod==='past'?'selected':''}>Past</option><option value="all" ${changeLogPeriod==='all'?'selected':''}>All dates</option></select></div>`;
   if(availabilityChangeLogLoadError){
     body+='<div class="hint">The change log could not be loaded. Check the Firestore permissions and refresh.</div>';
-  }else if(!filtered.length){
-    body+='<div class="hint">No availability changes have been recorded yet. New changes will appear here.</div>';
+  }else if(!groupList.length){
+    body+=`<div class="hint">${changeLogPeriod==='future'?'No upcoming availability changes have been recorded.':'No availability changes found for this date range.'}</div>`;
   }else{
-    const groups=new Map();
-    filtered.forEach(entry=>{
-      const key=`${entry.type||'training'}__${entry.dateKey||'unknown'}`;
-      if(!groups.has(key)) groups.set(key,[]);
-      groups.get(key).push(entry);
-    });
-    groups.forEach(entries=>{
-      const first=entries[0], d=first.dateKey||'';
+    groupList.forEach((group,index)=>{
+      const first=group.entries[0], d=group.dateKey;
       let dateLabel='Unknown date';
       if(d){
         const date=new Date(d+'T00:00:00');
         dateLabel=`${date.getDate()}${ordinalSuffix(date.getDate())} ${date.toLocaleDateString('en-GB',{month:'short'})} ${String(date.getFullYear()).slice(-2)}`;
       }
-      const isMatch=first.type==='match';
+      const isMatch=group.type==='match';
       const opponent=isMatch?(fixtures[d]?.opponent||''):'';
       const heading=`${isMatch?'MATCH':'TRAINING'} – ${dateLabel}${opponent?' – v '+opponent:''}`;
-      body+=`<div style="font-size:12px;font-weight:800;letter-spacing:.035em;color:var(--brand-deep);margin:15px 0 6px;">${escapeHtml(heading)}</div>`;
-      entries.forEach(entry=>{
+      const openAttr=index===0?' open':'';
+      body+=`<details class="change-log-group" style="margin:10px 0;border:1px solid var(--border);border-radius:8px;background:#fff;overflow:hidden;"${openAttr}>
+        <summary style="cursor:pointer;list-style:none;padding:10px 12px;font-size:12px;font-weight:800;color:var(--brand-deep);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span>${escapeHtml(heading)}</span><span style="color:var(--brand);font-size:17px;line-height:1;">⌄</span>
+        </summary>
+        <div style="padding:0 8px 7px;">`;
+      group.entries.forEach(entry=>{
         const when=entry.changedAt?.toDate?entry.changedAt.toDate().toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Time unavailable';
         const actor=String(entry.changedBy||'').trim().toLowerCase();
         const actorName=parents[actor]?.name||actor||'Unknown';
@@ -3614,11 +3643,13 @@ function renderAvailabilityChangeLogTab(){
           <div style="font-size:11.5px;line-height:1.35;margin-top:3px;">${escapeHtml(availabilityChangeSummary(entry,entry.type,entry.dateKey))}</div>
         </div>`;
       });
+      body+='</div></details>';
     });
   }
   panel.innerHTML=nav+body;
   panel.querySelectorAll('[data-log-subtab]').forEach(el=>el.addEventListener('click',()=>{adminSubTab=el.dataset.logSubtab;render();}));
   document.getElementById('changeLogFilter')?.addEventListener('change',e=>{changeLogFilter=e.target.value;renderAvailabilityChangeLogTab();});
+  document.getElementById('changeLogPeriod')?.addEventListener('change',e=>{changeLogPeriod=e.target.value;renderAvailabilityChangeLogTab();});
 }
 function renderTrainingRegisterTab(){
   const panel=document.getElementById('panel'), dates=trainingAttendanceDates();
