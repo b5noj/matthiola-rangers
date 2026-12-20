@@ -3421,7 +3421,7 @@ function statsResultCard(key){
     badgeClass = hs>as?'win':hs<as?'loss':'draw';
     badgeText = hs>as?'W':hs<as?'L':'D';
   }
-  return `<div class="stats-result-card ${badgeClass}" data-stats-result-detail="${escapeAttr(key)}" tabindex="0" role="button" aria-label="View result details for ${escapeAttr(f.opponent||'Unknown opponent')}"><div class="stats-result-head"><div style="min-width:0"><div class="stats-result-opponent">${escapeHtml(f.opponent||'Unknown opponent')}</div><div class="stats-result-meta">${date}${f.matchType?' · '+escapeHtml(f.matchType):''}${f.location?' · '+escapeHtml(f.location):''}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto"><div style="display:flex;align-items:center;justify-content:flex-end;gap:5px"><span class="stats-status-badge ${badgeClass}">${badgeText}</span><div class="stats-result-score">${score}</div></div><span class="stats-result-chevron" aria-hidden="true">+</span></div></div>${isAdmin ? `<div class="stats-result-actions">${status==='cancelled'?'':status==='completed'?`<button class="btn btn-ghost" data-edit-stats-result="${key}">Edit Result</button>`:`<button class="btn btn-amber" data-enter-stats-result="${key}">Enter Result</button>`}${status!=='cancelled'?`<button class="btn btn-ghost" data-cancel-stats-result="${key}">Cancel Fixture</button>`:''}</div>`:''}</div>`;
+  return `<div class="stats-result-card ${badgeClass}" data-stats-result-detail="${escapeAttr(key)}" tabindex="0" role="button" aria-label="View result details for ${escapeAttr(f.opponent||'Unknown opponent')}"><div class="stats-result-head"><div style="min-width:0"><div class="stats-result-opponent">${escapeHtml(f.opponent||'Unknown opponent')}</div><div class="stats-result-meta">${date}${f.matchType?' · '+escapeHtml(f.matchType):''}${f.location?' · '+escapeHtml(f.location):''}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto"><div style="display:flex;align-items:center;justify-content:flex-end;gap:5px"><span class="stats-status-badge ${badgeClass}">${badgeText}</span><div class="stats-result-score">${score}</div></div><span class="stats-result-chevron" aria-hidden="true">+</span></div></div>${isAdmin ? `<div class="stats-result-actions">${status==='cancelled'?'':status==='completed'?`<button class="btn btn-ghost" data-edit-stats-result="${key}">Edit Result</button>`:`<button class="btn btn-amber" data-enter-stats-result="${key}">Enter Result</button>`}${status==='pending'?`<button class="btn btn-ghost" data-cancel-stats-result="${key}">Cancel Fixture</button>`:''}</div>`:''}</div>`;
 }
 function openStatsResultDetail(key){
   const f=fixtures[key]||{}, r=results[key]||{}, status=statsFixtureStatus(key);
@@ -3561,20 +3561,21 @@ function trainingAttendanceDates(){
 function availabilityChangeSummary(entry, type, dateKey){
   const slots = (extraDates[type]?.[dateKey]?.slots || scheduleConfig[type]?.slots || []);
   const changed = slots.filter(slot => !!entry.previous?.[slot.id] !== !!entry.next?.[slot.id]);
+  const statusHtml=(value)=>`<span style="font-weight:800;color:${value?'var(--red)':'var(--good)'}">${value?'Unavailable':'Available'}</span>`;
   const parts = [];
   if(changed.length && slots.length && changed.length===slots.length){
     const allBefore=changed.every(slot=>!!entry.previous?.[slot.id]);
     const allAfter=changed.every(slot=>!!entry.next?.[slot.id]);
-    parts.push(`All sessions: ${allBefore?'Unavailable':'Available'} → ${allAfter?'Unavailable':'Available'}`);
+    parts.push(`All sessions: ${statusHtml(allBefore)} → ${statusHtml(allAfter)}`);
   }else if(changed.length){
-    parts.push(...changed.map(slot => `${slot.label}: ${entry.previous?.[slot.id] ? 'Unavailable' : 'Available'} → ${entry.next?.[slot.id] ? 'Unavailable' : 'Available'}`));
+    parts.push(...changed.map(slot => `${escapeHtml(slot.label)}: ${statusHtml(!!entry.previous?.[slot.id])} → ${statusHtml(!!entry.next?.[slot.id])}`));
   }
   const oldReason = entry.previous?.reason || {};
   const newReason = entry.next?.reason || {};
   if((oldReason.preset||'') !== (newReason.preset||'') || (oldReason.note||'') !== (newReason.note||'')){
     const before = oldReason.preset ? (oldReason.preset==='Other' ? (oldReason.note||'Other') : oldReason.preset) : 'No reason';
     const after = newReason.preset ? (newReason.preset==='Other' ? (newReason.note||'Other') : newReason.preset) : 'No reason';
-    parts.push(`Reason: ${before} → ${after}`);
+    parts.push(`Reason: ${escapeHtml(before)} → ${escapeHtml(after)}`);
   }
   return parts.length ? parts.join(' · ') : 'Availability details updated';
 }
@@ -3640,7 +3641,7 @@ function renderAvailabilityChangeLogTab(){
             <b style="font-size:12.5px;">${escapeHtml(entry.player||'Unknown player')}</b>
             <span style="font-size:10.5px;color:var(--ink-soft);">${escapeHtml(when)} · ${escapeHtml(actorName)}</span>
           </div>
-          <div style="font-size:11.5px;line-height:1.35;margin-top:3px;">${escapeHtml(availabilityChangeSummary(entry,entry.type,entry.dateKey))}</div>
+          <div style="font-size:11.5px;line-height:1.35;margin-top:3px;">${availabilityChangeSummary(entry,entry.type,entry.dateKey)}</div>
         </div>`;
       });
       body+='</div></details>';
