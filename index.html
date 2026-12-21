@@ -54,14 +54,13 @@
     gap:14px;
   }
   .crest{ flex-shrink:0; width:50px; height:auto; max-height:56px; object-fit:contain; position:relative; z-index:1; }
-  .title-block{ position:relative; z-index:1; min-width:0; }
-  .club-name{
-    font-size:32px; line-height:0.92; color:var(--amber); margin:0 0 3px;
-  }
-  .tracker-label{
-    font-size:11px; text-transform:uppercase; letter-spacing:0.14em;
-    color:rgba(251,243,234,0.7); font-weight:700; font-family:'Inter',sans-serif;
-  }
+  /* Seasonal artwork stays in the header flex layout so it can never cover the title. */
+  .christmas-artwork{display:none;}
+  .header.christmas .christmas-artwork{display:block;position:static;transform:none;flex:0 0 clamp(58px,18vw,104px);width:clamp(58px,18vw,104px);height:clamp(52px,14vw,76px);object-fit:contain;object-position:center;pointer-events:none;}
+  .title-block{position:relative;z-index:1;flex:1 1 0;min-width:0;}
+  .header.christmas .club-name{font-family:'Inter',sans-serif;font-size:27px;font-weight:800;letter-spacing:0.015em;line-height:1.02;color:var(--amber);margin:0 0 4px;white-space:nowrap;overflow:visible;}
+  .tracker-label{font-size:10px;text-transform:uppercase;letter-spacing:0.19em;color:rgba(251,243,234,0.76);font-weight:700;font-family:'Inter',sans-serif;}
+  @media(max-width:420px){.header{gap:9px;padding-left:14px;padding-right:14px}.crest{width:42px}.header.christmas .tracker-label{font-size:9px;letter-spacing:0.15em;}}
 
   .user-bar{
     display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
@@ -925,6 +924,7 @@
     <div class="club-name display" id="teamTitle">MATTHIOLA RANGERS</div>
     <div class="tracker-label">Team Hub</div>
   </div>
+  <img class="christmas-artwork" src="assets/christmas-header.png" alt="" aria-hidden="true"/>
 </div>
 
 <div class="user-bar" id="userBar"></div>
@@ -945,6 +945,35 @@ import {
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+
+if(new Date().getMonth()===11){
+  const header=document.querySelector('.header');
+  header?.classList.add('christmas');
+  const title=document.querySelector('.header .club-name');
+  const titleBlock=document.querySelector('.header .title-block');
+  if(header&&title&&titleBlock){
+    const fitHeaderTitle=()=>{
+      title.style.fontSize='27px';
+      const available=titleBlock.clientWidth;
+      let low=10,high=27,best=10;
+      for(let n=0;n<12;n++){
+        const mid=(low+high)/2;
+        title.style.fontSize=mid+'px';
+        if(title.scrollWidth<=available+1){best=mid;low=mid;}else{high=mid;}
+      }
+      title.style.fontSize=best.toFixed(2)+'px';
+    };
+    if('ResizeObserver' in window){
+      const headerObserver=new ResizeObserver(fitHeaderTitle);
+      headerObserver.observe(header);
+      headerObserver.observe(titleBlock);
+    }else{
+      window.addEventListener('resize',fitHeaderTitle);
+    }
+    if(document.fonts?.ready)document.fonts.ready.then(fitHeaderTitle);
+    requestAnimationFrame(fitHeaderTitle);
+  }
+}
 
 const firebaseConfig = {
   apiKey: "AIzaSyDXXl6SdeB7QF6s_Nhzw1BHAshab0AFUN8",
