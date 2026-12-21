@@ -54,6 +54,17 @@
     gap:14px;
   }
   .crest{ flex-shrink:0; width:50px; height:auto; max-height:56px; object-fit:contain; position:relative; z-index:1; }
+  /* Seasonal Christmas lights around the Team Hub header (December only). */
+  .header.christmas::before,.header.christmas::after{
+    content:"";position:absolute;left:16px;right:16px;height:8px;pointer-events:none;z-index:2;opacity:.95;
+    background:
+      radial-gradient(circle at 5px 4px,#e34b4b 0 3px,transparent 3.6px) 0 0/34px 8px repeat-x,
+      radial-gradient(circle at 22px 4px,#f5c84c 0 3px,transparent 3.6px) 0 0/34px 8px repeat-x,
+      radial-gradient(circle at 31px 4px,#5cba75 0 3px,transparent 3.6px) 0 0/34px 8px repeat-x;
+  }
+  .header.christmas::before{top:3px;}
+  .header.christmas::after{bottom:3px;}
+
   .title-block{ position:relative; z-index:1; min-width:0; }
   .club-name{
     font-size:32px; line-height:0.92; color:var(--amber); margin:0 0 3px;
@@ -945,6 +956,8 @@ import {
 import {
   getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+
+if(new Date().getMonth()===11)document.querySelector('.header')?.classList.add('christmas');
 
 const firebaseConfig = {
   apiKey: "AIzaSyDXXl6SdeB7QF6s_Nhzw1BHAshab0AFUN8",
