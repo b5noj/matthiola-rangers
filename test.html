@@ -56,16 +56,17 @@
   .crest{ flex-shrink:0; width:50px; height:auto; max-height:56px; object-fit:contain; position:relative; z-index:1; }
   /* Seasonal artwork sits at the right of the header without moving the title or crest. */
   .christmas-artwork{display:none;}
-  .header.christmas .christmas-artwork{display:block;position:absolute;z-index:1;right:8px;top:50%;transform:translateY(-50%);width:190px;height:112px;object-fit:contain;object-position:right center;pointer-events:none;}
-  @media(max-width:420px){.header{gap:9px;padding-left:14px;padding-right:14px}.crest{width:42px}.club-name{font-size:clamp(24px,7vw,32px)}.header.christmas .christmas-artwork{right:5px;width:118px;height:84px;}}
+  .header.christmas .christmas-artwork{display:block;position:absolute;z-index:1;right:10px;top:50%;transform:translateY(-50%);width:132px;height:88px;object-fit:contain;object-position:right center;pointer-events:none;}
   .title-block{ position:relative; z-index:1; min-width:0; }
   .club-name{
-    font-size:32px; line-height:0.92; color:var(--amber); margin:0 0 3px;
+    font-family:'Inter',sans-serif; font-size:27px; font-weight:800; letter-spacing:0.015em;
+    line-height:1.02; color:var(--amber); margin:0 0 4px;
   }
   .tracker-label{
-    font-size:11px; text-transform:uppercase; letter-spacing:0.14em;
-    color:rgba(251,243,234,0.7); font-weight:700; font-family:'Inter',sans-serif;
+    font-size:10px; text-transform:uppercase; letter-spacing:0.19em;
+    color:rgba(251,243,234,0.76); font-weight:700; font-family:'Inter',sans-serif;
   }
+  @media(max-width:420px){.header{gap:9px;padding-left:14px;padding-right:14px}.crest{width:42px}.club-name{font-size:clamp(20px,5.7vw,24px);letter-spacing:0.005em}.tracker-label{font-size:9px;letter-spacing:0.17em}.header.christmas .christmas-artwork{right:5px;width:96px;height:66px;}}
 
   .user-bar{
     display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
