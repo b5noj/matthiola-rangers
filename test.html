@@ -65,6 +65,9 @@
   .header.christmas::before{top:3px;}
   .header.christmas::after{bottom:3px;}
 
+  .christmas-decor{position:relative;z-index:1;margin-left:auto;display:flex;align-items:center;gap:8px;flex-shrink:0;padding:0 5px;}
+  .christmas-decor svg{display:block;width:55px;height:62px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18));}
+  @media(max-width:420px){.header{gap:9px;padding-left:14px;padding-right:14px}.crest{width:42px}.club-name{font-size:clamp(24px,7vw,32px)}.christmas-decor{gap:2px;padding:0}.christmas-decor svg{width:39px;height:48px}}
   .title-block{ position:relative; z-index:1; min-width:0; }
   .club-name{
     font-size:32px; line-height:0.92; color:var(--amber); margin:0 0 3px;
@@ -935,6 +938,26 @@
   <div class="title-block">
     <div class="club-name display" id="teamTitle">MATTHIOLA RANGERS</div>
     <div class="tracker-label">Team Hub</div>
+  </div>
+  <div class="christmas-decor" aria-hidden="true">
+    <svg viewBox="0 0 64 72" role="img">
+      <path d="M32 5 17 26h8L12 44h14L19 58h26l-7-14h14L39 26h8z" fill="#2f8b50" stroke="#e8c45a" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M28 58h8v9h-8z" fill="#a96b3d"/>
+      <path d="M32 5v-2" stroke="#f5d36b" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="25" cy="31" r="2.3" fill="#e85b4b"/><circle cx="39" cy="39" r="2.3" fill="#ffd35b"/><circle cx="29" cy="49" r="2.3" fill="#e85b4b"/>
+      <path d="M7 65q9-5 18 0t18 0 14 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <svg viewBox="0 0 64 72" role="img">
+      <circle cx="33" cy="20" r="12" fill="#fff" stroke="#d8e5e8" stroke-width="1.5"/>
+      <circle cx="33" cy="47" r="18" fill="#fff" stroke="#d8e5e8" stroke-width="1.5"/>
+      <path d="M24 9h18l-3-6H28z" fill="#e2631b" stroke="#f5c84c" stroke-width="1.5"/>
+      <path d="M30 19h1m8 0h1" stroke="#3a1707" stroke-width="3" stroke-linecap="round"/>
+      <path d="m33 22 10 3-10 3z" fill="#e98a32"/>
+      <path d="M20 36q13 9 26 0l-2 7q-11 7-22 0z" fill="#e2631b"/>
+      <path d="M28 46h1m8 0h1" stroke="#3a1707" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="33" cy="55" r="1.7" fill="#3a1707"/><circle cx="33" cy="62" r="1.7" fill="#3a1707"/>
+      <path d="M14 49 5 43m45 6 9-6" stroke="#a96b3d" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
   </div>
 </div>
 
