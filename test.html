@@ -55,8 +55,13 @@
   }
   .crest{ flex-shrink:0; width:50px; height:auto; max-height:56px; object-fit:contain; position:relative; z-index:1; }
   /* Christmas decorations use the tree, snowman, holly and snowflakes only. */
-  .christmas-artwork{position:absolute;z-index:1;right:5px;top:50%;transform:translateY(-50%);width:145px;height:112px;object-fit:cover;object-position:center;border:0;pointer-events:none;}
-  @media(max-width:420px){.header{gap:9px;padding-left:14px;padding-right:14px}.crest{width:42px}.club-name{font-size:clamp(24px,7vw,32px)}.christmas-artwork{right:3px;width:105px;height:88px}}
+  .christmas-decor{position:absolute;z-index:1;right:10px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:0;padding:0;pointer-events:none;}
+  .christmas-decor svg{display:block;width:52px;height:60px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.18));}
+  .christmas-snow{position:absolute;z-index:1;right:118px;top:10px;width:13px;height:13px;opacity:.82;pointer-events:none;}
+  .christmas-snow.snow-two{right:103px;top:auto;bottom:10px;width:9px;height:9px;opacity:.68;}
+  .christmas-snow path{fill:none;stroke:#e8c979;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;}
+  .christmas-holly{position:absolute;z-index:1;left:calc(50% - 18px);bottom:5px;width:27px;height:19px;opacity:.95;pointer-events:none;}
+  @media(max-width:420px){.header{gap:9px;padding-left:14px;padding-right:14px}.crest{width:42px}.club-name{font-size:clamp(24px,7vw,32px)}.christmas-decor{right:7px;gap:0;padding:0}.christmas-decor svg{width:36px;height:46px}.christmas-snow{right:75px;top:10px;width:10px;height:10px}.christmas-snow.snow-two{right:66px;bottom:10px;width:7px;height:7px}.christmas-holly{left:calc(50% - 12px);width:20px;height:15px}}
   .title-block{ position:relative; z-index:1; min-width:0; }
   .club-name{
     font-size:32px; line-height:0.92; color:var(--amber); margin:0 0 3px;
@@ -928,7 +933,33 @@
     <div class="club-name display" id="teamTitle">MATTHIOLA RANGERS</div>
     <div class="tracker-label">Team Hub</div>
   </div>
-  <img class="christmas-artwork" alt="" aria-hidden="true" src="data:image/webp;base64,REPLACEME"/>
+    <div class="christmas-decor" aria-hidden="true">
+    <svg viewBox="0 0 64 72" role="img">
+      <path d="M32 5 17 26h8L12 44h14L19 58h26l-7-14h14L39 26h8z" fill="#2f8b50" stroke="#e8c45a" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M28 58h8v9h-8z" fill="#a96b3d"/>
+      <path d="M32 5v-2" stroke="#f5d36b" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="25" cy="31" r="2.3" fill="#e85b4b"/><circle cx="39" cy="39" r="2.3" fill="#ffd35b"/><circle cx="29" cy="49" r="2.3" fill="#e85b4b"/>
+      <path d="M7 65q9-5 18 0t18 0 14 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <svg viewBox="0 0 64 72" role="img">
+      <circle cx="33" cy="20" r="12" fill="#fff" stroke="#d8e5e8" stroke-width="1.5"/>
+      <circle cx="33" cy="47" r="18" fill="#fff" stroke="#d8e5e8" stroke-width="1.5"/>
+      <path d="M24 9h18l-3-6H28z" fill="#e2631b" stroke="#f5c84c" stroke-width="1.5"/>
+      <path d="M30 19h1m8 0h1" stroke="#3a1707" stroke-width="3" stroke-linecap="round"/>
+      <path d="m33 22 10 3-10 3z" fill="#e98a32"/>
+      <path d="M20 36q13 9 26 0l-2 7q-11 7-22 0z" fill="#e2631b"/>
+      <path d="M28 46h1m8 0h1" stroke="#3a1707" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="33" cy="55" r="1.7" fill="#3a1707"/><circle cx="33" cy="62" r="1.7" fill="#3a1707"/>
+      <path d="M14 49 5 43m45 6 9-6" stroke="#a96b3d" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <svg class="christmas-snow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v18M2.2 5.5l15.6 9M17.8 5.5l-15.6 9M10 1 7.8 3.2M10 1l2.2 2.2M10 19l-2.2-2.2M10 19l2.2-2.2M2.2 5.5l3 .1M2.2 5.5l1.1 2.8M17.8 5.5l-3 .1M17.8 5.5l-1.1 2.8M2.2 14.5l3-.1M2.2 14.5l1.1-2.8M17.8 14.5l-3-.1M17.8 14.5l-1.1-2.8"/></svg>
+  <svg class="christmas-snow snow-two" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v18M2.2 5.5l15.6 9M17.8 5.5l-15.6 9M10 1 7.8 3.2M10 1l2.2 2.2M10 19l-2.2-2.2M10 19l2.2-2.2M2.2 5.5l3 .1M2.2 5.5l1.1 2.8M17.8 5.5l-3 .1M17.8 5.5l-1.1 2.8M2.2 14.5l3-.1M2.2 14.5l1.1-2.8M17.8 14.5l-3-.1M17.8 14.5l-1.1-2.8"/></svg>
+  <svg class="christmas-holly" viewBox="0 0 54 38" aria-hidden="true">
+    <path d="M26 29C10 32 5 20 8 9c8 1 14 5 17 12C24 10 33 3 45 5c1 12-5 20-18 22" fill="#2f8b50" stroke="#76b77a" stroke-width="1.5"/>
+    <path d="M12 13 25 27 40 9" fill="none" stroke="#a9d39a" stroke-width="1.5"/>
+    <circle cx="25" cy="27" r="4" fill="#d83c3c"/><circle cx="33" cy="25" r="4" fill="#e64a43"/><circle cx="29" cy="33" r="4" fill="#bd2634"/>
+  </svg>
 
 <div class="user-bar" id="userBar"></div>
 
