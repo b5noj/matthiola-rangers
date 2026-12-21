@@ -2531,21 +2531,32 @@ function generateWeeklyCommsMessage(){
   else sections.push('⚽ MATCH','', 'No match scheduled this week.');
   return sections.join('\n');
 }
+function renderAdminSubtabs(active=adminSubTab, attribute='subtab'){
+  const tabs=[
+    ['squad','Squad'],
+    ['settings','Team Settings'],
+    ['parents','Parents &amp; Admins'],
+    ['extra','Extra Fixtures'],
+    ['fixtureImport','Fixture Import'],
+    ['weekly','Weekly Comms'],
+    ['bulkTraining','Bulk Training'],
+    ['attendance','Training Register'],
+    ['changeLog','Change Log']
+  ];
+  let html='<div class="admin-subtabs">';
+  for(const tab of tabs){
+    const key=tab[0], label=tab[1];
+    html+='<div class="admin-subtab'+(active===key?' active':'')+'" data-'+attribute+'="'+key+'">'+label+'</div>';
+  }
+  return html+'</div>';
+}
+
 function renderWeeklyCommsTab(){
   const panel=document.getElementById('panel');
   if(!weeklyCommsWeek) weeklyCommsWeek=isoDate(mondayForDateInput(isoDate(new Date())));
   const message=generateWeeklyCommsMessage();
   panel.innerHTML=`<div class="section-label">Admin</div>
-    <div class="admin-subtabs">
-      <div class="admin-subtab ${adminSubTab==='squad'?'active':''}" data-subtab="squad">Squad</div>
-      <div class="admin-subtab ${adminSubTab==='settings'?'active':''}" data-subtab="settings">Team Settings</div>
-      <div class="admin-subtab ${adminSubTab==='parents'?'active':''}" data-subtab="parents">Parents &amp; Admins</div>
-      <div class="admin-subtab ${adminSubTab==='extra'?'active':''}" data-subtab="extra">Extra Fixtures</div>
-      <div class="admin-subtab ${adminSubTab==='fixtureImport'?'active':''}" data-subtab="fixtureImport">Fixture Import</div>
-    <div class="admin-subtab ${adminSubTab==='weekly'?'active':''}" data-subtab="weekly">Weekly Comms</div>
-     <div class="admin-subtab ${adminSubTab==='bulkTraining'?'active':''}" data-subtab="bulkTraining">Bulk Training</div>
-     <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
-    </div>
+    ${renderAdminSubtabs(adminSubTab,'subtab')}
     <div class="section-label">Weekly Comms</div>
     <div class="weekly-comms-card">
       <div class="admin-label-sm">Week commencing</div>
@@ -2603,16 +2614,7 @@ document.getElementById('weeklyCommsWeekInput').addEventListener('change',e=>{
 function renderBulkTrainingTab(){
   const panel=document.getElementById('panel');
   panel.innerHTML=`<div class="section-label">Admin</div>
-    <div class="admin-subtabs">
-      <div class="admin-subtab ${adminSubTab==='squad'?'active':''}" data-subtab="squad">Squad</div>
-      <div class="admin-subtab ${adminSubTab==='settings'?'active':''}" data-subtab="settings">Team Settings</div>
-      <div class="admin-subtab ${adminSubTab==='parents'?'active':''}" data-subtab="parents">Parents &amp; Admins</div>
-      <div class="admin-subtab ${adminSubTab==='extra'?'active':''}" data-subtab="extra">Extra Fixtures</div>
-      <div class="admin-subtab ${adminSubTab==='fixtureImport'?'active':''}" data-subtab="fixtureImport">Fixture Import</div>
-      <div class="admin-subtab ${adminSubTab==='weekly'?'active':''}" data-subtab="weekly">Weekly Comms</div>
-      <div class="admin-subtab ${adminSubTab==='bulkTraining'?'active':''}" data-subtab="bulkTraining">Bulk Training</div>
-     <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
-    </div>
+    ${renderAdminSubtabs(adminSubTab,'subtab')}
     <div class="section-label">Bulk Training Schedule</div>
     <div class="weekly-comms-card">
       <div class="bulk-training-date-row" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%;">
@@ -2740,17 +2742,7 @@ function parentEditorMarkup(){
 function renderAdminTab(){
   const panel = document.getElementById('panel');
   let html = `<div class="section-label">Admin</div>`;
-  html += `<div class="admin-subtabs">
-    <div class="admin-subtab ${adminSubTab==='squad'?'active':''}" data-subtab="squad">Squad</div>
-      <div class="admin-subtab ${adminSubTab==='settings'?'active':''}" data-subtab="settings">Team Settings</div>
-    <div class="admin-subtab ${adminSubTab==='parents'?'active':''}" data-subtab="parents">Parents &amp; Admins</div>
-    <div class="admin-subtab ${adminSubTab==='extra'?'active':''}" data-subtab="extra">Extra Fixtures</div>
-      <div class="admin-subtab ${adminSubTab==='fixtureImport'?'active':''}" data-subtab="fixtureImport">Fixture Import</div>
-    <div class="admin-subtab ${adminSubTab==='weekly'?'active':''}" data-subtab="weekly">Weekly Comms</div>
-     <div class="admin-subtab ${adminSubTab==='bulkTraining'?'active':''}" data-subtab="bulkTraining">Bulk Training</div>
-     <div class="admin-subtab ${adminSubTab==='attendance'?'active':''}" data-subtab="attendance">Training Register</div>
-    <div class="admin-subtab ${adminSubTab==='changeLog'?'active':''}" data-subtab="changeLog">Change Log</div>
-  </div>`;
+  html += renderAdminSubtabs(adminSubTab,'subtab');
 
   const adminRequirements = {
     squad:['settings','availability','parents'],
@@ -3581,12 +3573,7 @@ function availabilityChangeSummary(entry, type, dateKey){
 }
 function renderAvailabilityChangeLogTab(){
   const panel=document.getElementById('panel');
-  const nav=`<div class="section-label">Admin</div><div class="admin-subtabs">
-    <div class="admin-subtab" data-log-subtab="squad">Squad</div><div class="admin-subtab" data-log-subtab="settings">Team Settings</div>
-    <div class="admin-subtab" data-log-subtab="parents">Parents &amp; Admins</div><div class="admin-subtab" data-log-subtab="extra">Extra Fixtures</div>
-    <div class="admin-subtab" data-log-subtab="fixtureImport">Fixture Import</div><div class="admin-subtab" data-log-subtab="weekly">Weekly Comms</div>
-    <div class="admin-subtab" data-log-subtab="bulkTraining">Bulk Training</div><div class="admin-subtab" data-log-subtab="attendance">Training Register</div>
-    <div class="admin-subtab active" data-log-subtab="changeLog">Change Log</div></div>`;
+  const nav='<div class="section-label">Admin</div>'+renderAdminSubtabs(adminSubTab,'log-subtab');
   const today=isoDate(new Date());
   const byType=availabilityChangeLog.filter(x=>changeLogFilter==='all'||x.type===changeLogFilter);
   const filtered=byType.filter(x=>{
@@ -3662,7 +3649,7 @@ function renderTrainingRegisterTab(){
   const present=states.filter(x=>x.status===true).length, absent=states.filter(x=>x.status===false).length;
   const opts=dates.map(k=>'<option value="'+k+'" '+(k===attendanceDate?'selected':'')+'>'+new Date(k+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(trainingAttendance[k]?.completed?' ✓':'')+'</option>').join('');
   const people=states.map(x=>'<div class="admin-list-row"><b>'+escapeHtml(x.name)+'</b><div style="display:flex;gap:6px;"><button class="btn '+(x.status===true?'btn-amber':'btn-ghost')+'" data-att-player="'+escapeAttr(x.name)+'" data-att-value="1">Present</button><button class="btn '+(x.status===false?'btn-amber':'btn-ghost')+'" data-att-player="'+escapeAttr(x.name)+'" data-att-value="0">Absent</button></div></div>').join('');
-  panel.innerHTML='<div class="section-label">Admin</div><div class="admin-subtabs"><div class="admin-subtab" data-reg-subtab="squad">Squad</div><div class="admin-subtab" data-reg-subtab="settings">Team Settings</div><div class="admin-subtab" data-reg-subtab="parents">Parents &amp; Admins</div><div class="admin-subtab" data-reg-subtab="extra">Extra Fixtures</div><div class="admin-subtab" data-reg-subtab="fixtureImport">Fixture Import</div><div class="admin-subtab" data-reg-subtab="weekly">Weekly Comms</div><div class="admin-subtab" data-reg-subtab="bulkTraining">Bulk Training</div><div class="admin-subtab active" data-reg-subtab="attendance">Training Register</div><div class="admin-subtab" data-reg-subtab="changeLog">Change Log</div></div><div class="hint">New registers start with everyone marked present on screen only. Change absent players, then save. Nothing is written to the database until you press Save.</div><div class="admin-form"><div class="admin-label-sm">Training session</div><select id="attendanceDateSelect" class="fx-input" style="width:100%;box-sizing:border-box;">'+opts+'</select></div>'+
+  panel.innerHTML='<div class="section-label">Admin</div>'+renderAdminSubtabs(adminSubTab,'reg-subtab')+'<div class="hint">New registers<div class="hint">New registers start with everyone marked present on screen only. Change absent players, then save. Nothing is written to the database until you press Save.</div><div class="admin-form"><div class="admin-label-sm">Training session</div><select id="attendanceDateSelect" class="fx-input" style="width:100%;box-sizing:border-box;">'+opts+'</select></div>'+
     (attendanceDate?'<div class="admin-form"><b>'+new Date(attendanceDate+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</b><div class="fx-hint">'+present+' present · '+absent+' absent · '+(states.length-present-absent)+' unmarked</div><div style="display:flex;gap:8px;margin:12px 0;"><button class="btn btn-ghost" id="attAllPresent">Mark all present</button><button class="btn btn-ghost" id="attClear">Mark all absent</button></div><div class="admin-list">'+people+'</div><button class="btn btn-amber" id="attSave" style="width:100%;margin-top:14px;" '+(states.some(x=>x.status===null)?'disabled':'')+'>Save training register</button>'+(old.completed?'<div class="fx-hint">Saved register — you can amend it and save again.</div>':'')+'</div>':'<div class="empty-state">No past training dates found for this season.</div>');
   panel.querySelectorAll('[data-reg-subtab]').forEach(el=>el.addEventListener('click',()=>{adminSubTab=el.dataset.regSubtab;render();}));
   document.getElementById('attendanceDateSelect')?.addEventListener('change',e=>{attendanceDate=e.target.value;attendanceDraft={};renderTrainingRegisterTab();});
